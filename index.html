@@ -6,10 +6,32 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>الموقع الديني — مواقيت الصلاة والمسبحة والمصحف</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+
+
+
 <style>
+/* Fonts are self-hosted (assets/fonts/) so Arabic/Quranic text — including
+   Uthmani marks such as U+06E1 — renders correctly even offline or if a
+   font CDN is unreachable; a fallback font would drop those marks and
+   break joined letters in surah names and ayah text. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 :root{
   color-scheme:light dark;
   --bg:#edf2ec; --bg2:#e2eae0; --card:#ffffff; --card2:#f6f8f3;
@@ -346,7 +368,16 @@ footer .copyright a{
   .controls .field{flex:1;min-width:150px}
   .controls select{width:100%}
 }
+/* Narrow widths (~540px): the city/method selects side by side squeeze the
+   long «طريقة الحساب» option text and clip it, so stack the controls full
+   width instead of shrinking the selects. */
+@media (max-width:680px){
+  .controls .field{flex:1 1 100%;min-width:0}
+  .controls select{width:100%;max-width:100%}
+  .controls #geoBtn{flex:1 1 100%}
+}
 </style>
+<link rel="stylesheet" href="assets/fonts.css" />
 </head>
 <body>
 
