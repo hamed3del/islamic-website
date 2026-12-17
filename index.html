@@ -479,6 +479,16 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{
 .sadaqah-form .field{display:flex;flex-direction:column;gap:5px}
 .sadaqah-form .field.full{grid-column:1/-1}
 .sadaqah-form label{font-size:13.5px;font-weight:800;color:var(--muted)}
+.gender-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gender-row label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
+  padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  font-size:16px;font-weight:800;color:var(--muted);cursor:pointer}
+.gender-row input{appearance:none;-webkit-appearance:none;width:18px;height:18px;min-height:0;flex:none;margin:0;
+  border:2px solid currentColor;border-radius:50%;background:transparent;cursor:pointer}
+.gender-row input:checked{background:var(--gold2);box-shadow:inset 0 0 0 3px var(--emerald)}
+.gender-row label:has(input:checked){background:var(--emerald);color:#f2dfa7;border-color:var(--gold2)}
+@media (prefers-color-scheme:dark){.gender-row label:has(input:checked){background:var(--emerald2)}}
+.gender-row label:has(input:focus-visible){outline:3px solid var(--gold2);outline-offset:2px}
 .sadaqah-form textarea{padding:10px 14px;border-radius:12px;border:1px solid var(--line);
   background:var(--card);font:inherit;color:inherit;min-height:52px;resize:vertical}
 .share-box{display:none;grid-column:1/-1;gap:10px;flex-wrap:wrap;align-items:center}
@@ -791,7 +801,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{
 <!-- ================= Sadaqah jariyah ================= -->
 <section class="panel" id="panel-sadaqah" role="tabpanel" aria-labelledby="tab-sadaqah">
   <h2 class="section-title">صدقة جارية</h2>
-  <p class="section-sub">اعمل صفحة إهداء باسم شخص عزيز عليك أو عن روح متوفى، وابعث لينكها لأهلك وأصحابك يقرأوا ويسبّحوا ويدعوا له، فيصله ثواب كل قراءة وتسبيحة بإذن الله.</p>
+  <p class="section-sub">اعمل صفحة إهداء باسم شخص عزيز عليك أو عن روح متوفى، وابعث لينكها لأهلك وأصحابك يقرأوا ويسبّحوا ويدعوا، فيصل ثواب كل قراءة وتسبيحة بإذن الله.</p>
 
   <div class="dedication" id="dedicationView">
     <div class="ded-tag" id="dedTag">صدقة جارية</div>
@@ -842,9 +852,16 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{
     <div class="field">
       <label for="sadaqahType">نوع الإهداء</label>
       <select id="sadaqahType">
-        <option value="deceased">عن روح متوفى</option>
-        <option value="living">لشخص عزيز</option>
+        <option value="deceased" id="sadaqahTypeDeceased">عن روح متوفى</option>
+        <option value="living" id="sadaqahTypeLiving">لشخص عزيز</option>
       </select>
+    </div>
+    <div class="field">
+      <label id="sadaqahGenderLabel">ذكر ولا أنثى؟ (عشان صيغة الدعاء)</label>
+      <div class="gender-row" role="radiogroup" aria-labelledby="sadaqahGenderLabel">
+        <label><input type="radio" name="sadaqahGender" value="male" aria-label="ذكر" />ذكر</label>
+        <label><input type="radio" name="sadaqahGender" value="female" aria-label="أنثى" />أنثى</label>
+      </div>
     </div>
     <div class="field full">
       <label for="sadaqahMsg">رسالة قصيرة (اختيارية)</label>
@@ -2452,7 +2469,7 @@ function updateLiving(){
   }
   cards += '<div class="card live-card">' +
     '<span class="lc-tag">إهداء ثواب</span><h3>اعمل صدقة جارية</h3>' +
-    '<p>اعمل صفحة باسم شخص عزيز عليك أو عن روح متوفى، وابعث لينكها يقرأوا ويسبّحوا ويدعوا له.</p>' +
+    '<p>اعمل صفحة باسم شخص عزيز عليك أو عن روح متوفى، وابعث لينكها يقرأوا ويسبّحوا ويدعوا.</p>' +
     '<button class="btn gold" type="button" data-live-sadaqah="1">اعمل صدقة جارية</button></div>';
 
   var grid = $("liveCards");
@@ -2488,10 +2505,14 @@ updateLiving();
 setInterval(updateLiving, 1000);
 
 /* ================= Sadaqah jariyah: dedication page ================= */
-/* The site has no server, so the dedication (name, message, type) travels
-   inside the link itself, and the counters live on each visitor's device. */
+/* The site has no server, so the dedication (name, message, type, gender)
+   travels inside the link itself, and the counters live on each visitor's
+   device. Gender is chosen explicitly in the form (never guessed from the
+   name) so the dua's pronouns match: له/ارحمه for a man, لها/ارحمها for a
+   woman. Links made before the choice existed carry no gender and keep
+   the original pronoun-free dua. */
 var DED_DHIKR = ["سُبْحَانَ اللَّه","الْحَمْدُ لِلَّه","اللَّهُ أَكْبَر","لَا إِلَهَ إِلَّا اللَّه","أَسْتَغْفِرُ اللَّه","اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَسَلِّمْ"];
-var dedication = null;         /* {name, msg, type} */
+var dedication = null;         /* {name, msg, type, gender} */
 var dedSessionCount = 0, dedWord = DED_DHIKR[0], dedReadingFor = false, dedReadingCounted = false;
 
 function parseDedication(search, hash){
@@ -2500,10 +2521,12 @@ function parseDedication(search, hash){
     params = new URLSearchParams(hash.replace(/^#\/?/, ""));
   var name = (params.get("name") || "").trim().slice(0, 60);
   if(!name) return null;
+  var gender = params.get("gender");
   return {
     name: name,
     msg: (params.get("msg") || "").trim().slice(0, 160),
-    type: params.get("type") === "living" ? "living" : "deceased"
+    type: params.get("type") === "living" ? "living" : "deceased",
+    gender: gender === "male" || gender === "female" ? gender : null
   };
 }
 function dedicationLink(d){
@@ -2513,6 +2536,7 @@ function dedicationLink(d){
   params.set("name", d.name);
   if(d.msg) params.set("msg", d.msg);
   params.set("type", d.type);
+  if(d.gender) params.set("gender", d.gender);
   return base + "?" + params.toString();
 }
 function dedStorageKey(d){
@@ -2526,6 +2550,20 @@ function dedCounters(){
 }
 function dedSave(c){ if(dedication) store(dedStorageKey(dedication), c); }
 function dedFeedback(text){ $("dedFeedback").textContent = text; }
+function dedicationDua(d){
+  if(d.type === "deceased"){
+    if(d.gender === "female")
+      return "اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا، وَعَافِهَا وَاعْفُ عَنْهَا، وَأَكْرِمْ نُزُلَهَا وَوَسِّعْ مُدْخَلَهَا، وَاجْعَلْ قَبْرَهَا رَوْضَةً مِنْ رِيَاضِ الْجَنَّةِ، وَنَوِّرْ لَهَا فِي قَبْرِهَا، وَاجْعَلْ هَذَا الْعَمَلَ نُورًا وَصَدَقَةً جَارِيَةً فِي مِيزَانِ حَسَنَاتِ " + d.name;
+    if(d.gender === "male")
+      return "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ وَوَسِّعْ مُدْخَلَهُ، وَاجْعَلْ قَبْرَهُ رَوْضَةً مِنْ رِيَاضِ الْجَنَّةِ، وَنَوِّرْ لَهُ فِي قَبْرِهِ، وَاجْعَلْ هَذَا الْعَمَلَ نُورًا وَصَدَقَةً جَارِيَةً فِي مِيزَانِ حَسَنَاتِ " + d.name;
+    return "اللَّهُمَّ اغْفِرْ وَارْحَمْ، وَعَافِ وَاعْفُ، وَأَكْرِمِ النُّزُلَ وَوَسِّعِ الْمُدْخَلَ، وَاجْعَلِ الْقَبْرَ رَوْضَةً مِنْ رِيَاضِ الْجَنَّةِ، وَاجْعَلْ هَذَا الْعَمَلَ نُورًا وَصَدَقَةً جَارِيَةً فِي مِيزَانِ حَسَنَاتِ " + d.name;
+  }
+  if(d.gender === "female")
+    return "اللَّهُمَّ احْفَظْهَا وَبَارِكْ لَهَا، وَاشْرَحْ صَدْرَهَا وَيَسِّرْ أَمْرَهَا، وَارْزُقْهَا صِحَّةً وَعَافِيَةً وَسَعَادَةً فِي الدُّنْيَا وَالْآخِرَةِ، وَاجْعَلْ هَذَا الْعَمَلَ فِي مِيزَانِ حَسَنَاتِ " + d.name;
+  if(d.gender === "male")
+    return "اللَّهُمَّ احْفَظْهُ وَبَارِكْ لَهُ، وَاشْرَحْ صَدْرَهُ وَيَسِّرْ أَمْرَهُ، وَارْزُقْهُ صِحَّةً وَعَافِيَةً وَسَعَادَةً فِي الدُّنْيَا وَالْآخِرَةِ، وَاجْعَلْ هَذَا الْعَمَلَ فِي مِيزَانِ حَسَنَاتِ " + d.name;
+  return "اللَّهُمَّ احْفَظْ وَبَارِكْ، وَاشْرَحِ الصَّدْرَ وَيَسِّرِ الْأَمْرَ، وَارْزُقْ صِحَّةً وَعَافِيَةً وَسَعَادَةً فِي الدُّنْيَا وَالْآخِرَةِ، وَاجْعَلْ هَذَا الْعَمَلَ فِي مِيزَانِ حَسَنَاتِ " + d.name;
+}
 function renderDedCounters(){
   var c = dedCounters();
   $("dedTotalTasbeeh").textContent = arNum(c.tasbeeh);
@@ -2541,9 +2579,7 @@ function activateDedication(d, scroll){
   $("dedName").textContent = d.name;
   $("dedMsg").textContent = d.msg || "";
   $("dedMsg").style.display = d.msg ? "" : "none";
-  $("dedDua").textContent = d.type === "deceased"
-    ? "اللَّهُمَّ اغْفِرْ وَارْحَمْ، وَعَافِ وَاعْفُ، وَأَكْرِمِ النُّزُلَ وَوَسِّعِ الْمُدْخَلَ، وَاجْعَلِ الْقَبْرَ رَوْضَةً مِنْ رِيَاضِ الْجَنَّةِ، وَاجْعَلْ هَذَا الْعَمَلَ نُورًا وَصَدَقَةً جَارِيَةً فِي مِيزَانِ حَسَنَاتِ " + d.name
-    : "اللَّهُمَّ احْفَظْ وَبَارِكْ، وَاشْرَحِ الصَّدْرَ وَيَسِّرِ الْأَمْرَ، وَارْزُقْ صِحَّةً وَعَافِيَةً وَسَعَادَةً فِي الدُّنْيَا وَالْآخِرَةِ، وَاجْعَلْ هَذَا الْعَمَلَ فِي مِيزَانِ حَسَنَاتِ " + d.name;
+  $("dedDua").textContent = dedicationDua(d);
   var link = dedicationLink(d);
   $("dedWhatsBtn").href = "https://wa.me/?text=" + encodeURIComponent(
     (d.type === "deceased" ? "صدقة جارية عن روح " : "صدقة جارية لـ") + d.name +
@@ -2631,6 +2667,24 @@ function copyText(text, done){
     navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
   else fallback();
 }
+function selectedGender(){
+  var r = document.querySelector('input[name="sadaqahGender"]:checked');
+  return r ? r.value : null;
+}
+/* The rest of the form follows the chosen gender too: متوفى/متوفاة and the
+   message placeholder (لا تنسوه/لا تنسوها). */
+function applyGenderWording(){
+  var female = selectedGender() === "female";
+  $("sadaqahTypeDeceased").textContent = female ? "عن روح متوفاة" : "عن روح متوفى";
+  $("sadaqahTypeLiving").textContent = female ? "لإنسانة عزيزة" : "لشخص عزيز";
+  $("sadaqahMsg").placeholder = female
+    ? "مثال: لا تنسوها من دعائكم، جزاكم الله خيرًا"
+    : "مثال: لا تنسوه من دعائكم، جزاكم الله خيرًا";
+  $("sadaqahName").placeholder = female ? "مثال: الحاجة فاطمة أحمد" : "مثال: الحاج محمد أحمد";
+}
+document.querySelectorAll('input[name="sadaqahGender"]').forEach(function(r){
+  r.addEventListener("change", applyGenderWording);
+});
 $("sadaqahForm").addEventListener("submit", function(e){
   e.preventDefault();
   var name = $("sadaqahName").value.trim().slice(0, 60);
@@ -2639,10 +2693,17 @@ $("sadaqahForm").addEventListener("submit", function(e){
     $("sadaqahName").focus({preventScroll: true});
     return;
   }
+  var gender = selectedGender();
+  if(!gender){
+    $("sadaqahFormNote").textContent = "اختار ذكر ولا أنثى الأول عشان صيغة الدعاء تبقى صح (له/لها).";
+    document.querySelector('input[name="sadaqahGender"]').focus({preventScroll: true});
+    return;
+  }
   var d = {
     name: name,
     msg: $("sadaqahMsg").value.trim().slice(0, 160),
-    type: $("sadaqahType").value === "living" ? "living" : "deceased"
+    type: $("sadaqahType").value === "living" ? "living" : "deceased",
+    gender: gender
   };
   var link = dedicationLink(d);
   $("shareLink").value = link;
@@ -2674,6 +2735,10 @@ if(openedDedication){
   $("sadaqahName").value = openedDedication.name;
   $("sadaqahMsg").value = openedDedication.msg;
   $("sadaqahType").value = openedDedication.type;
+  if(openedDedication.gender){
+    var gr = document.querySelector('input[name="sadaqahGender"][value="' + openedDedication.gender + '"]');
+    if(gr){ gr.checked = true; applyGenderWording(); }
+  }
   activateDedication(openedDedication, false);
   goTab("panel-sadaqah", false);
   /* Land straight on the dedication itself, below the sticky tabs. */
