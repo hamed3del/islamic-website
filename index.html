@@ -5,10 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>الموقع الديني — مواقيت الصلاة والمسبحة والمصحف</title>
-
-
-
+<title>الموقع الديني — مواقيت الصلاة والمسبحة والمصحف والقبلة وخطة الختمة</title>
 <style>
 /* Fonts are self-hosted (assets/fonts/) so Arabic/Quranic text — including
    Uthmani marks such as U+06E1 — renders correctly even offline or if a
@@ -577,10 +574,11 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 @media (max-width:900px){.live-grid.three{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.live-grid,.live-grid.three{grid-template-columns:1fr}}
 
-/* ---------- Tabs: four sections ---------- */
-.tabs-inner{display:grid;grid-template-columns:repeat(4,1fr)}
+/* ---------- Tabs: six sections ---------- */
+.tabs-inner{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 @media (max-width:640px){
-  .tab{flex-direction:column;gap:3px;font-size:13px;padding:8px 2px;min-height:58px;line-height:1.3}
+  .tabs-inner{gap:5px}
+  .tab{flex-direction:column;gap:3px;font-size:11.5px;padding:7px 1px;min-height:60px;line-height:1.3}
   .tab svg{width:19px;height:19px}
 }
 
@@ -655,6 +653,96 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
   .controls select{width:100%;max-width:100%}
   .controls #geoBtn{flex:1 1 100%}
 }
+
+/* ---------- Qibla compass ---------- */
+.qibla-layout{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;
+  padding:28px 26px;position:relative;overflow:hidden}
+.qibla-layout::before{content:"";position:absolute;inset:0;opacity:.45;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='0.10'%3E%3Crect x='20' y='20' width='36' height='36'/%3E%3Crect x='20' y='20' width='36' height='36' transform='rotate(45 38 38)'/%3E%3C/g%3E%3C/svg%3E")}
+.qibla-layout>*{position:relative}
+.compass-wrap{position:relative;width:min(330px,82vw);margin:0 auto;padding-top:16px}
+.compass-pointer{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;
+  width:0;height:0;border-inline:11px solid transparent;border-top:16px solid var(--gold2);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));transition:border-top-color .3s}
+.compass-wrap.aligned .compass-pointer{border-top-color:var(--accent)}
+.compass-dial{position:relative;width:100%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,var(--emerald2),var(--emerald) 62%,#06231a);
+  border:2px solid var(--gold2);box-shadow:var(--shadow),inset 0 0 0 10px rgba(242,223,167,.07);
+  transition:box-shadow .35s;will-change:transform}
+.compass-wrap.aligned .compass-dial{
+  box-shadow:0 0 0 4px var(--gold-soft),0 0 34px 6px rgba(201,162,39,.55),var(--shadow)}
+.compass-ticks{position:absolute;inset:9px;border-radius:50%;pointer-events:none;
+  background:
+    repeating-conic-gradient(from -1deg,rgba(242,223,167,.85) 0deg 2deg,transparent 2deg 30deg),
+    repeating-conic-gradient(from -.5deg,rgba(242,223,167,.45) 0deg 1deg,transparent 1deg 10deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 79%,#000 80%);
+  mask:radial-gradient(closest-side,transparent 79%,#000 80%)}
+.compass-ring{position:absolute;inset:15%;border-radius:50%;border:1px solid rgba(242,223,167,.35);pointer-events:none}
+.cardinal{position:absolute;font-family:"Amiri",serif;font-weight:700;font-size:19px;color:#f2dfa7;
+  transform:translate(-50%,-50%);pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.cardinal.n{top:9.5%;left:50%}
+.cardinal.e{top:50%;left:90.5%}
+.cardinal.s{top:90.5%;left:50%}
+.cardinal.w{top:50%;left:9.5%}
+.qibla-needle{position:absolute;top:7%;left:calc(50% - 15px);width:30px;height:86%;
+  transform-origin:50% 50%;transition:transform .7s ease;pointer-events:none;
+  background:linear-gradient(180deg,#f2dfa7 0%,var(--gold2) 46%,rgba(220,239,226,.55) 54%,rgba(220,239,226,.25) 100%);
+  clip-path:polygon(50% 0%,100% 13%,64% 13%,64% 100%,50% 93%,36% 100%,36% 13%,0% 13%)}
+.kaaba-orbit{position:absolute;inset:0;transition:transform .7s ease;pointer-events:none}
+.kaaba-marker{position:absolute;top:4.5%;left:50%;width:36px;height:36px;margin-left:-18px;
+  display:grid;place-items:center}
+.kaaba-marker svg{width:34px;height:34px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+.compass-center{position:absolute;top:50%;left:50%;width:20px;height:20px;border-radius:50%;
+  transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#f2dfa7,var(--gold));
+  border:2px solid #06231a;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.qibla-info h3{font-family:"Amiri",serif;font-size:27px;margin:0 0 2px}
+.qibla-angle{font-size:clamp(52px,10vw,74px);font-weight:900;line-height:1.1;color:var(--emerald);
+  font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){.qibla-angle{color:#f2dfa7}}
+.qibla-angle small{font-size:.42em;color:var(--gold)}
+.qibla-dir{font-size:18px;font-weight:800;margin:2px 0}
+.qibla-meta{color:var(--muted);margin:0 0 14px}
+.qibla-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.qibla-status{font-weight:800;min-height:1.65em;margin:0 0 8px}
+.qibla-status.aligned{color:var(--accent)}
+.qibla-note{color:var(--muted);font-size:14px;margin:0}
+@media (max-width:820px){
+  .qibla-layout{grid-template-columns:1fr;text-align:center;padding:24px 18px}
+  .qibla-actions{justify-content:center}
+}
+
+/* ---------- Khatma plan ---------- */
+.khatma-card{padding:26px 24px;position:relative;overflow:hidden}
+.khatma-card::before{content:"";position:absolute;inset:0;opacity:.45;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='0.10'%3E%3Crect x='20' y='20' width='36' height='36'/%3E%3Crect x='20' y='20' width='36' height='36' transform='rotate(45 38 38)'/%3E%3C/g%3E%3C/svg%3E")}
+.khatma-card>*{position:relative}
+.khatma-card h3{font-family:"Amiri",serif;font-size:27px;margin:0 0 6px}
+.khatma-card p{margin:0 0 14px}
+.khatma-muted{color:var(--muted)}
+.khatma-fields{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:16px 0}
+.khatma-fields .field{display:flex;flex-direction:column;gap:5px}
+.khatma-fields label{font-size:13.5px;font-weight:800;color:var(--muted)}
+.khatma-fields input[type="number"]{width:110px;padding:10px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);min-height:46px}
+.wird-box{text-align:center;padding:22px 18px;margin:6px 0 18px;border-radius:var(--radius);
+  background:linear-gradient(160deg,var(--emerald2),var(--emerald));color:#fff;border:1px solid var(--gold2)}
+.wird-tag{color:#f2dfa7;font-weight:900;font-size:15px}
+.wird-range{font-family:"Amiri",serif;font-size:clamp(25px,5.4vw,36px);font-weight:700;line-height:1.6;margin:4px 0}
+.wird-meta{color:#cfe6d8;font-size:15.5px}
+.khatma-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.khatma-stat{text-align:center;padding:14px 6px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
+.khatma-stat b{display:block;font-size:25px;font-weight:900;color:var(--emerald);font-variant-numeric:tabular-nums;line-height:1.3}
+@media (prefers-color-scheme:dark){.khatma-stat b{color:#f2dfa7}}
+.khatma-stat span{color:var(--muted);font-size:13.5px;font-weight:700}
+.khatma-adjust{padding:13px 16px;border-radius:14px;background:var(--gold-soft);
+  border:1px dashed var(--gold2);font-weight:700;margin:0 0 16px}
+.khatma-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.khatma-done-note{font-weight:900;color:var(--accent);font-size:18px;margin:0 0 12px}
+.khatma-sub-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+@media (max-width:640px){
+  .khatma-stats{grid-template-columns:1fr 1fr}
+  .khatma-card{padding:22px 16px}
+}
 </style>
 <link rel="stylesheet" href="assets/fonts.css" />
 </head>
@@ -706,6 +794,14 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
     <button class="tab" role="tab" id="tab-quran" aria-selected="false" aria-controls="panel-quran" data-panel="panel-quran">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.2-2.4-8-2.4v14c3.8 0 6.2.8 8 2.4 1.8-1.6 4.2-2.4 8-2.4v-14c-3.8 0-6.2.8-8 2.4Z"/><path d="M12 6v14"/></svg>
       المصحف والتلاوة
+    </button>
+    <button class="tab" role="tab" id="tab-qibla" aria-selected="false" aria-controls="panel-qibla" data-panel="panel-qibla">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+      اتجاه القبلة
+    </button>
+    <button class="tab" role="tab" id="tab-khatma" aria-selected="false" aria-controls="panel-khatma" data-panel="panel-khatma">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15.2 2 2 4-4.2"/></svg>
+      خطة الختمة
     </button>
     <button class="tab" role="tab" id="tab-sadaqah" aria-selected="false" aria-controls="panel-sadaqah" data-panel="panel-sadaqah">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg>
@@ -915,6 +1011,54 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
   </div>
 </section>
 
+<!-- ================= Qibla compass ================= -->
+<section class="panel" id="panel-qibla" role="tabpanel" aria-labelledby="tab-qibla">
+  <h2 class="section-title">اتجاه القبلة</h2>
+  <p class="section-sub">بوصلة تحسب اتجاه الكعبة المشرفة من مدينتك المختارة، وتتحرك مع هاتفك حتى تصطف على القبلة تمامًا.</p>
+
+  <div class="card qibla-layout">
+    <div class="compass-wrap" id="compassWrap">
+      <div class="compass-pointer" aria-hidden="true"></div>
+      <div class="compass-dial" id="compassDial" role="img" aria-label="بوصلة: السهم الذهبي يشير إلى اتجاه القبلة">
+        <div class="compass-ticks" aria-hidden="true"></div>
+        <div class="compass-ring" aria-hidden="true"></div>
+        <span class="cardinal n" aria-hidden="true">شمال</span>
+        <span class="cardinal e" aria-hidden="true">شرق</span>
+        <span class="cardinal s" aria-hidden="true">جنوب</span>
+        <span class="cardinal w" aria-hidden="true">غرب</span>
+        <div class="qibla-needle" id="qiblaNeedle" aria-hidden="true"></div>
+        <div class="kaaba-orbit" id="kaabaOrbit" aria-hidden="true">
+          <span class="kaaba-marker" id="kaabaMarker">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="12" width="34" height="30" rx="2" fill="#141414"/><rect x="7" y="19" width="34" height="7" fill="#c9a227"/><rect x="28" y="30" width="7" height="12" fill="#c9a227"/></svg>
+          </span>
+        </div>
+        <div class="compass-center" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="qibla-info">
+      <h3 id="qiblaFrom">القبلة من القاهرة</h3>
+      <div class="qibla-angle"><span id="qiblaAngle">—</span><small>° من الشمال</small></div>
+      <p class="qibla-dir" id="qiblaDir"></p>
+      <p class="qibla-meta" id="qiblaMeta"></p>
+      <div class="qibla-actions">
+        <button class="btn gold" id="qiblaLiveBtn" type="button">تشغيل البوصلة الحية</button>
+        <button class="btn" id="qiblaGeoBtn" type="button">استخدم موقعي الحالي</button>
+      </div>
+      <p class="qibla-status" id="qiblaStatus" aria-live="polite"></p>
+      <p class="qibla-note">دقة البوصلة تتأثر بالمغناطيس والمعادن القريبة وأغطية الهاتف المغناطيسية. لو حسيت الاتجاه مش مظبوط، عايِر البوصلة بتحريك الهاتف في الهواء على شكل رقم ٨، وابعد عن الحديد والسماعات.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Khatma plan ================= -->
+<section class="panel" id="panel-khatma" role="tabpanel" aria-labelledby="tab-khatma">
+  <h2 class="section-title">خطة الختمة</h2>
+  <p class="section-sub">اختر مدة الختمة، والموقع يقسم المصحف على أيامها ويحسب وردك اليومي. لو تأخرت أو تقدمت، الورد يتعدل وحده عشان تخلص في معادك.</p>
+  <div id="khatmaArea">
+    <div class="loading"><div class="spinner"></div>جارٍ تجهيز خطة الختمة…</div>
+  </div>
+</section>
+
 <!-- ================= Sadaqah jariyah ================= -->
 <section class="panel" id="panel-sadaqah" role="tabpanel" aria-labelledby="tab-sadaqah">
   <h2 class="section-title">صدقة جارية</h2>
@@ -1085,6 +1229,7 @@ tabs.forEach(function(tab){
        sticky tabs), not at the very top of the page. */
     scrollToElementStart($(panelId));
     if(panelId === "panel-quran") loadSurahList();
+    onPanelOpen(panelId);
   });
 });
 
@@ -1402,6 +1547,7 @@ citySelect.addEventListener("change", function(){
   place = Object.assign({}, CITIES[+citySelect.value]);
   store("place", place);
   loadPrayerTimes();
+  renderQibla();
 });
 $("methodSelect").addEventListener("change", function(){
   methodChoice = $("methodSelect").value;
@@ -1432,9 +1578,12 @@ $("geoBtn").addEventListener("click", function(){
     citySelect.value = "geo";
     $("geoBtn").innerHTML = "تم تحديد موقعك";
     loadPrayerTimes();
+    renderQibla();
   }, function(){
     $("geoBtn").textContent = "موقعي الحالي";
     $("prayerSub").textContent = "تعذّر تحديد موقعك. اختر مدينتك من القائمة، أو اسمح للمتصفح بالوصول إلى الموقع.";
+    var qs = $("qiblaStatus");
+    if(qs && !qiblaLive) qs.textContent = "تعذّر تحديد موقعك، فالبوصلة شغالة على مدينتك المختارة. اسمح للمتصفح بالوصول إلى الموقع وحاول تاني.";
   }, {timeout:10000});
 });
 
@@ -2473,6 +2622,7 @@ function goTab(panelId, scroll){
   if(panelId === "panel-quran") loadSurahList();
   syncLiveVisibility();
   if(scroll !== false) scrollToElementStart($(panelId));
+  onPanelOpen(panelId);
 }
 function setAdhkarGroup(group){
   if(!ADHKAR[group]) return;
@@ -2645,6 +2795,508 @@ function updateLiving(){
 }
 updateLiving();
 setInterval(updateLiving, 1000);
+
+/* ================= Qibla compass =================
+   The bearing is the great-circle initial course from the chosen place
+   (or the visitor's own location) to the Kaaba, in degrees clockwise
+   from true north — Cairo comes out at about 136°, the south-east.
+   The dial is north-up and still until the visitor turns on the live
+   compass; then it rotates with the phone's heading sensor so the gold
+   needle and the Kaaba marker swing onto the pointer at the top when
+   the phone faces the qibla. Where there is no heading sensor
+   (desktop, denied permission) the still dial and the angle remain. */
+var KAABA = {lat: 21.4225, lng: 39.8262};
+var qiblaBearingNow = 0, qiblaLive = false, qiblaListening = false;
+var qiblaHeading = null, qiblaWasAligned = false, qiblaAbsoluteSeen = false;
+var qiblaStatusKey = "", qiblaLiveTimer = null;
+
+function fmtAr(n){
+  return arNum(String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "٬"));
+}
+function qiblaBearing(lat, lng){
+  var phi1 = lat * Math.PI / 180, phi2 = KAABA.lat * Math.PI / 180;
+  var dLambda = (KAABA.lng - lng) * Math.PI / 180;
+  var y = Math.sin(dLambda);
+  var x = Math.cos(phi1) * Math.tan(phi2) - Math.sin(phi1) * Math.cos(dLambda);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function kaabaDistanceKm(lat, lng){
+  var p1 = lat * Math.PI / 180, p2 = KAABA.lat * Math.PI / 180;
+  var dp = (KAABA.lat - lat) * Math.PI / 180;
+  var dl = (KAABA.lng - lng) * Math.PI / 180;
+  var a = Math.sin(dp / 2) * Math.sin(dp / 2) +
+          Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+  return 6371 * 2 * Math.asin(Math.sqrt(a));
+}
+function compassPointName(deg){
+  var names = ["الشمال", "الشمال الشرقي", "الشرق", "الجنوب الشرقي",
+               "الجنوب", "الجنوب الغربي", "الغرب", "الشمال الغربي"];
+  return names[Math.round(deg / 45) % 8];
+}
+function renderQibla(){
+  qiblaBearingNow = qiblaBearing(place.lat, place.lng);
+  var dist = kaabaDistanceKm(place.lat, place.lng);
+  $("qiblaFrom").textContent = "القبلة من " + place.name;
+  $("qiblaAngle").textContent = arNum(Math.round(qiblaBearingNow));
+  $("qiblaDir").textContent = dist < 2
+    ? "أنت في مكة المكرمة، والكعبة المشرفة قريبة منك."
+    : "باتجاه " + compassPointName(qiblaBearingNow) + " من " + place.name;
+  $("qiblaMeta").textContent = dist < 2 ? "" :
+    "المسافة إلى الكعبة المشرفة حوالي " + fmtAr(dist) + " كم، والزاوية محسوبة من الشمال الحقيقي باتجاه عقارب الساعة.";
+  $("qiblaNeedle").style.transform = "rotate(" + qiblaBearingNow + "deg)";
+  $("kaabaOrbit").style.transform = "rotate(" + qiblaBearingNow + "deg)";
+  $("kaabaMarker").style.transform = "rotate(" + (-qiblaBearingNow) + "deg)";
+  if(!qiblaLive){
+    $("qiblaStatus").textContent =
+      "السهم الذهبي وعلامة الكعبة يشيران إلى القبلة والشمال في الأعلى. شغّل البوصلة الحية ولفّ بهاتفك حتى يصطف السهم مع العلامة العلوية.";
+    $("qiblaStatus").classList.remove("aligned");
+    $("compassWrap").classList.remove("aligned");
+  } else {
+    qiblaStatusKey = "";
+    updateQiblaAlignment();
+  }
+}
+function updateQiblaAlignment(){
+  if(qiblaHeading === null) return;
+  var diff = ((qiblaBearingNow - qiblaHeading + 540) % 360) - 180;
+  var aligned = Math.abs(diff) <= 5;
+  $("compassWrap").classList.toggle("aligned", aligned);
+  var key, text;
+  if(aligned){
+    key = "aligned";
+    text = "أنت الآن باتجاه القبلة ✓ تقبّل الله صلاتك.";
+  } else {
+    var turn = Math.round(Math.abs(diff) / 5) * 5;
+    key = (diff > 0 ? "r" : "l") + turn;
+    text = "لفّ بهاتفك " + (diff > 0 ? "يمينًا" : "يسارًا") + " حوالي " + arNum(turn) + "° كمان حتى يصطف السهم الذهبي مع العلامة العلوية.";
+  }
+  if(key !== qiblaStatusKey){
+    qiblaStatusKey = key;
+    $("qiblaStatus").textContent = text;
+    $("qiblaStatus").classList.toggle("aligned", aligned);
+  }
+  if(aligned && !qiblaWasAligned && navigator.vibrate &&
+     $("panel-qibla").classList.contains("active")){
+    navigator.vibrate(70);
+  }
+  qiblaWasAligned = aligned;
+}
+function onDeviceOrientation(e){
+  var heading = null;
+  if(e.type === "deviceorientationabsolute") qiblaAbsoluteSeen = true;
+  if(e.webkitCompassHeading !== undefined && e.webkitCompassHeading !== null){
+    heading = e.webkitCompassHeading; /* iOS: degrees clockwise from north */
+  } else if(e.alpha !== null && e.alpha !== undefined){
+    if(e.type === "deviceorientation" && qiblaAbsoluteSeen) return;
+    if(e.type === "deviceorientation" && e.absolute === false &&
+       "ondeviceorientationabsolute" in window) return;
+    heading = 360 - e.alpha; /* alpha runs counter-clockwise from north */
+  }
+  if(heading === null || isNaN(heading)) return;
+  var screenAngle = (window.screen && screen.orientation && screen.orientation.angle) ||
+                    window.orientation || 0;
+  heading = (heading + screenAngle + 360) % 360;
+  if(qiblaHeading === null){
+    qiblaHeading = heading;
+    if(!qiblaLive){
+      qiblaLive = true;
+      if(qiblaLiveTimer) clearTimeout(qiblaLiveTimer);
+      $("qiblaLiveBtn").textContent = "إيقاف البوصلة الحية";
+      qiblaStatusKey = "";
+    }
+  } else {
+    /* Smooth along the shortest arc so the dial never spins the long
+       way round when the heading crosses north. */
+    var delta = ((heading - qiblaHeading + 540) % 360) - 180;
+    qiblaHeading = (qiblaHeading + delta * 0.3 + 360) % 360;
+  }
+  $("compassDial").style.transform = "rotate(" + (-qiblaHeading) + "deg)";
+  updateQiblaAlignment();
+}
+function stopLiveCompass(){
+  qiblaLive = false;
+  qiblaHeading = null;
+  qiblaWasAligned = false;
+  if(qiblaLiveTimer) clearTimeout(qiblaLiveTimer);
+  window.removeEventListener("deviceorientationabsolute", onDeviceOrientation);
+  window.removeEventListener("deviceorientation", onDeviceOrientation);
+  qiblaListening = false;
+  $("compassDial").style.transform = "";
+  $("qiblaLiveBtn").textContent = "تشغيل البوصلة الحية";
+  renderQibla();
+}
+function startLiveCompass(){
+  function listen(){
+    if(qiblaListening) return;
+    qiblaListening = true;
+    window.addEventListener("deviceorientationabsolute", onDeviceOrientation);
+    window.addEventListener("deviceorientation", onDeviceOrientation);
+    $("qiblaStatus").textContent = "جارٍ تشغيل حسّاس الاتجاه… امسك الهاتف مستويًا ولفّ به ببطء.";
+    qiblaLiveTimer = setTimeout(function(){
+      if(!qiblaLive){
+        stopLiveCompass();
+        $("qiblaStatus").textContent =
+          "حسّاس الاتجاه مش متاح على الجهاز ده، فالبوصلة ثابتة والشمال في الأعلى: وجّه نفسك بالسهم الذهبي وزاوية القبلة فوق.";
+      }
+    }, 3500);
+  }
+  if(typeof DeviceOrientationEvent !== "undefined" &&
+     typeof DeviceOrientationEvent.requestPermission === "function"){
+    DeviceOrientationEvent.requestPermission().then(function(result){
+      if(result === "granted") listen();
+      else $("qiblaStatus").textContent =
+        "إذن حسّاس الاتجاه اترفض، فالبوصلة ثابتة والشمال في الأعلى: وجّه نفسك بالسهم الذهبي وزاوية القبلة فوق.";
+    }).catch(function(){
+      $("qiblaStatus").textContent =
+        "تعذّر تشغيل حسّاس الاتجاه، فالبوصلة ثابتة والشمال في الأعلى: وجّه نفسك بالسهم الذهبي وزاوية القبلة فوق.";
+    });
+  } else if(typeof DeviceOrientationEvent !== "undefined"){
+    listen();
+  } else {
+    $("qiblaStatus").textContent =
+      "حسّاس الاتجاه مش متاح على الجهاز ده، فالبوصلة ثابتة والشمال في الأعلى: وجّه نفسك بالسهم الذهبي وزاوية القبلة فوق.";
+  }
+}
+$("qiblaLiveBtn").addEventListener("click", function(){
+  if(qiblaLive || qiblaListening) stopLiveCompass();
+  else startLiveCompass();
+});
+$("qiblaGeoBtn").addEventListener("click", function(){
+  if(!navigator.geolocation){
+    $("qiblaStatus").textContent = "المتصفح لا يدعم تحديد الموقع الجغرافي، فالبوصلة شغالة على مدينتك المختارة.";
+    return;
+  }
+  if(!qiblaLive) $("qiblaStatus").textContent = "جارٍ تحديد موقعك الحالي…";
+  $("geoBtn").click();
+});
+renderQibla();
+
+/* ================= Khatma plan =================
+   A reading plan over the whole mushaf (6236 ayahs in the site's own
+   data): the visitor picks a duration, and today's wird is always
+   ceil(remaining ayahs / remaining days including today). That one
+   rule is the smart part — fall behind and the wird grows so the
+   finish date holds; read ahead and it lightens. Progress lives on
+   the device (store), so it works offline like the rest of the site. */
+var TOTAL_AYAHS = 6236;
+var JUZ_STARTS = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],
+  [7,88],[8,41],[9,94],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],
+  [25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],
+  [58,1],[67,1],[78,1]];
+var khatmaPlan = store("khatma");
+var khatmaSetupDays = 30;
+var khatmaRestartArmed = false;
+
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+function isoToMs(iso){
+  var p = String(iso).split("-");
+  return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+}
+function addDaysISO(iso, days){
+  var d = new Date(isoToMs(iso) + days * 86400000);
+  return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+}
+function fmtDateISO(iso){
+  var p = String(iso).split("-");
+  return new Intl.DateTimeFormat("ar-EG", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+  }).format(new Date(+p[0], +p[1] - 1, +p[2]));
+}
+function globalToSurahAyah(global){
+  if(!window.QURAN_DATA) return null;
+  var lo = 0, hi = window.QURAN_DATA.length - 1;
+  while(lo < hi){
+    var mid = Math.ceil((lo + hi) / 2);
+    if(window.QURAN_DATA[mid].start <= global) lo = mid; else hi = mid - 1;
+  }
+  var s = window.QURAN_DATA[lo];
+  return {surah: s.n, name: cleanSurahName(s.name), ayah: global - s.start + 1};
+}
+function juzFor(global){
+  if(!window.QURAN_DATA) return null;
+  var juz = 1;
+  for(var i = 0; i < JUZ_STARTS.length; i++){
+    var s = window.QURAN_DATA[JUZ_STARTS[i][0] - 1];
+    if(s && s.start + JUZ_STARTS[i][1] - 1 <= global) juz = i + 1;
+  }
+  return juz;
+}
+function wirdRangeText(fromGlobal, toGlobal){
+  var a = globalToSurahAyah(fromGlobal), b = globalToSurahAyah(toGlobal);
+  if(!a || !b) return "من الآية " + arNum(fromGlobal) + " إلى الآية " + arNum(toGlobal) + " من المصحف";
+  if(a.surah === b.surah)
+    return a.name + " — من الآية " + arNum(a.ayah) + " إلى الآية " + arNum(b.ayah);
+  return "من " + a.name + " الآية " + arNum(a.ayah) +
+         " إلى " + b.name + " الآية " + arNum(b.ayah);
+}
+function approxPages(ayahs){ return Math.max(1, Math.round(ayahs / TOTAL_AYAHS * 604)); }
+function saveKhatma(){ store("khatma", khatmaPlan); }
+
+/* Everything the active-plan view needs, derived in one place so the
+   wird, the adjustment note and the buttons can never disagree. */
+function khatmaState(){
+  var p = khatmaPlan;
+  var total = TOTAL_AYAHS - p.startGlobal + 1;
+  var today = todayISO();
+  var elapsed = Math.max(0, Math.round((isoToMs(today) - isoToMs(p.startDate)) / 86400000));
+  var daysLeftRaw = p.days - elapsed; /* including today; <= 0 means overdue */
+  var remaining = Math.max(0, total - p.done);
+  var doneToday = p.lastDoneDate === today;
+  var wirdToday = remaining === 0 ? 0 : Math.ceil(remaining / Math.max(1, daysLeftRaw));
+  var nextWird = 0;
+  if(remaining > 0){
+    nextWird = daysLeftRaw > 1 ? Math.ceil(remaining / (daysLeftRaw - 1)) : remaining;
+  }
+  return {
+    total: total, today: today, elapsed: elapsed, dayNumber: elapsed + 1,
+    daysLeftRaw: daysLeftRaw, remaining: remaining, doneToday: doneToday,
+    wirdToday: wirdToday, nextWird: nextWird,
+    origDaily: Math.ceil(total / p.days),
+    expectedByNow: Math.round(total * Math.min(elapsed, p.days) / p.days),
+    endDate: addDaysISO(p.startDate, p.days - 1),
+    fromGlobal: p.startGlobal + p.done,
+    percent: total ? Math.floor(p.done / total * 100) : 100
+  };
+}
+function khatmaAdjustNote(st){
+  var p = khatmaPlan;
+  if(st.remaining === 0) return "";
+  if(st.daysLeftRaw <= 0){
+    return "عدّت مدة الخطة من " + arNum(-st.daysLeftRaw + 1) + " يوم والمتبقي " +
+      arNum(st.remaining) + " آية. كمّلهم على مهلك، أو مدّد الخطة أسبوعًا من الزر تحت ويرجع الورد خفيفًا.";
+  }
+  var shown = st.doneToday ? st.nextWird : st.wirdToday;
+  var when = st.doneToday ? "ورد بكرة" : "ورد النهاردة";
+  if(shown > st.origDaily){
+    return "تأخرت شوية عن الجدول، فزدنا " + when + " إلى " + arNum(shown) +
+      " آية بدل " + arNum(st.origDaily) + " عشان تخلص الختمة في معادك يوم " + fmtDateISO(st.endDate) + ".";
+  }
+  if(shown < st.origDaily){
+    return "أنت متقدم على الجدول، فخففنا " + when + " إلى " + arNum(shown) +
+      " آية بدل " + arNum(st.origDaily) + "، ولسه هتخلص في معادك يوم " + fmtDateISO(st.endDate) + ".";
+  }
+  return "أنت ماشي على الجدول تمامًا، ولو كمّلت كده هتخلص الختمة يوم " + fmtDateISO(st.endDate) + " بإذن الله.";
+}
+function khatmaDayChips(selected, action){
+  var html = '<div class="chip-row" role="group" aria-label="مدة الختمة بالأيام">';
+  [7, 15, 30, 60, 90].forEach(function(d){
+    html += '<button class="chip" type="button" data-khatma="' + action + '" data-days="' + d +
+      '" aria-pressed="' + (d === selected ? "true" : "false") + '">' + arNum(d) + " يوم</button>";
+  });
+  return html + "</div>";
+}
+function renderKhatma(){
+  var area = $("khatmaArea");
+  if(!area) return;
+  khatmaRestartArmed = false;
+  var html = "";
+  if(!khatmaPlan){
+    var bm = store("bookmark");
+    html = '<div class="card khatma-card">' +
+      "<h3>ابدأ ختمتك</h3>" +
+      '<p class="khatma-muted">اختار هتختم في كام يوم، وهنقسم عليك المصحف وردًا يوميًا من آية لكذا، ونتابع تقدمك على جهازك. الخطة بتشتغل أوفلاين، ولو فاتك يوم الورد اللي بعده بيزيد حبة عشان تلحق معادك.</p>' +
+      khatmaDayChips(khatmaSetupDays, "setup-days") +
+      '<div class="khatma-fields">' +
+        '<div class="field"><label for="khatmaCustomDays">أو مدة من اختيارك (يوم)</label>' +
+        '<input type="number" id="khatmaCustomDays" min="1" max="365" inputmode="numeric" placeholder="مثال: ٤٥" /></div>' +
+        '<div class="field"><label for="khatmaStartFrom">تبدأ منين؟</label>' +
+        '<select id="khatmaStartFrom"><option value="beginning">من أول المصحف</option>' +
+        (bm ? '<option value="bookmark">من موضعي المحفوظ في المصحف</option>' : "") +
+        "</select></div>" +
+      "</div>" +
+      '<p class="khatma-adjust" id="khatmaPreview"></p>' +
+      '<div class="khatma-actions"><button class="btn gold" type="button" data-khatma="start">ابدأ الخطة من النهاردة</button></div>' +
+      "</div>";
+    preservingScroll(function(){ area.innerHTML = html; });
+    updateKhatmaPreview();
+    var custom = $("khatmaCustomDays");
+    if(custom) custom.addEventListener("input", updateKhatmaPreview);
+    var from = $("khatmaStartFrom");
+    if(from) from.addEventListener("change", updateKhatmaPreview);
+    return;
+  }
+  var p = khatmaPlan, st = khatmaState();
+  if(st.remaining === 0){
+    html = '<div class="card khatma-card">' +
+      "<h3>أتممت الختمة، تقبّل الله منك</h3>" +
+      '<p class="amiri" style="font-size:23px;line-height:2">اللَّهُمَّ ارْحَمْنِي بِالْقُرْآنِ وَاجْعَلْهُ لِي إِمَامًا وَنُورًا وَهُدًى وَرَحْمَةً</p>' +
+      '<p class="khatma-muted">ختمت المصحف في خطة ' + arNum(p.days) + " يوم بدأت يوم " +
+        fmtDateISO(p.startDate) + "، وأنجزت الورد في " + arNum(p.doneDays) + " يوم. ربنا يجعله في ميزان حسناتك.</p>" +
+      '<div class="khatma-actions">' +
+        '<button class="btn gold" type="button" data-khatma="new">ابدأ ختمة جديدة</button>' +
+        '<button class="btn" type="button" data-khatma="read">اقرأ من أول المصحف</button>' +
+      "</div></div>";
+    preservingScroll(function(){ area.innerHTML = html; });
+    return;
+  }
+  var shownWird = st.doneToday ? st.nextWird : st.wirdToday;
+  var fromG = st.fromGlobal, toG = Math.min(TOTAL_AYAHS, fromG + shownWird - 1);
+  var juzFrom = juzFor(fromG), juzTo = juzFor(toG);
+  html = '<div class="card khatma-card">' +
+    "<h3>ختمة في " + arNum(p.days) + " يوم — اليوم " + arNum(Math.min(st.dayNumber, p.days)) +
+      " من " + arNum(p.days) + "</h3>" +
+    '<div class="progress-line" aria-hidden="true"><i style="width:' + st.percent + '%"></i></div>' +
+    '<div class="wird-box">' +
+      '<div class="wird-tag">' + (st.doneToday ? "ورد بكرة" : "ورد النهاردة") + "</div>" +
+      '<div class="wird-range">' + esc(wirdRangeText(fromG, toG)) + "</div>" +
+      '<div class="wird-meta">' + arNum(shownWird) + " آية • حوالي " + arNum(approxPages(shownWird)) + " صفحة" +
+        (juzFrom ? " • " + (juzFrom === juzTo ? "الجزء " + arNum(juzFrom)
+                                             : "من الجزء " + arNum(juzFrom) + " إلى الجزء " + arNum(juzTo)) : "") +
+      "</div>" +
+    "</div>";
+  if(st.doneToday)
+    html += '<p class="khatma-done-note">أنجزت ورد النهاردة ✓ تقبّل الله. ورد بكرة جاهز فوق لو حابب تشوفه أو تقرأ زيادة.</p>';
+  html += '<p class="khatma-adjust">' + esc(khatmaAdjustNote(st)) + "</p>" +
+    '<div class="khatma-stats">' +
+      '<div class="khatma-stat"><b>' + arNum(st.percent) + "٪</b><span>من الختمة</span></div>" +
+      '<div class="khatma-stat"><b>' + arNum(Math.max(0, st.daysLeftRaw)) + "</b><span>يوم متبقٍ بما فيه النهاردة</span></div>" +
+      '<div class="khatma-stat"><b>' + fmtAr(st.remaining) + "</b><span>آية متبقية</span></div>" +
+      '<div class="khatma-stat"><b>' + arNum(p.doneDays) + "</b><span>يوم أنجزت فيه الورد</span></div>" +
+    "</div>" +
+    '<div class="khatma-actions">' +
+      (st.doneToday
+        ? '<button class="btn gold" type="button" data-khatma="extra">قرأت ورد بكرة كمان</button>'
+        : '<button class="btn gold" type="button" data-khatma="done">أنهيت ورد اليوم ✓</button>') +
+      '<button class="btn primary" type="button" data-khatma="read">' +
+        (st.doneToday ? "أكمل من موضعك في المصحف" : "اقرأ ورد اليوم في المصحف") + "</button>" +
+      (p.lastMark && p.lastMark.date === st.today
+        ? '<button class="btn" type="button" data-khatma="undo">تراجع عن آخر تأكيد</button>' : "") +
+      (st.daysLeftRaw <= 0
+        ? '<button class="btn" type="button" data-khatma="extend">مدّد الخطة ٧ أيام</button>' : "") +
+    "</div>" +
+    '<div class="khatma-sub-actions">' +
+      '<span class="khatma-muted" style="font-weight:800">تغيير مدة الخطة:</span>' +
+      khatmaDayChips(p.days, "set-days") +
+      '<button class="btn" type="button" data-khatma="restart" id="khatmaRestartBtn">إعادة بدء الخطة</button>' +
+    "</div>" +
+    '<p class="khatma-muted" style="margin:14px 0 0;font-size:14px">بدأت يوم ' + fmtDateISO(p.startDate) +
+      "، ومعاد الختمة " + fmtDateISO(st.endDate) + ". تقدمك محفوظ على جهازك وبيشتغل أوفلاين.</p>" +
+    "</div>";
+  preservingScroll(function(){ area.innerHTML = html; });
+}
+function khatmaSetupChoice(){
+  var custom = $("khatmaCustomDays");
+  var days = khatmaSetupDays;
+  if(custom && custom.value){
+    var v = parseInt(custom.value, 10);
+    if(v >= 1 && v <= 365) days = v;
+  }
+  var from = $("khatmaStartFrom");
+  var startGlobal = 1;
+  if(from && from.value === "bookmark" && window.QURAN_DATA){
+    var bm = store("bookmark");
+    if(bm && window.QURAN_DATA[bm.surah - 1])
+      startGlobal = window.QURAN_DATA[bm.surah - 1].start + bm.ayah - 1;
+  }
+  return {days: days, startGlobal: startGlobal};
+}
+function updateKhatmaPreview(){
+  var el = $("khatmaPreview");
+  if(!el) return;
+  var choice = khatmaSetupChoice();
+  var total = TOTAL_AYAHS - choice.startGlobal + 1;
+  var wird = Math.ceil(total / choice.days);
+  el.textContent = "وردك اليومي هيبقى حوالي " + arNum(wird) + " آية (حوالي " +
+    arNum(approxPages(wird)) + " صفحة" + (wird >= 170 ? "، يعني جزء تقريبًا" : "") +
+    ")، وتخلص الختمة يوم " + fmtDateISO(addDaysISO(todayISO(), choice.days - 1)) + " بإذن الله.";
+}
+function markKhatmaWird(amount){
+  var p = khatmaPlan, st = khatmaState();
+  amount = Math.min(amount, st.remaining);
+  if(amount <= 0) return;
+  var firstToday = p.lastDoneDate !== st.today;
+  p.done += amount;
+  if(firstToday) p.doneDays += 1;
+  p.lastDoneDate = st.today;
+  p.lastMark = {date: st.today, amount: amount, firstToday: firstToday};
+  saveKhatma();
+  renderKhatma();
+}
+$("khatmaArea").addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-khatma]") : null;
+  if(!btn) return;
+  var action = btn.getAttribute("data-khatma");
+  if(action === "setup-days"){
+    khatmaSetupDays = +btn.getAttribute("data-days");
+    var custom = $("khatmaCustomDays");
+    if(custom) custom.value = "";
+    $("khatmaArea").querySelectorAll('[data-khatma="setup-days"]').forEach(function(c){
+      c.setAttribute("aria-pressed", c === btn ? "true" : "false");
+    });
+    updateKhatmaPreview();
+  } else if(action === "start"){
+    ensureQuranData(function(){
+      var choice = khatmaSetupChoice();
+      khatmaPlan = {
+        days: choice.days, startDate: todayISO(), startGlobal: choice.startGlobal,
+        done: 0, doneDays: 0, lastDoneDate: null, lastMark: null
+      };
+      saveKhatma();
+      renderKhatma();
+    });
+  } else if(action === "done"){
+    markKhatmaWird(khatmaState().wirdToday);
+  } else if(action === "extra"){
+    markKhatmaWird(khatmaState().nextWird);
+  } else if(action === "undo"){
+    var p = khatmaPlan, st = khatmaState();
+    if(p.lastMark && p.lastMark.date === st.today){
+      p.done = Math.max(0, p.done - p.lastMark.amount);
+      if(p.lastMark.firstToday){
+        p.doneDays = Math.max(0, p.doneDays - 1);
+        p.lastDoneDate = null;
+      }
+      p.lastMark = null;
+      saveKhatma();
+      renderKhatma();
+    }
+  } else if(action === "extend"){
+    khatmaPlan.days += 7;
+    saveKhatma();
+    renderKhatma();
+  } else if(action === "set-days"){
+    khatmaPlan.days = +btn.getAttribute("data-days");
+    saveKhatma();
+    renderKhatma();
+  } else if(action === "restart"){
+    if(!khatmaRestartArmed){
+      khatmaRestartArmed = true;
+      btn.textContent = "متأكد؟ اضغط تاني لإعادة البدء وحذف التقدم";
+      return;
+    }
+    khatmaPlan = null;
+    saveKhatma();
+    renderKhatma();
+  } else if(action === "new"){
+    khatmaPlan = null;
+    saveKhatma();
+    renderKhatma();
+  } else if(action === "read"){
+    ensureQuranData(function(ok){
+      if(!ok) return;
+      var pos = khatmaPlan
+        ? Math.min(TOTAL_AYAHS, khatmaPlan.startGlobal + khatmaPlan.done) : 1;
+      var where = globalToSurahAyah(pos);
+      if(!where) return;
+      goTab("panel-quran", false);
+      openSurah(where.surah, where.ayah);
+    });
+  }
+});
+
+/* Panel-open hooks for the two new sections. */
+function onPanelOpen(panelId){
+  if(panelId === "panel-qibla"){
+    qiblaHeading = null; /* snap to the sensor's next reading, no stale dial */
+    renderQibla();
+  } else if(panelId === "panel-khatma"){
+    renderKhatma();
+    ensureQuranData(function(){ renderKhatma(); });
+  }
+}
 
 /* ================= Sadaqah jariyah: dedication page ================= */
 /* The site has no server, so the dedication (name, message, type, gender)
