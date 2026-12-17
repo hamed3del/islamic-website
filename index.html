@@ -358,8 +358,14 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 46px}
 footer .amiri{font-size:19px;color:var(--gold)}
 footer .copyright{margin-top:18px;font-size:15px;font-weight:700;color:var(--ink)}
 footer .copyright a{
-  color:#38bdf8;text-decoration:none;font-weight:900;letter-spacing:.06em;
-  text-shadow:0 0 6px rgba(56,189,248,.85),0 0 14px rgba(56,189,248,.55),0 0 26px rgba(56,189,248,.35);
+  color:#8a6410;text-decoration:none;font-weight:900;letter-spacing:.06em;
+  text-shadow:0 0 6px rgba(201,162,39,.55),0 0 14px rgba(201,162,39,.40),0 0 26px rgba(201,162,39,.28);
+}
+@media (prefers-color-scheme:dark){
+  footer .copyright a{
+    color:#e3c766;
+    text-shadow:0 0 6px rgba(212,175,55,.85),0 0 14px rgba(212,175,55,.55),0 0 26px rgba(212,175,55,.35);
+  }
 }
 
 @media (max-width:900px){
