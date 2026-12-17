@@ -6,6 +6,9 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>الموقع الديني — مواقيت الصلاة والمسبحة والمصحف</title>
+
+
+
 <style>
 /* Fonts are self-hosted (assets/fonts/) so Arabic/Quranic text — including
    Uthmani marks such as U+06E1 — renders correctly even offline or if a
@@ -290,7 +293,7 @@ select,input[type="search"],input[type="text"]{
 .reader-bismillah{font-family:"Amiri Quran","Amiri",serif;font-size:clamp(26px,5.5vw,36px);color:#f2dfa7;margin-top:12px;line-height:1.9}
 .reader-tools{
   display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;
-  position:sticky;top:74px;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);
+  position:sticky;top:84px;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);
   backdrop-filter:blur(10px);padding:10px;border:1px solid var(--line);border-radius:16px;
 }
 .reader-tools .spacer{flex:1}
@@ -307,12 +310,25 @@ select,input[type="search"],input[type="text"]{
 .icon-btn svg{width:20px;height:20px}
 .icon-btn[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold2)}
 .now-playing{font-weight:800;color:var(--muted);font-size:14.5px}
+.repeat-btn[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold2);color:var(--ink)}
+@media (max-width:640px){
+  .reader-tools{gap:8px;padding:8px;top:106px}
+  .reader-tools .btn{padding:8px 12px;font-size:14.5px}
+  .reader-tools select{max-width:212px;padding:8px 10px}
+  /* Reserved height: the status line appearing must not push ayahs down. */
+  .now-playing{flex:1 1 100%;order:6;min-height:1.65em}
+}
+.reader-hint{color:var(--muted);font-size:14px;margin:-6px 2px 14px}
+.reader-bismillah.playing{color:#fff;text-shadow:0 0 18px rgba(242,223,167,.9)}
+/* Anchor targets land below the sticky tab bar, never under it. */
+section.panel,#liveNow,#reader,#surahBrowser,.dedication,#adhkarHead{scroll-margin-top:108px}
 .ayah{
   padding:20px 20px 14px;margin-bottom:12px;background:var(--card);
   border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
   transition:border-color .25s,background .25s;
 }
-.ayah.playing{border-color:var(--gold2);background:var(--card2)}
+.ayah.playing{border-color:var(--gold2);background:var(--card2);box-shadow:0 0 0 2px var(--gold-soft),var(--shadow)}
+.ayah.playing .ayah-num{background:var(--gold2);color:#241a02}
 .ayah.flash{border-color:var(--gold2);box-shadow:0 0 0 3px var(--gold-soft)}
 .ayah-text{font-family:"Amiri Quran","Amiri",serif;line-height:2.15}
 .ayah-num{
@@ -363,7 +379,7 @@ footer .copyright a{
   .surah-grid{grid-template-columns:1fr 1fr}
   .surah-card{gap:9px;padding:12px}
   .surah-name{font-size:20px}
-  .reader-tools{top:70px}
+  .reader-tools{top:106px}
   .controls .field{flex:1;min-width:150px}
   .controls select{width:100%}
 }
@@ -677,7 +693,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{
     </div>
 
     <div>
-      <div class="adhkar-head">
+      <div class="adhkar-head" id="adhkarHead">
         <div class="chip-row" id="adhkarTabs" role="group" aria-label="مجموعات الأذكار">
           <button class="chip" type="button" data-group="morning" aria-pressed="true">أذكار الصباح</button>
           <button class="chip" type="button" data-group="evening" aria-pressed="false">أذكار المساء</button>
@@ -742,8 +758,12 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{
         <label for="reciterSelect" style="font-size:12.5px;font-weight:800;color:var(--muted)">القارئ</label>
         <select id="reciterSelect"></select>
       </div>
-      <span class="now-playing" id="nowPlaying"></span>
+      <span class="now-playing" id="nowPlaying" aria-live="polite"></span>
       <span class="spacer"></span>
+      <button class="btn repeat-btn" id="repeatBtn" type="button" aria-pressed="false" title="اضغط للتبديل بين إيقاف التكرار وتكرار الآية مرتين أو ٣ أو ٥ مرات أو باستمرار">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        <span id="repeatBtnText">تكرار الآية: إيقاف</span>
+      </button>
       <button class="icon-btn" id="fontMinus" type="button" aria-label="تصغير خط الآيات">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
       </button>
@@ -752,6 +772,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{
       </button>
       <button class="btn" id="tafsirAllBtn" type="button" aria-pressed="false">إظهار التفسير كاملًا</button>
     </div>
+    <p class="reader-hint">اضغط «استمع للآية» عند أي آية وستكمل التلاوة وحدها إلى الآية التي بعدها حتى آخر السورة. وفعّل «تكرار الآية» من الشريط فوق، أو زر التكرار عند الآية نفسها، لتكرارها قبل الانتقال لما بعدها.</p>
 
     <div class="dedication-read-bar" id="dedicationReadBar">
       <span id="dedicationReadText"></span>
@@ -881,17 +902,55 @@ function esc(s){
   });
 }
 
+/* ================= Scroll discipline =================
+   Pressing anything on the page must never throw the visitor back to the
+   top. The only scrolls allowed are deliberate navigation (a tab, a surah,
+   a live-now card) landing on that section's own start — below the sticky
+   tab bar, not at the hero — plus following the recitation to the next
+   ayah when it has left the screen. Re-renders that replace DOM under the
+   visitor's finger preserve the exact scroll position (and focus), so a
+   tap in the middle or at the bottom of the page stays exactly there. */
+var REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+function scrollBehavior(){ return REDUCED_MOTION.matches ? "auto" : "smooth"; }
+function stickyOffset(){
+  var t = document.querySelector(".tabs");
+  return (t ? t.offsetHeight : 0) + 10;
+}
+function scrollToElementStart(el){
+  if(!el) return;
+  var y = el.getBoundingClientRect().top + window.scrollY - stickyOffset();
+  window.scrollTo({top: Math.max(0, y), behavior: scrollBehavior()});
+}
+function instantScrollTo(y){
+  try{ window.scrollTo({top: y, left: 0, behavior: "instant"}); }
+  catch(e){ window.scrollTo(0, y); }
+}
+/* Run a DOM replacement without moving the page: if the browser shifts
+   scroll while nodes are swapped (focused node removed, height change),
+   put it back exactly where it was, with no animation. */
+function preservingScroll(fn){
+  var y = window.scrollY;
+  fn();
+  if(Math.abs(window.scrollY - y) > 1) instantScrollTo(y);
+}
+
 /* ================= Tabs ================= */
 var tabs = document.querySelectorAll(".tab");
 tabs.forEach(function(tab){
   tab.addEventListener("click", function(){
+    var panelId = tab.getAttribute("data-panel");
+    /* Pressing the tab of the section already open changes nothing and
+       must not move the page at all. */
+    if(tab.getAttribute("aria-selected") === "true") return;
     tabs.forEach(function(t){ t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
     document.querySelectorAll("section.panel").forEach(function(p){
-      p.classList.toggle("active", p.id === tab.getAttribute("data-panel"));
+      p.classList.toggle("active", p.id === panelId);
     });
     syncLiveVisibility();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if(tab.getAttribute("data-panel") === "panel-quran") loadSurahList();
+    /* Deliberate navigation: land on the chosen section's start (under the
+       sticky tabs), not at the very top of the page. */
+    scrollToElementStart($(panelId));
+    if(panelId === "panel-quran") loadSurahList();
   });
 });
 
@@ -1147,7 +1206,7 @@ function renderPrayer(){
       '<div class="p-period">' + f.period + '</div></div>';
   });
   html += "</div>";
-  $("prayerArea").innerHTML = html;
+  preservingScroll(function(){ $("prayerArea").innerHTML = html; });
 }
 function nextPrayerInfo(){
   var nowSec = secondsOfDayInTz(place.tz);
@@ -1619,7 +1678,17 @@ function renderAdhkar(){
       '<span class="dhikr-bar"><i style="width:' + Math.round(Math.min(done[i], item.n) / item.n * 100) + '%"></i></span>' +
     '</button>';
   });
-  $("adhkarList").innerHTML = html;
+  /* The list is rebuilt on every tap; swapping the focused button out of
+     the DOM is what used to throw the page back to the top. Keep the exact
+     scroll position and hand focus to the rebuilt item without scrolling. */
+  var active = document.activeElement;
+  var activeIndex = (active && active.classList && active.classList.contains("dhikr-item"))
+    ? active.getAttribute("data-index") : null;
+  preservingScroll(function(){ $("adhkarList").innerHTML = html; });
+  if(activeIndex !== null){
+    var rebuilt = $("adhkarList").querySelector('[data-index="' + activeIndex + '"]');
+    if(rebuilt) rebuilt.focus({preventScroll: true});
+  }
   $("adhkarList").querySelectorAll(".dhikr-item").forEach(function(el){
     el.addEventListener("click", function(){
       var i = +el.getAttribute("data-index");
@@ -1689,8 +1758,8 @@ RECITERS.forEach(function(r){
 reciterSelect.addEventListener("change", function(){
   reciter = reciterSelect.value;
   store("reciter", reciter);
-  if(playingBismillah) playBismillahThenSurah();
-  else if(playingAyahIndex >= 0) playAyah(playingAyahIndex, true);
+  if(playingBismillah && !quranAudio.paused) playBismillahThenSurah();
+  else if(playingAyahIndex >= 0 && !quranAudio.paused) playAyah(playingAyahIndex);
 });
 
 var surahList = null, surahListLoading = false;
@@ -1698,6 +1767,14 @@ var currentSurah = null;      /* {number,name,englishName,revelationType,ayahs:[
 var fontSize = store("fontSize") || 30;
 var quranAudio = $("quranAudio");
 var playingAyahIndex = -1, continuousPlay = false, tafsirAll = false, playingBismillah = false;
+/* Repeat: "off", a total play count ("2"/"3"/"5" — the ayah is heard that
+   many times, then the recitation moves on), or "inf" (the same ayah
+   repeats until the visitor turns it off). The choice is remembered. */
+var REPEAT_MODES = ["off", "2", "3", "5", "inf"];
+var repeatMode = store("repeatMode") || "off";
+if(REPEAT_MODES.indexOf(repeatMode) === -1) repeatMode = "off";
+var repeatPlaysDone = 0; /* completed plays of the current ayah in this run */
+var surahListScrollY = null; /* where the visitor was in the surah list */
 
 function revelationAr(t){ return t === "Meccan" ? "مكية" : "مدنية"; }
 function cleanSurahName(name){ return String(name).replace(/^سُورَةُ\s*/, "سورة "); }
@@ -1750,7 +1827,9 @@ function renderSurahGrid(filter){
            String(s.number) === f || s.englishName.toLowerCase().indexOf(f.toLowerCase()) !== -1;
   });
   if(!list.length){
-    $("surahArea").innerHTML = '<div class="loading">لا توجد سورة مطابقة لبحثك.</div>';
+    preservingScroll(function(){
+      $("surahArea").innerHTML = '<div class="loading">لا توجد سورة مطابقة لبحثك.</div>';
+    });
     return;
   }
   var html = '<div class="surah-grid">';
@@ -1762,7 +1841,7 @@ function renderSurahGrid(filter){
     '</button>';
   });
   html += "</div>";
-  $("surahArea").innerHTML = html;
+  preservingScroll(function(){ $("surahArea").innerHTML = html; });
   $("surahArea").querySelectorAll(".surah-card").forEach(function(card){
     card.addEventListener("click", function(){ openSurah(+card.getAttribute("data-surah")); });
   });
@@ -1843,6 +1922,9 @@ $("ayahSearch").addEventListener("keydown", function(e){ if(e.key === "Enter") s
 /* Reader */
 function openSurah(number, gotoAyah){
   stopQuranAudio();
+  /* Remember where the visitor was in the surah list so «العودة» puts them
+     back exactly there instead of at the top of the page. */
+  if($("surahBrowser").style.display !== "none") surahListScrollY = window.scrollY;
   syncLiveVisibility();
   $("surahBrowser").style.display = "none";
   $("reader").classList.add("open");
@@ -1850,7 +1932,9 @@ function openSurah(number, gotoAyah){
   $("readerMeta").textContent = "";
   $("readerBismillah").style.display = "none";
   $("ayahArea").innerHTML = '<div class="loading"><div class="spinner"></div>جارٍ تحميل السورة والتفسير الميسّر…</div>';
-  window.scrollTo({top:0, behavior:"smooth"});
+  /* Land on the reader itself (under the sticky tabs), not the page top.
+     When jumping to a specific ayah, that ayah is scrolled to instead. */
+  if(!gotoAyah) scrollToElementStart($("reader"));
   ensureQuranData(function(ok){
     var s = ok ? window.QURAN_DATA[number - 1] : null;
     if(!s){
@@ -1899,6 +1983,7 @@ function renderReader(gotoAyah){
         '<span class="ayah-num">' + arNum(a.numberInSurah) + '</span></p>' +
       '<div class="ayah-actions">' +
         '<button class="btn" type="button" data-play="' + i + '">▶ استمع للآية</button>' +
+        '<button class="btn repeat-btn" type="button" data-repeat="' + i + '" aria-pressed="false">تكرار الآية</button>' +
         '<button class="btn" type="button" data-tafsir="' + i + '" aria-pressed="false">التفسير الميسّر</button>' +
         '<button class="btn" type="button" data-bookmark="' + a.numberInSurah + '">حفظ موضعي هنا</button>' +
       '</div>' +
@@ -1909,9 +1994,44 @@ function renderReader(gotoAyah){
   $("ayahArea").querySelectorAll("[data-play]").forEach(function(b){
     b.addEventListener("click", function(){
       var i = +b.getAttribute("data-play");
-      if(playingAyahIndex === i && !quranAudio.paused){ stopQuranAudio(); return; }
-      continuousPlay = false;
+      /* Same ayah while it plays: pause in place. Same ayah while paused:
+         resume. Either way the page itself does not move. */
+      if(playingAyahIndex === i && !playingBismillah){
+        if(quranAudio.paused){
+          continuousPlay = true;
+          var p = quranAudio.play();
+          if(p) p.catch(function(){});
+        } else {
+          quranAudio.pause();
+        }
+        reflectPlaying();
+        return;
+      }
+      /* Starting from any ayah: it plays, then the next, then the next,
+         until the end of the surah. No bismillah mid-surah. */
       playAyah(i);
+    });
+  });
+  $("ayahArea").querySelectorAll("[data-repeat]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var i = +b.getAttribute("data-repeat");
+      if(repeatMode !== "off" && playingAyahIndex === i && !playingBismillah){
+        /* Pressing repeat on the ayah already repeating turns it off;
+           the recitation then carries on to the next ayah. */
+        setRepeatMode("off");
+        return;
+      }
+      if(repeatMode === "off") setRepeatMode("inf");
+      if(playingAyahIndex !== i || playingBismillah){
+        playAyah(i);
+      } else if(quranAudio.paused){
+        continuousPlay = true;
+        var p = quranAudio.play();
+        if(p) p.catch(function(){});
+        reflectPlaying();
+      } else {
+        reflectPlaying();
+      }
     });
   });
   $("ayahArea").querySelectorAll("[data-tafsir]").forEach(function(b){
@@ -1944,7 +2064,7 @@ function renderReader(gotoAyah){
     setTimeout(function(){
       var el = $("ayah-" + gotoAyah);
       if(el){
-        el.scrollIntoView({behavior:"smooth", block:"center"});
+        el.scrollIntoView({behavior:scrollBehavior(), block:"center"});
         el.classList.add("flash");
         setTimeout(function(){ el.classList.remove("flash"); }, 2600);
       }
@@ -1957,21 +2077,47 @@ $("backToSurahs").addEventListener("click", function(){
   $("reader").classList.remove("open");
   $("surahBrowser").style.display = "";
   renderBookmark();
-  window.scrollTo({top:0, behavior:"smooth"});
+  /* Back to the exact spot in the list the visitor came from. */
+  if(surahListScrollY !== null){
+    var y = surahListScrollY;
+    surahListScrollY = null;
+    window.scrollTo({top: y, behavior: scrollBehavior()});
+  } else {
+    scrollToElementStart($("surahBrowser"));
+  }
 });
 $("fontPlus").addEventListener("click", function(){ setFontSize(fontSize + 2); });
 $("fontMinus").addEventListener("click", function(){ setFontSize(fontSize - 2); });
+/* Resizing text or opening every tafsir changes the height of ayahs above
+   the screen; keep the ayah in front of the reader exactly where it is. */
+function preservingAyahAnchor(fn){
+  var anchor = null, anchorTop = 0;
+  document.querySelectorAll(".ayah").forEach(function(el){
+    if(anchor) return;
+    var r = el.getBoundingClientRect();
+    if(r.bottom > stickyOffset() + 60){ anchor = el; anchorTop = r.top; }
+  });
+  fn();
+  if(anchor){
+    var delta = anchor.getBoundingClientRect().top - anchorTop;
+    if(Math.abs(delta) > 1) instantScrollTo(window.scrollY + delta);
+  }
+}
 function setFontSize(v){
   fontSize = Math.max(22, Math.min(46, v));
   store("fontSize", fontSize);
-  document.querySelectorAll(".ayah-text").forEach(function(el){ el.style.fontSize = fontSize + "px"; });
+  preservingAyahAnchor(function(){
+    document.querySelectorAll(".ayah-text").forEach(function(el){ el.style.fontSize = fontSize + "px"; });
+  });
 }
 $("tafsirAllBtn").addEventListener("click", function(){
   tafsirAll = !tafsirAll;
   this.setAttribute("aria-pressed", tafsirAll ? "true" : "false");
   this.textContent = tafsirAll ? "إخفاء التفسير كاملًا" : "إظهار التفسير كاملًا";
-  document.querySelectorAll(".tafsir").forEach(function(el){
-    el.classList.toggle("open", tafsirAll);
+  preservingAyahAnchor(function(){
+    document.querySelectorAll(".tafsir").forEach(function(el){
+      el.classList.toggle("open", tafsirAll);
+    });
   });
 });
 
@@ -1985,51 +2131,121 @@ function audioUrl(globalAyahNumber, surahNumber, ayahInSurah){
   }
   return "https://cdn.islamic.network/quran/audio/" + r.bitrate + "/" + r.id + "/" + globalAyahNumber + ".mp3";
 }
-function playAyah(index, keepContinuous){
+/* Play one ayah and keep going: when it ends, the next ayah follows
+   automatically (after any repeats) until the surah ends. `opts.follow`
+   is set only for that automatic advance — the page then glides to the new
+   ayah if it has left the screen, and otherwise stays perfectly still.
+   A manual press never scrolls: the visitor is already looking at it. */
+function playAyah(index, opts){
+  opts = opts || {};
   if(!currentSurah || index < 0 || index >= currentSurah.ayahs.length){
     stopQuranAudio();
     return;
   }
-  if(!keepContinuous && !continuousPlay) continuousPlay = false;
+  continuousPlay = true;
   playingBismillah = false;
+  if(index !== playingAyahIndex || !opts.keepRepeatCount) repeatPlaysDone = 0;
   playingAyahIndex = index;
   var a = currentSurah.ayahs[index];
   quranAudio.src = audioUrl(a.number, currentSurah.number, a.numberInSurah);
   var p = quranAudio.play();
   if(p) p.catch(function(){
-    $("nowPlaying").textContent = "تعذّر تشغيل التلاوة، جرّب قارئًا آخر.";
+    /* After the pause reflection, so the reason stays visible. */
+    setTimeout(function(){
+      if(playingAyahIndex === index && quranAudio.paused)
+        $("nowPlaying").textContent = "تعذّر تشغيل التلاوة، جرّب قارئًا آخر أو اضغط استكمال للمحاولة مرة أخرى.";
+    }, 60);
   });
+  preloadNextAyah(index);
   reflectPlaying();
-  var el = $("ayah-" + a.numberInSurah);
-  if(el && continuousPlay) el.scrollIntoView({behavior:"smooth", block:"center"});
+  if(opts.follow){
+    var el = $("ayah-" + a.numberInSurah);
+    if(el && !ayahInView(el)) el.scrollIntoView({behavior:scrollBehavior(), block:"center"});
+  }
 }
+function ayahInView(el){
+  var r = el.getBoundingClientRect();
+  var tools = document.querySelector(".reader-tools");
+  var topLimit = stickyOffset() + (tools ? tools.offsetHeight : 0);
+  return r.bottom > topLimit && r.top < window.innerHeight - 12;
+}
+/* Warm up whatever plays after this ayah (its repeat, or the next ayah)
+   so the recitation flows with no gap. */
+function preloadNextAyah(index){
+  var pre = $("quranPreload");
+  if(!pre || !currentSurah) return;
+  var nextIndex = (repeatMode !== "off") ? index : index + 1;
+  if(nextIndex >= currentSurah.ayahs.length) return;
+  var n = currentSurah.ayahs[nextIndex];
+  var url = audioUrl(n.number, currentSurah.number, n.numberInSurah);
+  if(pre.src !== url){ pre.src = url; pre.load(); }
+}
+function repeatLabel(){
+  if(repeatMode === "off") return "تكرار الآية: إيقاف";
+  if(repeatMode === "inf") return "تكرار الآية: مستمر";
+  return "تكرار الآية: " + arNum(repeatMode) + " مرات";
+}
+function setRepeatMode(mode){
+  repeatMode = mode;
+  store("repeatMode", repeatMode);
+  if(playingAyahIndex >= 0 && !playingBismillah) preloadNextAyah(playingAyahIndex);
+  reflectPlaying();
+}
+$("repeatBtn").addEventListener("click", function(){
+  var next = REPEAT_MODES[(REPEAT_MODES.indexOf(repeatMode) + 1) % REPEAT_MODES.length];
+  setRepeatMode(next);
+});
 function reflectPlaying(){
   document.querySelectorAll(".ayah").forEach(function(el){ el.classList.remove("playing"); });
   document.querySelectorAll("[data-play]").forEach(function(b){ b.textContent = "▶ استمع للآية"; });
-  if(playingBismillah && currentSurah && !quranAudio.paused){
-    $("nowPlaying").textContent = "يُتلى الآن: بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — " + cleanSurahName(currentSurah.name);
-    $("playIcon").innerHTML = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
-    $("playSurahBtn").setAttribute("aria-label", "إيقاف التلاوة مؤقتًا");
-  } else if(playingAyahIndex >= 0 && currentSurah && !quranAudio.paused){
+  document.querySelectorAll("[data-repeat]").forEach(function(b){
+    b.setAttribute("aria-pressed", "false");
+    b.textContent = "تكرار الآية";
+  });
+  $("repeatBtn").setAttribute("aria-pressed", repeatMode !== "off" ? "true" : "false");
+  $("repeatBtnText").textContent = repeatLabel();
+  var bismillahEl = $("readerBismillah");
+  if(bismillahEl) bismillahEl.classList.toggle("playing", playingBismillah && !quranAudio.paused);
+  var repeatNote = "";
+  if(repeatMode === "inf") repeatNote = " — التكرار يعمل باستمرار";
+  else if(repeatMode !== "off")
+    repeatNote = " — تكرار " + arNum(Math.min(repeatPlaysDone + 1, +repeatMode)) + " من " + arNum(repeatMode);
+  if(playingBismillah && currentSurah){
+    $("nowPlaying").textContent = (quranAudio.paused ? "متوقف عند: " : "يُتلى الآن: ") +
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — " + cleanSurahName(currentSurah.name);
+  } else if(playingAyahIndex >= 0 && currentSurah){
     var a = currentSurah.ayahs[playingAyahIndex];
     var el = $("ayah-" + a.numberInSurah);
     if(el) el.classList.add("playing");
     var btn = document.querySelector('[data-play="' + playingAyahIndex + '"]');
-    if(btn) btn.textContent = "⏸ إيقاف الآية";
-    $("nowPlaying").textContent = "يُتلى الآن: " + cleanSurahName(currentSurah.name) + " — الآية " + arNum(a.numberInSurah);
-    $("playIcon").innerHTML = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
-    $("playSurahBtn").setAttribute("aria-label", "إيقاف تلاوة السورة مؤقتًا");
+    if(btn) btn.textContent = quranAudio.paused ? "▶ استكمال الآية" : "⏸ إيقاف مؤقت";
+    if(repeatMode !== "off"){
+      var rbtn = document.querySelector('[data-repeat="' + playingAyahIndex + '"]');
+      if(rbtn){
+        rbtn.setAttribute("aria-pressed", "true");
+        rbtn.textContent = "التكرار يعمل — اضغط للإيقاف";
+      }
+    }
+    $("nowPlaying").textContent = (quranAudio.paused ? "متوقف عند: " : "يُتلى الآن: ") +
+      cleanSurahName(currentSurah.name) + " — الآية " + arNum(a.numberInSurah) + repeatNote;
   } else {
-    $("nowPlaying").textContent = "";
-    $("playIcon").innerHTML = '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>';
-    $("playSurahBtn").setAttribute("aria-label", "تشغيل تلاوة السورة");
+    $("nowPlaying").textContent = repeatMode !== "off"
+      ? repeatLabel() + " — اضغط أي آية لسماعها مكررة" : "";
   }
+  var isPlaying = (playingBismillah || playingAyahIndex >= 0) && !quranAudio.paused;
+  $("playIcon").innerHTML = isPlaying
+    ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+    : '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>';
+  $("playSurahBtn").setAttribute("aria-label",
+    isPlaying ? "إيقاف التلاوة مؤقتًا"
+    : playingAyahIndex >= 0 ? "استكمال التلاوة" : "تشغيل تلاوة السورة من أولها");
 }
 function stopQuranAudio(){
   quranAudio.pause();
   playingBismillah = false;
   playingAyahIndex = -1;
   continuousPlay = false;
+  repeatPlaysDone = 0;
   reflectPlaying();
 }
 $("playSurahBtn").addEventListener("click", function(){
@@ -2047,8 +2263,11 @@ $("playSurahBtn").addEventListener("click", function(){
     return;
   }
   continuousPlay = true;
+  /* Starting the surah from its beginning: bismillah first (except
+     Al-Fatiha, where it is the first ayah, and At-Tawbah, which has none).
+     Starting from an ayah in the middle never plays it. */
   if(currentSurah.number !== 1 && currentSurah.number !== 9) playBismillahThenSurah();
-  else playAyah(0, true);
+  else playAyah(0);
 });
 /* The per-ayah audio files start each surah at its first ayah with no
    bismillah, so a full-surah recitation first plays the bismillah in the
@@ -2061,6 +2280,7 @@ function playBismillahThenSurah(){
   continuousPlay = true;
   playingBismillah = true;
   playingAyahIndex = 0;
+  repeatPlaysDone = 0;
   var pre = $("quranPreload");
   if(pre){ pre.src = audioUrl(currentSurah.ayahs[0].number, currentSurah.number, 1); pre.load(); }
   quranAudio.src = audioUrl(1, 1, 1); /* the bismillah, same reciter */
@@ -2071,15 +2291,29 @@ function playBismillahThenSurah(){
   reflectPlaying();
 }
 quranAudio.addEventListener("ended", function(){
-  if(playingBismillah && currentSurah){
+  if(!currentSurah){ stopQuranAudio(); return; }
+  if(playingBismillah){
+    /* The bismillah is never repeated; the surah itself starts now. */
     playingBismillah = false;
-    playAyah(0, true);
-  } else if(continuousPlay && currentSurah && playingAyahIndex + 1 < currentSurah.ayahs.length){
-    playAyah(playingAyahIndex + 1, true);
+    playAyah(0, {follow: true});
+    return;
+  }
+  if(playingAyahIndex < 0){ stopQuranAudio(); return; }
+  repeatPlaysDone++;
+  /* Repeat first: the same ayah again, until its count is complete or
+     forever in continuous mode. The page stays where it is. */
+  if(repeatMode === "inf" || (repeatMode !== "off" && repeatPlaysDone < +repeatMode)){
+    playAyah(playingAyahIndex, {keepRepeatCount: true});
+    return;
+  }
+  /* Then on to the next ayah, and the next, to the end of the surah. */
+  if(playingAyahIndex + 1 < currentSurah.ayahs.length){
+    playAyah(playingAyahIndex + 1, {follow: true});
   } else {
     stopQuranAudio();
   }
 });
+reflectPlaying();
 quranAudio.addEventListener("pause", reflectPlaying);
 quranAudio.addEventListener("play", reflectPlaying);
 /* ================= Living site: sky + content by prayer period ================= */
@@ -2092,7 +2326,10 @@ function syncLiveVisibility(){
   var readerOpen = $("reader").classList.contains("open");
   ln.style.display = (prayerActive && !readerOpen) ? "" : "none";
 }
-function goTab(panelId){
+/* Switch sections without throwing the page to the top: land on the
+   section's own start, unless the caller is about to scroll somewhere
+   more specific (a surah, the adhkar list, a dedication). */
+function goTab(panelId, scroll){
   tabs.forEach(function(t){
     t.setAttribute("aria-selected", t.getAttribute("data-panel") === panelId ? "true" : "false");
   });
@@ -2101,6 +2338,7 @@ function goTab(panelId){
   });
   if(panelId === "panel-quran") loadSurahList();
   syncLiveVisibility();
+  if(scroll !== false) scrollToElementStart($(panelId));
 }
 function setAdhkarGroup(group){
   if(!ADHKAR[group]) return;
@@ -2218,26 +2456,31 @@ function updateLiving(){
     '<button class="btn gold" type="button" data-live-sadaqah="1">اعمل صدقة جارية</button></div>';
 
   var grid = $("liveCards");
+  /* The cards re-render when the prayer period changes; if the visitor is
+     reading below them, absorb any height change so nothing shifts. */
+  var gridTop = grid.getBoundingClientRect().top + window.scrollY;
+  var gridHeightBefore = grid.offsetHeight;
   grid.className = "live-grid" + (friday ? " three" : "");
   grid.innerHTML = cards;
+  var gridDelta = grid.offsetHeight - gridHeightBefore;
+  if(gridDelta && window.scrollY > gridTop) instantScrollTo(window.scrollY + gridDelta);
   grid.querySelectorAll("[data-live-adhkar]").forEach(function(b){
     b.addEventListener("click", function(){
       setAdhkarGroup(b.getAttribute("data-live-adhkar"));
-      goTab("panel-dhikr");
-      window.scrollTo({top:0, behavior:"smooth"});
+      goTab("panel-dhikr", false);
+      scrollToElementStart($("adhkarHead"));
     });
   });
   grid.querySelectorAll("[data-live-surah]").forEach(function(b){
     b.addEventListener("click", function(){
-      goTab("panel-quran");
+      goTab("panel-quran", false);
       openSurah(+b.getAttribute("data-live-surah"));
     });
   });
   grid.querySelectorAll("[data-live-sadaqah]").forEach(function(b){
     b.addEventListener("click", function(){
       goTab("panel-sadaqah");
-      window.scrollTo({top:0, behavior:"smooth"});
-      var n = $("sadaqahName"); if(n) n.focus();
+      var n = $("sadaqahName"); if(n) n.focus({preventScroll: true});
     });
   });
 }
@@ -2308,7 +2551,7 @@ function activateDedication(d, scroll){
   $("dedicationView").classList.add("show");
   $("dedGrid").style.display = "";
   renderDedCounters();
-  if(scroll) $("dedicationView").scrollIntoView({behavior:"smooth", block:"start"});
+  if(scroll) scrollToElementStart($("dedicationView"));
 }
 var dedChips = $("dedDhikrChips");
 DED_DHIKR.forEach(function(w, i){
@@ -2351,7 +2594,7 @@ document.querySelectorAll("[data-ded-surah]").forEach(function(b){
   b.addEventListener("click", function(){
     dedReadingFor = true;
     dedReadingCounted = false;
-    goTab("panel-quran");
+    goTab("panel-quran", false);
     openSurah(+b.getAttribute("data-ded-surah"));
     if(dedication){
       $("dedicationReadText").textContent = "قراءة مهداة إلى " + dedication.name + " — بعد ما تخلّص السورة اضغط الزر.";
@@ -2376,7 +2619,8 @@ function copyText(text, done){
   function fallback(){
     var ta = document.createElement("textarea");
     ta.value = text;
-    ta.style.position = "fixed"; ta.style.opacity = "0";
+    ta.style.position = "fixed"; ta.style.top = "0"; ta.style.insetInlineStart = "0";
+    ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
     try{ document.execCommand("copy"); done(true); }
@@ -2392,7 +2636,7 @@ $("sadaqahForm").addEventListener("submit", function(e){
   var name = $("sadaqahName").value.trim().slice(0, 60);
   if(!name){
     $("sadaqahFormNote").textContent = "اكتب اسم الشخص الأول عشان نولّد لينك الإهداء.";
-    $("sadaqahName").focus();
+    $("sadaqahName").focus({preventScroll: true});
     return;
   }
   var d = {
@@ -2431,8 +2675,21 @@ if(openedDedication){
   $("sadaqahMsg").value = openedDedication.msg;
   $("sadaqahType").value = openedDedication.type;
   activateDedication(openedDedication, false);
-  goTab("panel-sadaqah");
+  goTab("panel-sadaqah", false);
+  /* Land straight on the dedication itself, below the sticky tabs. */
+  requestAnimationFrame(function(){
+    var el = $("dedicationView");
+    var y = el.getBoundingClientRect().top + window.scrollY - stickyOffset();
+    instantScrollTo(Math.max(0, y));
+  });
 }
+/* A WhatsApp button whose link has not been generated yet points at "#";
+   pressing it must do nothing rather than jump to the top of the page. */
+["dedWhatsBtn", "whatsLinkBtn"].forEach(function(id){
+  $(id).addEventListener("click", function(e){
+    if(this.getAttribute("href") === "#") e.preventDefault();
+  });
+});
 
 </script>
 </body>
