@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<link rel="stylesheet" href="assets/fonts.css" />
 <title>الموقع الديني — مواقيت الصلاة والمسبحة والمصحف والقبلة وخطة الختمة</title>
+<link rel="stylesheet" href="assets/fonts.css" />
 <style>
 /* Fonts are self-hosted (assets/fonts/) so Arabic/Quranic text — including
    Uthmani marks such as U+06E1 — renders correctly even offline or if a
    font CDN is unreachable; a fallback font would drop those marks and
    break joined letters in surah names and ayah text. */
+
 :root{
   color-scheme:light dark;
   --bg:#edf2ec; --bg2:#e2eae0; --card:#ffffff; --card2:#f6f8f3;
@@ -1132,7 +1133,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 
 <footer>
   <p class="amiri">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
-  <p>تُحسب مواقيت الصلاة فلكيًا داخل الصفحة حسب مدينتك وطريقة الحساب المختارة، وقد تختلف دقيقة عن التقويم الرسمي لمدينتك. نص المصحف والتفسير الميسّر من AlQuran Cloud، والتلاوة من AlQuran Cloud وEveryAyah. تقبّل الله منا ومنكم صالح الأعمال.</p>
+  <p>تُحسب مواقيت الصلاة فلكيًا داخل الصفحة حسب مدينتك وطريقة الحساب المختارة، وقد تختلف دقيقة عن التقويم الرسمي لمدينتك. نص المصحف والتفسير الميسّر من AlQuran Cloud، والتلاوة من AlQuran Cloud وEveryAyah، واسم مدينة موقعك الحالي من BigDataCloud وOpenStreetMap. تقبّل الله منا ومنكم صالح الأعمال.</p>
   <p class="copyright">جميع الحقوق محفوظة لـ <a href="https://hamed-portfolio-bay.vercel.app" target="_blank" rel="noopener noreferrer">HAMED</a> ©</p>
 </footer>
 
@@ -1290,7 +1291,30 @@ var todayData = null, tomorrowData = null, loadedForDate = "";
 var adhanEnabled = !!store("adhan");
 var lastAnnounced = "";
 
+/* A place found by «موقعي الحالي» keeps its real coordinates for the
+   prayer times and the qibla, and its name is the actual city the visitor
+   is in (reverse-geocoded below), so the dropdown, the date line and every
+   «بتوقيت …» line show that city — never a bare «موقعي الحالي». Older
+   saved places only carry that generic name; they are recognised here and
+   renamed on load. The last geo place is kept separately so picking a
+   city by hand and then coming back to it restores it as it was. */
+var lastGeoPlace = store("geoPlace") || null;
+function isGeoPlace(p){ return !!p && (p.geo === true || p.name === "موقعي الحالي"); }
+if(isGeoPlace(place)){
+  place.geo = true;
+  if(!lastGeoPlace) lastGeoPlace = place;
+}
 var citySelect = $("citySelect");
+function ensureGeoOption(){
+  var o = citySelect.querySelector('option[value="geo"]');
+  if(!o){
+    o = document.createElement("option");
+    o.value = "geo";
+    citySelect.insertBefore(o, citySelect.firstChild);
+  }
+  o.textContent = (lastGeoPlace && lastGeoPlace.name) ? lastGeoPlace.name : "موقعي الحالي";
+  return o;
+}
 var cityGroups = {};
 CITIES.forEach(function(c, i){
   var label = c.group || "مدن أخرى";
@@ -1302,13 +1326,12 @@ CITIES.forEach(function(c, i){
   }
   var o = document.createElement("option");
   o.value = i; o.textContent = c.name;
-  if(c.name === place.name) o.selected = true;
+  if(!isGeoPlace(place) && c.name === place.name) o.selected = true;
   cityGroups[label].appendChild(o);
 });
-if(place.name === "موقعي الحالي"){
-  var oo = document.createElement("option");
-  oo.value = "geo"; oo.textContent = "موقعي الحالي"; oo.selected = true;
-  citySelect.insertBefore(oo, citySelect.firstChild);
+if(isGeoPlace(place) || lastGeoPlace){
+  ensureGeoOption();
+  if(isGeoPlace(place)) citySelect.value = "geo";
 }
 $("methodSelect").value = methodChoice;
 
@@ -1530,8 +1553,141 @@ function tickCountdown(){
 }
 setInterval(tickCountdown, 1000);
 
+/* ---- Naming the visitor's own city ----
+   Coordinates alone never told the visitor where the page thinks they
+   are, so a located place is reverse-geocoded to its Arabic city name
+   («المحلة الكبرى، مصر») through key-free services, BigDataCloud first
+   and Nominatim behind it, each with a short timeout. With no network
+   the nearest listed city is shown as «قرب …» (or the coordinates
+   themselves far from every listed city), so the name is always a real
+   place, and the exact coordinates stay in charge of the times. */
+var geoRequestId = 0;
+var geoBtnHtml = $("geoBtn").innerHTML;
+function nearestListedCity(lat, lng){
+  var best = null, bestKm = Infinity;
+  CITIES.forEach(function(c){
+    var dLat = (c.lat - lat) * Math.PI / 180, dLng = (c.lng - lng) * Math.PI / 180;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat * Math.PI / 180) * Math.cos(c.lat * Math.PI / 180) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    var km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    if(km < bestKm){ bestKm = km; best = c; }
+  });
+  return best ? {city:best, km:bestKm} : null;
+}
+function fallbackGeoName(lat, lng){
+  var near = nearestListedCity(lat, lng);
+  if(near && near.km <= 300) return "قرب " + near.city.name;
+  return "موقعك الحالي ‏(" + lat.toFixed(2) + ", " + lng.toFixed(2) + ")‏";
+}
+function fetchJsonTimeout(url, ms){
+  return new Promise(function(resolve){
+    var done = false;
+    function finish(v){ if(!done){ done = true; clearTimeout(timer); resolve(v); } }
+    var timer = setTimeout(function(){ finish(null); }, ms);
+    var opts = {};
+    try{
+      if(window.AbortController){
+        var ctl = new AbortController();
+        opts.signal = ctl.signal;
+        setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, ms);
+      }
+    }catch(e){}
+    fetch(url, opts).then(function(r){
+      return r.ok ? r.json() : null;
+    }).then(finish).catch(function(){ finish(null); });
+  });
+}
+function reverseGeocodeName(lat, lng){
+  var bdc = "https://api.bigdatacloud.net/data/reverse-geocode-client" +
+    "?latitude=" + lat + "&longitude=" + lng + "&localityLanguage=ar";
+  return fetchJsonTimeout(bdc, 6000).then(function(j){
+    if(j){
+      var city = String(j.city || j.locality || j.principalSubdivision || "").trim();
+      var country = String(j.countryName || "").trim();
+      if(city) return (country && country !== city) ? city + "، " + country : city;
+    }
+    var nom = "https://nominatim.openstreetmap.org/reverse?format=jsonv2" +
+      "&lat=" + lat + "&lon=" + lng + "&zoom=12&accept-language=ar";
+    return fetchJsonTimeout(nom, 6000).then(function(n){
+      if(n && n.address){
+        var a = n.address;
+        var name = String(a.city || a.town || a.municipality || a.village ||
+          a.hamlet || a.suburb || a.county || a.state || "").trim();
+        var land = String(a.country || "").trim();
+        if(name) return (land && land !== name) ? name + "، " + land : name;
+      }
+      return null;
+    });
+  });
+}
+/* Put a located place on screen and in storage. With no resolved name
+   yet it shows the «قرب …» fallback at once; the real city name replaces
+   it when the lookup lands, and both survive a page reload. */
+function applyGeoPlace(p, resolvedName){
+  p.geo = true;
+  p.resolved = !!resolvedName;
+  p.name = resolvedName || fallbackGeoName(p.lat, p.lng);
+  place = p;
+  lastGeoPlace = p;
+  store("place", place);
+  store("geoPlace", lastGeoPlace);
+  ensureGeoOption();
+  citySelect.value = "geo";
+  loadPrayerTimes();
+  renderQibla();
+}
+/* Look the city name up for a located place. A manual city choice made
+   while the lookup is in flight wins on screen; the found name is still
+   kept for the geo entry itself. */
+function resolveGeoName(p){
+  var token = ++geoRequestId;
+  return reverseGeocodeName(p.lat, p.lng).then(function(name){
+    if(!name){
+      /* No network or no answer: the «قرب …» fallback stands, on screen
+         and in the saved geo entry, instead of a generic label. */
+      if(lastGeoPlace && lastGeoPlace.lat === p.lat && lastGeoPlace.lng === p.lng &&
+         !lastGeoPlace.resolved){
+        lastGeoPlace = Object.assign({}, p, {geo:true, resolved:false,
+          name:fallbackGeoName(p.lat, p.lng)});
+        store("geoPlace", lastGeoPlace);
+        ensureGeoOption();
+      }
+      if(token === geoRequestId && isGeoPlace(place) && !place.resolved &&
+         place.lat === p.lat && place.lng === p.lng){
+        applyGeoPlace(Object.assign({}, p), null);
+      }
+      return null;
+    }
+    var g = Object.assign({}, p, {name:name, geo:true, resolved:true});
+    if(lastGeoPlace && lastGeoPlace.lat === p.lat && lastGeoPlace.lng === p.lng){
+      lastGeoPlace = g;
+      store("geoPlace", g);
+      ensureGeoOption();
+    }
+    if(token === geoRequestId && isGeoPlace(place) &&
+       place.lat === p.lat && place.lng === p.lng){
+      applyGeoPlace(g, name);
+    }
+    return name;
+  });
+}
+
 citySelect.addEventListener("change", function(){
-  if(citySelect.value === "geo") return;
+  if(citySelect.value === "geo"){
+    if(lastGeoPlace){
+      geoRequestId++;
+      place = Object.assign({}, lastGeoPlace);
+      store("place", place);
+      loadPrayerTimes();
+      renderQibla();
+      if(!place.resolved) resolveGeoName(place);
+    } else {
+      $("geoBtn").click();
+    }
+    return;
+  }
+  geoRequestId++;
   place = Object.assign({}, CITIES[+citySelect.value]);
   store("place", place);
   loadPrayerTimes();
@@ -1547,33 +1703,35 @@ $("geoBtn").addEventListener("click", function(){
     $("prayerSub").textContent = "المتصفح لا يدعم تحديد الموقع الجغرافي.";
     return;
   }
-  $("geoBtn").textContent = "جارٍ تحديد موقعك…";
+  var btn = $("geoBtn");
+  btn.textContent = "جارٍ تحديد موقعك…";
   navigator.geolocation.getCurrentPosition(function(pos){
-    place = {
+    var p = {
       name:"موقعي الحالي",
       lat:+pos.coords.latitude.toFixed(4),
       lng:+pos.coords.longitude.toFixed(4),
       tz:Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo",
-      method:5
+      method:5,
+      geo:true
     };
-    store("place", place);
-    var exists = citySelect.querySelector('option[value="geo"]');
-    if(!exists){
-      var o = document.createElement("option");
-      o.value = "geo"; o.textContent = "موقعي الحالي";
-      citySelect.insertBefore(o, citySelect.firstChild);
-    }
-    citySelect.value = "geo";
-    $("geoBtn").innerHTML = "تم تحديد موقعك";
-    loadPrayerTimes();
-    renderQibla();
+    /* Times and qibla switch to the real coordinates immediately, named
+       «قرب …» for the moment; the actual city name follows. */
+    applyGeoPlace(Object.assign({}, p), null);
+    btn.textContent = "جارٍ معرفة اسم مدينتك…";
+    resolveGeoName(p).then(function(){
+      btn.textContent = "تم تحديد موقعك";
+      setTimeout(function(){ btn.innerHTML = geoBtnHtml; }, 2500);
+    });
   }, function(){
-    $("geoBtn").textContent = "موقعي الحالي";
+    btn.innerHTML = geoBtnHtml;
     $("prayerSub").textContent = "تعذّر تحديد موقعك. اختر مدينتك من القائمة، أو اسمح للمتصفح بالوصول إلى الموقع.";
     var qs = $("qiblaStatus");
     if(qs && !qiblaLive) qs.textContent = "تعذّر تحديد موقعك، فالبوصلة شغالة على مدينتك المختارة. اسمح للمتصفح بالوصول إلى الموقع وحاول تاني.";
   }, {timeout:10000});
 });
+/* A geo place saved before city names existed (or while offline) gets
+   its real name on this load, without pressing anything again. */
+if(isGeoPlace(place) && !place.resolved) resolveGeoName(place);
 
 /* Adhan — two recordings of the Haram muezzin: the Fajr adhan includes
    «الصلاة خير من النوم», which is said only at Fajr, so every other prayer
