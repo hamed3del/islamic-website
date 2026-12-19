@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
+<link rel="stylesheet" href="assets/fonts.css" />
 <title>الموقع الديني — مواقيت الصلاة والمسبحة والمصحف والقبلة وخطة الختمة</title>
 <style>
 /* Fonts are self-hosted (assets/fonts/) so Arabic/Quranic text — including
@@ -372,170 +373,174 @@ footer .copyright a{
    long «طريقة الحساب» option text and clip it, so stack the controls full
    width instead of shrinking the selects. */
 
-/* ---------- Living sky: a moving photographic scene per prayer period ----------
-   Fajr dawn, morning sunbeams, midday blue, golden Asr, Maghrib sunset,
-   Isha crescent and a starry night — a photographic sky for every period
-   (assets/sky/*.webp, self-hosted so it works offline) crossfading slowly
-   as the chosen city moves from one prayer period to the next, under a
-   very slow camera drift. Over the photograph, real cloud layers drift
-   across at parallax speeds: transparent cloud cut-outs taken from the
-   sky photographs themselves, re-lit for each period (pink at Fajr and
-   Maghrib, white by day, dark at night — assets/sky/cloud-*.webp), so
-   the scene moves like a real sky instead of sitting as a still picture.
-   A soft sun glow breathes at sunrise and sunset; at Isha and night the
-   stars twinkle and a faint meteor crosses now and then. Only the
-   current period's photo and clouds (plus the next period's, preloaded)
-   are ever fetched. Everything moves with GPU transforms only, pauses
-   off-screen, and stops under prefers-reduced-motion. No pattern or
-   boxes sit in front of it — the header text floats directly on the sky
-   over a soft darkening gradient that keeps it readable in every period. */
+/* ---------- Living sky (changes with the prayer period in the chosen city) ----------
+   A real sky, not a flat gradient: layered colour per period, a sun/moon that
+   travels its actual arc between the city's prayer times, three drifting
+   cloud decks tinted by the hour, stars that fade in after Maghrib, and a
+   horizon glow at dawn and dusk. Pure CSS, no images, works offline.
+   No geometric pattern sits in front of it — the sky stays unobstructed and
+   the header text floats directly on it. */
 body{transition:background 2s ease}
-.hero{background:linear-gradient(180deg,#071a2e 0%,#0b3d2e 70%,#06231a 100%)}
+.hero{background:linear-gradient(180deg,#071a2e 0%,#0b3d2e 70%,#06231a 100%);--star-o:0;--orb-x:50%;--orb-y:20%}
 .hero::before{display:none} /* the square/diamond pattern that covered the sky */
 .ornament span{display:none} /* and its lone diamond */
-/* Period-tinted fallback under the photo while it loads. */
-body[data-sky="fajr"] .hero{background:linear-gradient(180deg,#3a2c5c,#a85f74 60%,#e8a06e)}
-body[data-sky="morning"] .hero{background:linear-gradient(180deg,#1d5c9e,#6aa7cf 65%,#cfe0e4)}
-body[data-sky="dhuhr"] .hero{background:linear-gradient(180deg,#0e4d8c,#3f8fc4 65%,#a9cbdd)}
-body[data-sky="asr"] .hero{background:linear-gradient(180deg,#33566e,#9c8a6a 60%,#eda75e)}
-body[data-sky="maghrib"] .hero{background:linear-gradient(180deg,#2c1c50,#a03a52 58%,#ef843f)}
-body[data-sky="isha"] .hero{background:linear-gradient(180deg,#141c44,#3c2c5e 65%,#5c4470)}
-body[data-sky="night"] .hero{background:linear-gradient(180deg,#01040f,#04102a 60%,#0a2c4a)}
-/* The camera: one slow zoom/pan over the whole scene, breathing like a
-   timelapse. It wraps both photos so the crossfade between periods
-   never restarts the movement. */
-.sky-camera{position:absolute;inset:-3%;pointer-events:none;
-  animation:sky-drift 95s ease-in-out infinite alternate;will-change:transform}
-@keyframes sky-drift{from{transform:scale(1.04) translate3d(-0.8%,0.3%,0)}
-  to{transform:scale(1.13) translate3d(0.8%,-1.1%,0)}}
-.sky-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  object-position:50% 42%;opacity:0;pointer-events:none;user-select:none;
-  transition:opacity 4s ease;will-change:opacity}
-.sky-photo.on{opacity:1}
-/* Readability shading only — darkens the photograph itself, strongest at
-   the top and bottom where the text sits, never a box over it. Bright
-   daytime skies get a deeper shade so the white/gold text stays clear. */
-.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+.sky-layer{position:absolute;inset:0;opacity:0;transition:opacity 3.5s ease;pointer-events:none}
+.sky-fajr{background:linear-gradient(180deg,#101736 0%,#232a5c 26%,#4a3a6e 46%,#8a5570 62%,#d98a63 80%,#f7c489 94%,#ffe3ae 100%)}
+.sky-morning{background:linear-gradient(180deg,#1d5c9e 0%,#3578b8 34%,#6aa7cf 58%,#a9cbdd 80%,#e9dcb4 100%)}
+.sky-dhuhr{background:linear-gradient(180deg,#0e4d8c 0%,#1a6cae 38%,#3f8fc4 64%,#7db6d4 85%,#c4dde4 100%)}
+.sky-asr{background:linear-gradient(180deg,#24507e 0%,#4a759c 34%,#8ba3ae 56%,#d9b878 78%,#eda75e 94%,#ffc98a 100%)}
+.sky-maghrib{background:linear-gradient(180deg,#191744 0%,#3c2160 30%,#74305f 52%,#c0504e 70%,#ef843f 87%,#ffb45e 100%)}
+.sky-isha{background:linear-gradient(180deg,#030a26 0%,#081c42 42%,#0e2c50 68%,#123a4a 88%,#173f42 100%)}
+.sky-night{background:linear-gradient(180deg,#01040f 0%,#04102a 40%,#08203e 70%,#0a2c36 100%)}
+body[data-sky="fajr"] .sky-fajr,body[data-sky="morning"] .sky-morning,
+body[data-sky="dhuhr"] .sky-dhuhr,body[data-sky="asr"] .sky-asr,
+body[data-sky="maghrib"] .sky-maghrib,body[data-sky="isha"] .sky-isha,
+body[data-sky="night"] .sky-night{opacity:1}
+/* Ambient light around the sun/moon, following it across the sky. */
+.sky-glow{position:absolute;inset:0;pointer-events:none;transition:opacity 3s ease;
+  background:radial-gradient(640px 380px at var(--orb-x) var(--orb-y),rgba(255,214,150,.34),rgba(255,190,120,.12) 45%,transparent 72%)}
+body[data-sky="dhuhr"] .sky-glow,body[data-sky="morning"] .sky-glow{
+  background:radial-gradient(680px 420px at var(--orb-x) var(--orb-y),rgba(255,246,214,.30),rgba(255,240,200,.10) 45%,transparent 72%)}
+body[data-sky="maghrib"] .sky-glow{
+  background:radial-gradient(720px 420px at var(--orb-x) var(--orb-y),rgba(255,150,80,.42),rgba(240,110,70,.16) 48%,transparent 74%)}
+body[data-sky="isha"] .sky-glow,body[data-sky="night"] .sky-glow{
+  background:radial-gradient(460px 300px at var(--orb-x) var(--orb-y),rgba(220,232,255,.16),rgba(190,210,245,.05) 50%,transparent 74%)}
+/* Horizon glow + low haze at dawn and dusk, centred under the sun. */
+.sky-horizon{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 3.5s ease;
   background:
-    radial-gradient(760px 420px at 50% 46%,rgba(2,14,24,.20),transparent 72%),
-    linear-gradient(180deg,rgba(2,14,24,.44) 0%,rgba(2,14,24,.14) 30%,rgba(2,14,24,.18) 56%,rgba(2,13,22,.60) 100%)}
-body[data-sky="morning"] .hero::after,body[data-sky="dhuhr"] .hero::after,
-body[data-sky="fajr"] .hero::after{
-  background:
-    radial-gradient(760px 420px at 50% 46%,rgba(2,16,28,.30),transparent 72%),
-    linear-gradient(180deg,rgba(2,16,28,.52) 0%,rgba(2,16,28,.22) 30%,rgba(2,16,28,.26) 56%,rgba(2,15,26,.66) 100%)}
+    radial-gradient(880px 300px at var(--orb-x) 104%,rgba(255,196,110,.55),rgba(255,150,80,.22) 46%,transparent 72%),
+    linear-gradient(180deg,transparent 72%,rgba(255,220,180,.14) 92%,rgba(255,230,200,.20) 100%)}
+body[data-sky="fajr"] .sky-horizon{opacity:.95}
+body[data-sky="maghrib"] .sky-horizon{opacity:1}
+body[data-sky="asr"] .sky-horizon{opacity:.55}
+body[data-sky="morning"] .sky-horizon{opacity:.32}
+body[data-sky="isha"] .sky-horizon{opacity:.16}
+body[data-sky="dhuhr"] .sky-horizon{opacity:.10}
+body[data-sky="night"] .sky-horizon{opacity:.05}
+/* Milky Way band, deep night only. */
+.milkyway{position:absolute;inset:-25% -15%;pointer-events:none;opacity:0;transition:opacity 4s ease;filter:blur(16px);
+  background:linear-gradient(112deg,transparent 40%,rgba(190,208,248,.10) 48%,rgba(235,242,255,.17) 52%,rgba(190,208,248,.08) 57%,transparent 66%)}
+body[data-sky="night"] .milkyway{opacity:1}
+body[data-sky="isha"] .milkyway{opacity:.55}
+/* Readability shading only — darkens the sky itself at top and bottom,
+   never a box over it. Sits below clouds/orb/text. */
+.hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(3,16,28,.34) 0%,transparent 27%,transparent 54%,rgba(3,15,24,.52) 100%)}
 .hero-inner{z-index:2;text-shadow:0 2px 18px rgba(2,18,28,.55),0 1px 3px rgba(2,18,28,.55)}
-/* Small header lines stay readable even over a bright cloud: brighter ink
-   plus a dark halo, still no boxes. */
+/* Small header lines stay readable even when the sun or a bright cloud
+   passes behind them: brighter ink plus a dark halo, still no boxes. */
 .hero-verse small,.date-line,.next-prayer .label,.next-prayer .at{color:#eef6ee;
   text-shadow:0 1px 2px rgba(2,18,28,.92),0 0 12px rgba(2,18,28,.72),0 2px 22px rgba(2,18,28,.6)}
 .date-line b{color:#ffe9b0}
 .countdown,.next-prayer .name{text-shadow:0 2px 4px rgba(2,18,28,.75),0 0 18px rgba(2,18,28,.55),0 4px 30px rgba(2,18,28,.5)}
+/* Stars: two decks, the far one twinkling. Opacity is driven from JS
+   (--star-o) so they gather gradually after Maghrib and thin before dawn. */
+.stars{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--star-o);transition:opacity 3s ease}
+.stars-a{background-image:
+    radial-gradient(1.7px 1.7px at 8% 14%,#fff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 17% 34%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(2px 2px at 26% 9%,#fff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 34% 26%,#ffe9b0 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 43% 15%,#fff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 51% 36%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.8px 1.8px at 59% 11%,#fff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 67% 29%,#ffe9b0 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 75% 17%,#fff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 83% 38%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.9px 1.9px at 91% 12%,#fff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 96% 31%,#ffe9b0 50%,transparent 51%),
+    radial-gradient(1.3px 1.3px at 12% 52%,#fff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 39% 55%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 63% 50%,#fff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 88% 56%,#fff 50%,transparent 51%),
+    radial-gradient(2.6px 2.6px at 70% 8%,rgba(255,255,255,.9) 30%,transparent 70%),
+    radial-gradient(2.4px 2.4px at 21% 20%,rgba(255,240,200,.9) 30%,transparent 70%)}
+.stars-b{animation:twinkle 4.5s ease-in-out infinite alternate;background-image:
+    radial-gradient(1px 1px at 5% 26%,#fff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 14% 8%,#ffe9b0 50%,transparent 51%),
+    radial-gradient(1px 1px at 22% 44%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 30% 18%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 38% 41%,#fff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 47% 7%,#ffe9b0 50%,transparent 51%),
+    radial-gradient(1px 1px at 55% 24%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 64% 42%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 72% 6%,#fff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 79% 33%,#ffe9b0 50%,transparent 51%),
+    radial-gradient(1px 1px at 86% 21%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 94% 45%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 9% 63%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 48% 60%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 77% 64%,#ffe9b0 50%,transparent 51%),
+    radial-gradient(1px 1px at 58% 68%,#fff 50%,transparent 51%)}
+@keyframes twinkle{from{opacity:calc(var(--star-o)*.4)}to{opacity:var(--star-o)}}
+/* Clouds: three decks drifting at different speeds, tinted by the hour —
+   rose at dawn/dusk, white by day, slate after dark. Soft blurred puffs,
+   no hard cartoon edges. */
+.clouds{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cloud{position:absolute;border-radius:999px;background-color:rgba(255,255,255,.5);
+  box-shadow:inset 0 -16px 26px rgba(90,110,140,.28);
+  transition:background-color 3.5s ease,box-shadow 3.5s ease}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background-color:inherit}
+.cloud::before{width:56%;height:175%;left:13%;top:-88%}
+.cloud::after{width:42%;height:135%;right:11%;top:-58%}
+.clouds-far{filter:blur(10px);opacity:.45;animation:drift 150s ease-in-out infinite alternate}
+.clouds-mid{filter:blur(8px);opacity:.58;animation:drift 95s ease-in-out infinite alternate-reverse}
+.clouds-near{filter:blur(14px);opacity:.72;animation:drift 60s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-2.6%,0,0)}to{transform:translate3d(2.6%,5px,0)}}
+.cloud.c1{width:230px;height:44px;top:7%;left:3%}
+.cloud.c2{width:300px;height:52px;top:13%;right:2%}
+.cloud.c3{width:180px;height:36px;top:26%;left:22%}
+.cloud.c4{width:340px;height:62px;top:34%;left:-6%}
+.cloud.c5{width:300px;height:56px;top:29%;right:-5%}
+.cloud.c6{width:430px;height:78px;bottom:4%;left:-4%}
+.cloud.c7{width:380px;height:70px;bottom:11%;right:-6%}
+body[data-sky="fajr"] .cloud{background-color:rgba(255,196,178,.42);box-shadow:inset 0 -16px 26px rgba(112,72,110,.38)}
+body[data-sky="morning"] .cloud{background-color:rgba(255,255,255,.44);box-shadow:inset 0 -16px 26px rgba(110,140,170,.26)}
+body[data-sky="dhuhr"] .cloud{background-color:rgba(255,255,255,.46);box-shadow:inset 0 -16px 26px rgba(96,130,165,.30)}
+body[data-sky="asr"] .cloud{background-color:rgba(255,226,188,.50);box-shadow:inset 0 -16px 26px rgba(150,104,80,.34)}
+body[data-sky="maghrib"] .cloud{background-color:rgba(255,170,150,.44);box-shadow:inset 0 -16px 26px rgba(84,44,88,.44)}
+body[data-sky="isha"] .cloud{background-color:rgba(74,92,128,.34);box-shadow:inset 0 -16px 26px rgba(10,18,40,.5)}
+body[data-sky="night"] .cloud{background-color:rgba(52,68,102,.30);box-shadow:inset 0 -16px 26px rgba(4,10,28,.55)}
+/* Sun by day — bright core, corona, warm halo; larger and redder low down.
+   Moon by night — crescent with faint earthshine on the dark limb. */
+.orb{position:absolute;width:62px;height:62px;border-radius:50%;pointer-events:none;z-index:1;
+  inset-inline-start:70%;top:16%;transform:translate(-50%,-50%);
+  transition:inset-inline-start 1.2s linear,top 1.2s linear,opacity 2.5s ease,width 2.5s ease,height 2.5s ease,background 2.5s ease,box-shadow 2.5s ease;
+  background:radial-gradient(circle at 50% 50%,#fffef6 0%,#fff6d8 42%,#ffdf9e 72%,#ffc98a 100%);
+  box-shadow:0 0 34px 10px rgba(255,214,150,.55),0 0 90px 34px rgba(255,190,110,.30),0 0 180px 80px rgba(255,170,90,.14)}
+body[data-sky="dhuhr"] .orb,body[data-sky="morning"] .orb{width:56px;height:56px;
+  background:radial-gradient(circle at 50% 50%,#ffffff 0%,#fffbe9 45%,#ffedb8 75%,#ffe29a 100%);
+  box-shadow:0 0 30px 9px rgba(255,246,214,.6),0 0 84px 30px rgba(255,238,190,.32),0 0 170px 74px rgba(255,232,170,.15)}
+body[data-sky="asr"] .orb{
+  background:radial-gradient(circle at 50% 50%,#fffdf2 0%,#ffeec4 42%,#ffd27e 74%,#ffb45e 100%);
+  box-shadow:0 0 36px 11px rgba(255,205,130,.58),0 0 96px 36px rgba(255,180,95,.32),0 0 190px 84px rgba(255,160,80,.15)}
+body[data-sky="fajr"] .orb,body[data-sky="maghrib"] .orb{width:74px;height:74px;
+  background:radial-gradient(circle at 50% 50%,#fff8e2 0%,#ffd9a0 40%,#ffab63 72%,#f97e46 100%);
+  box-shadow:0 0 40px 13px rgba(255,180,110,.6),0 0 110px 44px rgba(255,140,80,.36),0 0 220px 100px rgba(245,110,70,.18)}
+body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
+  background:radial-gradient(circle at 38% 38%,rgba(245,238,218,.14),rgba(245,238,218,.05) 70%,transparent 100%);
+  box-shadow:inset -14px 5px 0 2px #f7efdb,inset -18px 6px 14px rgba(210,198,170,.35),0 0 30px 6px rgba(245,238,218,.28),0 0 80px 26px rgba(200,218,250,.12);
+  transform:translate(-50%,-50%) rotate(-18deg)}
 /* The sky label floats on the sky — glass, no solid box. */
 .sky-chip{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:5px 16px;
-  border-radius:99px;border:1px solid rgba(255,255,255,.38);background:rgba(6,24,34,.30);
+  border-radius:99px;border:1px solid rgba(255,255,255,.38);background:rgba(6,24,34,.26);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   color:#f6e7bd;font-size:14px;font-weight:800}
 .sky-chip i{width:8px;height:8px;border-radius:50%;background:#f2dfa7;flex:none;
   box-shadow:0 0 10px 2px rgba(242,223,167,.7)}
-/* ----- The living layers over the photograph ----- */
-.sky-live{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
-.sky-clouds{position:absolute;inset:0;transition:opacity 1.1s ease}
-.sky-cloud{position:absolute;left:0;height:auto;user-select:none;will-change:transform;
-  animation:cloud-drift linear infinite}
-@keyframes cloud-drift{
-  0%{transform:translate3d(-82vw,0,0)}
-  50%{transform:translate3d(18vw,-9px,0)}
-  100%{transform:translate3d(118vw,0,0)}}
-@keyframes cloud-drift-flip{
-  0%{transform:translate3d(-82vw,0,0) scaleX(-1)}
-  50%{transform:translate3d(18vw,-7px,0) scaleX(-1)}
-  100%{transform:translate3d(118vw,0,0) scaleX(-1)}}
-/* Parallax: high wisps crawl, the near layer crosses fastest and largest.
-   Negative delays scatter the clouds across the sky from the first frame. */
-.cloud-wisp{top:3%;width:min(118vw,1280px);opacity:.5;animation-duration:250s;animation-delay:-160s}
-.cloud-far{top:8%;width:min(74vw,800px);opacity:.6;animation-duration:205s;animation-delay:-58s}
-.cloud-mid{top:33%;width:min(54vw,580px);opacity:.52;animation-duration:150s;animation-delay:-102s}
-.cloud-near{top:57%;width:min(96vw,880px);opacity:.38;animation-name:cloud-drift-flip;
-  animation-duration:112s;animation-delay:-34s}
-/* Wide screens: the same crossing in vw would race in px/s, so stretch time. */
-@media (min-width:900px){
-  .cloud-wisp{animation-duration:470s;animation-delay:-300s}
-  .cloud-far{animation-duration:385s;animation-delay:-110s}
-  .cloud-mid{animation-duration:285s;animation-delay:-195s}
-  .cloud-near{animation-duration:212s;animation-delay:-64s}
+@media (max-width:640px){
+  .orb{width:46px;height:46px}
+  body[data-sky="fajr"] .orb,body[data-sky="maghrib"] .orb{width:56px;height:56px}
+  body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:38px;height:38px}
+  .cloud.c4{width:240px}.cloud.c5{width:220px}.cloud.c6{width:300px}.cloud.c7{width:270px}
+  .cloud.c2{width:210px}.cloud.c1{width:170px}
+  /* Narrow sky: thinner cloud decks so they never wash the text out. */
+  .clouds-far{opacity:.34}.clouds-mid{opacity:.42}.clouds-near{opacity:.5}
+  .sky-glow{opacity:.75}
 }
-@media (min-width:1600px){
-  .cloud-wisp{animation-duration:640s;animation-delay:-410s}
-  .cloud-far{animation-duration:525s;animation-delay:-150s}
-  .cloud-mid{animation-duration:390s;animation-delay:-265s}
-  .cloud-near{animation-duration:290s;animation-delay:-88s}
-}
-/* Daytime near clouds stay faint so white text keeps its contrast;
-   night clouds can be a touch stronger because they are dark. */
-body[data-sky="morning"] .cloud-near,body[data-sky="dhuhr"] .cloud-near{opacity:.3}
-body[data-sky="isha"] .cloud-near,body[data-sky="night"] .cloud-near{opacity:.5}
-body[data-sky="night"] .cloud-far{opacity:.5}
-/* Sun glow: sits where the sun is in each period's photograph and
-   breathes slowly; it migrates across the sky as periods change. */
-.sky-glow{position:absolute;width:78vmin;height:78vmin;border-radius:50%;
-  left:50%;top:90%;opacity:0;mix-blend-mode:screen;will-change:transform;
-  background:radial-gradient(circle,rgba(255,196,120,.55) 0%,rgba(255,150,85,.24) 42%,transparent 68%);
-  transition:left 4s ease,top 4s ease,opacity 4s ease;
-  animation:glow-breathe 8s ease-in-out infinite alternate}
-@keyframes glow-breathe{
-  from{transform:translate(-50%,-50%) scale(.93)}
-  to{transform:translate(-50%,-50%) scale(1.07)}}
-body[data-sky="fajr"] .sky-glow{left:50%;top:88%;opacity:.8;
-  background:radial-gradient(circle,rgba(255,205,160,.6) 0%,rgba(244,150,140,.26) 42%,transparent 68%)}
-body[data-sky="morning"] .sky-glow{left:16%;top:4%;opacity:.55;
-  background:radial-gradient(circle,rgba(255,240,205,.55) 0%,rgba(255,214,150,.2) 42%,transparent 68%)}
-body[data-sky="dhuhr"] .sky-glow{left:50%;top:-16%;opacity:.4;
-  background:radial-gradient(circle,rgba(255,250,230,.5) 0%,rgba(255,236,190,.16) 42%,transparent 68%)}
-body[data-sky="asr"] .sky-glow{left:84%;top:36%;opacity:.65}
-body[data-sky="maghrib"] .sky-glow{left:60%;top:86%;opacity:.9;
-  background:radial-gradient(circle,rgba(255,190,110,.65) 0%,rgba(255,120,60,.3) 42%,transparent 68%)}
-/* Soft light shafts around the low sun at dawn and dusk: blurred,
-   masked to fade out, turning almost imperceptibly. */
-.sky-rays{position:absolute;width:110vmin;height:110vmin;border-radius:50%;
-  left:50%;top:88%;opacity:0;mix-blend-mode:screen;filter:blur(16px);
-  background:repeating-conic-gradient(from 0deg,rgba(255,222,175,.15) 0deg 5deg,transparent 5deg 17deg);
-  -webkit-mask:radial-gradient(circle,#000 0%,transparent 66%);
-  mask:radial-gradient(circle,#000 0%,transparent 66%);
-  transition:left 4s ease,top 4s ease,opacity 4s ease;
-  animation:rays-turn 140s linear infinite;will-change:transform}
-@keyframes rays-turn{
-  from{transform:translate(-50%,-50%) rotate(0deg)}
-  to{transform:translate(-50%,-50%) rotate(360deg)}}
-body[data-sky="fajr"] .sky-rays{left:50%;top:88%;opacity:.75}
-body[data-sky="morning"] .sky-rays{left:16%;top:4%;opacity:.5}
-body[data-sky="maghrib"] .sky-rays{left:60%;top:86%;opacity:.85}
-/* Twinkling stars over the night photograph: tiny soft points, each
-   breathing on its own slow cycle — never hard cartoon dots. */
-.sky-stars{position:absolute;inset:0;opacity:0;transition:opacity 4s ease}
-body[data-sky="isha"] .sky-stars{opacity:.55}
-body[data-sky="night"] .sky-stars{opacity:1}
-.sky-stars i{position:absolute;border-radius:50%;background:#fff;
-  box-shadow:0 0 6px 1px rgba(205,225,255,.75);
-  animation:star-twinkle ease-in-out infinite alternate;will-change:opacity}
-.sky-stars i.warm{background:#ffe9c4;box-shadow:0 0 6px 1px rgba(255,225,180,.7)}
-@keyframes star-twinkle{from{opacity:.1}55%{opacity:.95}to{opacity:.3}}
-/* A faint meteor, spawned occasionally at night by script. */
-.sky-meteor{position:absolute;width:135px;height:2px;border-radius:99px;opacity:0;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));
-  filter:drop-shadow(0 0 5px rgba(210,230,255,.9));will-change:transform,opacity}
-/* Off-screen or hidden tab: freeze every sky layer, save the battery. */
-.hero.sky-paused .sky-camera,.hero.sky-paused .sky-cloud,
-.hero.sky-paused .sky-glow,.hero.sky-paused .sky-rays,
-.hero.sky-paused .sky-stars i{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){
-  .sky-photo,.sky-clouds,.sky-glow,.sky-rays,.sky-stars{transition:none}
-  .sky-camera,.sky-cloud,.sky-glow,.sky-rays,.sky-stars i{animation:none}
-  .sky-cloud{transform:translate3d(12vw,0,0)}
-  .cloud-mid{transform:translate3d(48vw,0,0)}
-  .cloud-near{transform:translate3d(-6vw,0,0) scaleX(-1)}
-  .sky-glow,.sky-rays{transform:translate(-50%,-50%)}
-  .sky-meteor{display:none}
+  .sky-layer,.stars,.orb,.sky-glow,.sky-horizon,.milkyway,.cloud{transition:none}
+  .clouds-far,.clouds-mid,.clouds-near,.stars-b{animation:none}
 }
 
 /* ---------- Live-now cards ---------- */
@@ -728,27 +733,26 @@ body[data-sky="night"] .sky-stars{opacity:1}
   .khatma-card{padding:22px 16px}
 }
 </style>
-<link rel="stylesheet" href="assets/fonts.css" />
 </head>
 <body>
 
 <header class="hero">
-  <div class="sky-camera" aria-hidden="true">
-    <img class="sky-photo" id="skyPhotoA" alt="" draggable="false" />
-    <img class="sky-photo" id="skyPhotoB" alt="" draggable="false" />
-  </div>
-  <div class="sky-live" id="skyLive" aria-hidden="true">
-    <div class="sky-rays"></div>
-    <div class="sky-glow"></div>
-    <div class="sky-stars" id="skyStars"></div>
-    <div class="sky-clouds" id="skyClouds">
-      <img class="sky-cloud cloud-wisp" data-shape="w" alt="" draggable="false" />
-      <img class="sky-cloud cloud-far" data-shape="a" alt="" draggable="false" />
-      <img class="sky-cloud cloud-mid" data-shape="b" alt="" draggable="false" />
-      <img class="sky-cloud cloud-near" data-shape="a" alt="" draggable="false" />
-    </div>
-    <div class="sky-meteor" id="skyMeteor"></div>
-  </div>
+  <div class="sky-layer sky-fajr" aria-hidden="true"></div>
+  <div class="sky-layer sky-morning" aria-hidden="true"></div>
+  <div class="sky-layer sky-dhuhr" aria-hidden="true"></div>
+  <div class="sky-layer sky-asr" aria-hidden="true"></div>
+  <div class="sky-layer sky-maghrib" aria-hidden="true"></div>
+  <div class="sky-layer sky-isha" aria-hidden="true"></div>
+  <div class="sky-layer sky-night" aria-hidden="true"></div>
+  <div class="sky-glow" aria-hidden="true"></div>
+  <div class="sky-horizon" aria-hidden="true"></div>
+  <div class="milkyway" aria-hidden="true"></div>
+  <div class="stars stars-a" aria-hidden="true"></div>
+  <div class="stars stars-b" aria-hidden="true"></div>
+  <div class="clouds clouds-far" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span></div>
+  <div class="clouds clouds-mid" aria-hidden="true"><span class="cloud c4"></span><span class="cloud c5"></span></div>
+  <div class="orb" id="skyOrb" aria-hidden="true"></div>
+  <div class="clouds clouds-near" aria-hidden="true"><span class="cloud c6"></span><span class="cloud c7"></span></div>
   <div class="wrap hero-inner">
     <p class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
     <p class="hero-verse">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾<small>سورة النساء — الآية ١٠٣</small></p>
@@ -1128,7 +1132,7 @@ body[data-sky="night"] .sky-stars{opacity:1}
 
 <footer>
   <p class="amiri">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
-  <p>تُحسب مواقيت الصلاة فلكيًا داخل الصفحة حسب مدينتك وطريقة الحساب المختارة، وقد تختلف دقيقة عن التقويم الرسمي لمدينتك. نص المصحف والتفسير الميسّر من AlQuran Cloud، والتلاوة من AlQuran Cloud وEveryAyah، وصور السماء من Pexels. تقبّل الله منا ومنكم صالح الأعمال.</p>
+  <p>تُحسب مواقيت الصلاة فلكيًا داخل الصفحة حسب مدينتك وطريقة الحساب المختارة، وقد تختلف دقيقة عن التقويم الرسمي لمدينتك. نص المصحف والتفسير الميسّر من AlQuran Cloud، والتلاوة من AlQuran Cloud وEveryAyah. تقبّل الله منا ومنكم صالح الأعمال.</p>
   <p class="copyright">جميع الحقوق محفوظة لـ <a href="https://hamed-portfolio-bay.vercel.app" target="_blank" rel="noopener noreferrer">HAMED</a> ©</p>
 </footer>
 
@@ -1145,7 +1149,6 @@ body[data-sky="night"] .sky-stars{opacity:1}
 <audio id="quranAudio" preload="auto"></audio>
 <audio id="quranPreload" preload="auto" aria-hidden="true"></audio>
 
-<script src="assets/sky-data.js"></script>
 <script>
 "use strict";
 /* ================= Helpers ================= */
@@ -2639,132 +2642,6 @@ var SKY_LABELS = {
   asr:"سماء العصر الدافئة", maghrib:"سماء المغرب", isha:"سماء العشاء والنجوم",
   night:"سماء الليل والنجوم"
 };
-/* One photographic sky per period (self-hosted WebP, works offline), with
-   the focal point that keeps its sun/crescent/clouds in frame on both a
-   wide desktop hero and a tall phone one. Two stacked layers crossfade
-   over 4 seconds when the period changes; only the current photo and the
-   next period's (preloaded once the current one is in) are ever fetched,
-   so the seven skies never weigh the page down all at once. */
-/* SKY_PHOTOS and SKY_CLOUDS loaded from assets/sky-data.js */
-var SKY_ORDER = ["fajr","morning","dhuhr","asr","maghrib","isha","night"];
-var skyPhotoPhase = "", skyPhotoFront = null;
-function setSkyPhoto(phase){
-  if(phase === skyPhotoPhase || !SKY_PHOTOS[phase]) return;
-  skyPhotoPhase = phase;
-  var a = $("skyPhotoA"), b = $("skyPhotoB");
-  if(!a || !b) return;
-  var back = skyPhotoFront === a ? b : a;
-  var front = skyPhotoFront;
-  back.style.objectPosition = SKY_PHOTOS[phase].pos;
-  back.onload = function(){
-    if(skyPhotoPhase !== phase) return;
-    back.classList.add("on");
-    if(front) front.classList.remove("on");
-    skyPhotoFront = back;
-    /* Warm the next period's sky in the background so the crossfade at
-       the next prayer time is instant. */
-    var next = SKY_ORDER[(SKY_ORDER.indexOf(phase) + 1) % SKY_ORDER.length];
-    var warm = new Image();
-    warm.src = SKY_PHOTOS[next].src;
-  };
-  back.src = SKY_PHOTOS[phase].src;
-  /* Already cached (e.g. preloaded): onload may not fire again. */
-  if(back.complete && back.naturalWidth > 0) back.onload();
-}
-/* The moving cloud layers: the same real cloud shapes, re-lit for each
-   period. On a period change the new tints are preloaded, the layers
-   dim briefly while the light "changes", then swap — the drift itself
-   never stops or jumps. The next period's clouds are warmed alongside
-   its photograph so the change is instant when the time comes. */
-var skyCloudPhase = "";
-function cloudSrc(phase, shape){ return (window.SKY_CLOUDS || {})[phase + "-" + shape] || ""; }
-function warmSkyClouds(phase){
-  ["a", "b", "w"].forEach(function(shape){
-    var im = new Image();
-    im.src = cloudSrc(phase, shape);
-  });
-}
-function setSkyClouds(phase){
-  if(phase === skyCloudPhase || !SKY_PHOTOS[phase]) return;
-  var first = skyCloudPhase === "";
-  skyCloudPhase = phase;
-  var wrap = $("skyClouds");
-  if(!wrap) return;
-  var imgs = wrap.querySelectorAll(".sky-cloud");
-  function swap(){
-    if(skyCloudPhase !== phase) return;
-    imgs.forEach(function(im){ im.src = cloudSrc(phase, im.getAttribute("data-shape")); });
-    wrap.style.opacity = "1";
-    var next = SKY_ORDER[(SKY_ORDER.indexOf(phase) + 1) % SKY_ORDER.length];
-    warmSkyClouds(next);
-  }
-  if(first){ swap(); return; }
-  var pending = 3, done = false;
-  ["a", "b", "w"].forEach(function(shape){
-    var im = new Image();
-    im.onload = im.onerror = function(){
-      if(--pending <= 0 && !done){
-        done = true;
-        wrap.style.opacity = "0.15";
-        setTimeout(swap, 950);
-      }
-    };
-    im.src = cloudSrc(phase, shape);
-    if(im.complete && im.naturalWidth > 0) im.onload();
-  });
-  /* Never leave the clouds dimmed if a tint fails to load. */
-  setTimeout(function(){ if(!done){ done = true; swap(); } }, 3500);
-}
-/* Twinkling stars, placed once with a fixed seed so the night sky is
-   the same sky on every visit; CSS fades the whole layer in at Isha. */
-(function buildStars(){
-  var box = $("skyStars");
-  if(!box) return;
-  var seed = 987654321;
-  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
-  var html = "";
-  for(var i = 0; i < 85; i++){
-    var size = (1 + rnd() * 1.7).toFixed(1);
-    html += '<i class="' + (rnd() < 0.22 ? "warm" : "") + '" style="left:' +
-      (rnd() * 100).toFixed(2) + "%;top:" + (rnd() * 82).toFixed(2) +
-      "%;width:" + size + "px;height:" + size + "px;animation-duration:" +
-      (2.8 + rnd() * 3.9).toFixed(2) + "s;animation-delay:-" + (rnd() * 6).toFixed(2) + 's"></i>';
-  }
-  box.innerHTML = html;
-})();
-/* An occasional faint meteor at Isha/night — only while the hero is on
-   screen, the tab is visible, and motion is welcome. */
-var skyHeroVisible = true;
-(function meteors(){
-  var el = $("skyMeteor");
-  if(!el || !el.animate) return;
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function shoot(){
-    var phase = document.body.getAttribute("data-sky");
-    if((phase === "isha" || phase === "night") && skyHeroVisible &&
-       !document.hidden && !reduce.matches){
-      el.style.left = (58 + Math.random() * 34) + "%";
-      el.style.top = (6 + Math.random() * 30) + "%";
-      el.animate([
-        {transform:"translate3d(0,0,0) rotate(148deg)", opacity:0},
-        {opacity:0.9, offset:0.14},
-        {opacity:0.55, offset:0.6},
-        {transform:"translate3d(-42vw,24vh,0) rotate(148deg)", opacity:0}
-      ], {duration:1150, easing:"cubic-bezier(.25,.6,.45,1)"});
-    }
-    setTimeout(shoot, 8000 + Math.random() * 11000);
-  }
-  setTimeout(shoot, 5000 + Math.random() * 6000);
-})();
-/* Freeze the whole sky when it scrolls out of view. */
-(function pauseSkyOffscreen(){
-  var hero = document.querySelector(".hero");
-  if(!hero || !("IntersectionObserver" in window)) return;
-  new IntersectionObserver(function(entries){
-    skyHeroVisible = entries[0].isIntersecting;
-    hero.classList.toggle("sky-paused", !skyHeroVisible);
-  }, {threshold:0.02}).observe(hero);
-})();
 function weekdayInCity(date){
   return new Intl.DateTimeFormat("en-US", {timeZone:place.tz, weekday:"short"}).format(date || new Date());
 }
@@ -2785,8 +2662,37 @@ function updateLiving(){
   if(document.body.getAttribute("data-sky") !== sky.phase)
     document.body.setAttribute("data-sky", sky.phase);
   $("skyChipText").textContent = SKY_LABELS[sky.phase] + " في " + place.name;
-  setSkyPhoto(sky.phase);
-  setSkyClouds(sky.phase);
+  /* Sun and moon travel their real arcs: the sun rises at Sunrise, peaks
+     near Dhuhr and sets at Maghrib (sinking and fading through twilight,
+     climbing out of the dawn glow before sunrise); the moon takes the
+     night arc from Maghrib to Fajr. Stars gather gradually after Maghrib
+     and thin out before dawn. Positions are % of the hero; x is measured
+     from the inline start (the right in RTL, where the sun rises). */
+  var orb = $("skyOrb"), hero = orb.parentNode, tm = todayData.timings;
+  var fajrT = parseTime(tm.Fajr), sunriseT = parseTime(tm.Sunrise),
+      maghribT = parseTime(tm.Maghrib), ishaT = parseTime(tm.Isha);
+  var ox, oy, starO = 0, orbO = 1, p;
+  if(nowSec >= sunriseT && nowSec < maghribT){
+    p = (nowSec - sunriseT) / (maghribT - sunriseT);
+    ox = 12 + p * 76; oy = 58 - Math.sin(p * Math.PI) * 44;
+  } else if(nowSec >= fajrT && nowSec < sunriseT){
+    p = (nowSec - fajrT) / (sunriseT - fajrT);
+    ox = 8 + p * 4; oy = 74 - p * 16; starO = 0.55 * (1 - p);
+  } else if(nowSec >= maghribT && nowSec < ishaT){
+    p = (nowSec - maghribT) / (ishaT - maghribT);
+    ox = 88 + p * 4; oy = 58 + p * 16; starO = 0.15 + p * 0.6; orbO = 1 - p * 0.8;
+  } else {
+    var cur = nowSec < fajrT ? nowSec + 86400 : nowSec;
+    p = (cur - maghribT) / (fajrT + 86400 - maghribT);
+    ox = 12 + p * 76; oy = 42 - Math.sin(p * Math.PI) * 26;
+    starO = sky.phase === "isha" ? 0.9 : 1;
+  }
+  orb.style.insetInlineStart = ox + "%";
+  orb.style.top = oy + "%";
+  orb.style.opacity = orbO;
+  hero.style.setProperty("--orb-x", (100 - ox) + "%");
+  hero.style.setProperty("--orb-y", oy + "%");
+  hero.style.setProperty("--star-o", starO);
 
   /* Just after a prayer time (first 30 minutes): post-prayer adhkar mode. */
   var info = nextPrayerInfo();
@@ -3406,7 +3312,9 @@ function parseDedication(search, hash){
   };
 }
 function dedicationLink(d){
-  var base = window.location.href.split("#")[0].split("?")[0];
+  /* The public site address, so the dedication link opens for anyone
+     wherever it was generated from. */
+  var base = "https://islamic-website-hamed-ab3c.vercel.app/";
   var params = new URLSearchParams();
   params.set("sadaqah", "1");
   params.set("name", d.name);
