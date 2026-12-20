@@ -174,8 +174,6 @@ select,input[type="search"],input[type="text"]{
 .tasbeeh-word{font-family:"Amiri",serif;font-size:clamp(30px,6vw,42px);font-weight:700;line-height:1.5;min-height:64px;display:flex;align-items:center;justify-content:center}
 .ring-wrap{position:relative;width:min(300px,78vw);margin:8px auto}
 .ring-wrap svg{width:100%;height:auto;display:block;transform:rotate(-90deg)}
-.ring-bg{fill:none;stroke:var(--line);stroke-width:10}
-.ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .25s ease}
 .count-btn{
   position:absolute;inset:16px;border-radius:50%;border:1px solid var(--line);
   background:radial-gradient(circle at 35% 30%,var(--card2),var(--card));
@@ -884,6 +882,55 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:36px;height:36px;fi
   box-shadow:inset -11px 4px 0 2px rgba(234,223,196,.62),inset -14px 5px 12px rgba(210,198,170,.22),
   0 0 18px 3px rgba(246,223,174,.14),0 0 48px 14px rgba(232,201,160,.07)}
 @media (max-width:640px){body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:30px;height:30px}}
+/* ===== Tasbeeh bead ring (distinctive misbaha) ===== */
+.ring-wrap{width:min(340px,88vw);margin:2px auto 0}
+.ring-wrap svg.beads-svg{transform:none}
+.bead-string{fill:none;stroke:#c8a468;stroke-width:2;opacity:.5}
+.bead{fill:url(#beadOff);stroke:#b98f56;stroke-width:1.2;transform-box:fill-box;transform-origin:center}
+.bead.sep{fill:url(#beadSepOff);stroke:#8aa37c}
+.bead.on{fill:url(#beadOn);stroke:#a96f22}
+.bead.sep.on{fill:url(#beadSepOn);stroke:#5c7a54}
+.bead.next{stroke:var(--gold);stroke-width:2.4;animation:beadNext 1.6s ease-in-out infinite}
+@keyframes beadNext{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.bead.just{animation:beadPop .38s ease}
+@keyframes beadPop{0%{transform:scale(1.55)}55%{transform:scale(.92)}100%{transform:scale(1)}}
+.bo1{stop-color:#f7ead0}.bo2{stop-color:#d9bd8f}
+.bn1{stop-color:#ffeec0}.bn2{stop-color:#e09a35}
+.bso1{stop-color:#eef2e2}.bso2{stop-color:#b3c49c}
+.bsn1{stop-color:#e2f0cd}.bsn2{stop-color:#7a9b6e}
+.tassel-head{fill:url(#beadOn);stroke:#a96f22;stroke-width:1.2}
+.tassel-strand{fill:none;stroke:var(--gold2);stroke-width:2;stroke-linecap:round;opacity:.85}
+.tassel-tip{fill:url(#beadOn);stroke:#a96f22;stroke-width:.8}
+.ring-wrap.celebrate .bead.on{filter:drop-shadow(0 0 7px rgba(232,169,62,.85))}
+.ring-wrap.celebrate .count-btn{box-shadow:0 0 0 6px rgba(232,169,62,.18),0 0 46px rgba(232,169,62,.45),var(--shadow)}
+.count-btn{inset:auto;left:50%;top:42.5%;width:66%;aspect-ratio:1;transform:translate(-50%,-50%);
+  padding:10px;overflow:hidden;
+  background:radial-gradient(circle at 35% 28%,var(--card2),var(--sub) 58%,var(--card));
+  box-shadow:inset 0 2px 16px rgba(96,62,34,.10),inset 0 -10px 24px rgba(185,119,42,.10),var(--shadow);
+  transition:box-shadow .45s ease}
+.count-btn:active{transform:translate(-50%,-50%) scale(.982)}
+.count-btn:focus-visible{outline:3px solid var(--gold2);outline-offset:4px}
+.count-orn{color:var(--gold2);font-size:12px;line-height:1}
+.tasbeeh-word{font-size:clamp(19px,5.2vw,24px);min-height:0;line-height:1.45;max-width:90%;color:var(--ink)}
+.count-num{font-size:clamp(54px,14vw,68px);color:var(--gold)}
+.count-num.pop{animation:numPop .3s ease}
+@keyframes numPop{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+.count-target{background:var(--gold-soft);border:1px solid var(--line);padding:1px 14px;border-radius:999px;font-size:14.5px;margin-top:4px}
+.count-tap{font-size:12.5px;margin-top:5px}
+.tap-ripple{position:absolute;inset:6%;border-radius:50%;border:2px solid rgba(210,154,69,.55);opacity:0;pointer-events:none}
+.tap-ripple.go{animation:tapRipple .55s ease-out}
+@keyframes tapRipple{0%{transform:scale(.72);opacity:.75}100%{transform:scale(1.12);opacity:0}}
+.bead-note{min-height:20px;margin:0;color:var(--muted);font-size:13px}
+@media (prefers-color-scheme:dark){
+  .bead-string{stroke:#8a6a42;opacity:.55}
+  .bead{stroke:#7a5a3d}.bead.sep{stroke:#5f7355}
+  .bead.on{stroke:#c98a2e}.bead.sep.on{stroke:#8fae83}
+  .bo1{stop-color:#6b4e35}.bo2{stop-color:#3d2b1e}
+  .bn1{stop-color:#fff3c4}.bn2{stop-color:#f0aa3e}
+  .bso1{stop-color:#4a5540}.bso2{stop-color:#2f3423}
+  .bsn1{stop-color:#d8ecc0}.bsn2{stop-color:#8fae83}
+  .count-num{color:#f6dfae}
+}
 </style>
 </head>
 <body>
@@ -1023,23 +1070,48 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:36px;height:36px;fi
   <div class="tasbeeh-layout">
     <div class="card tasbeeh-card">
       <div class="chip-row" id="dhikrChips" role="group" aria-label="اختيار الذكر"></div>
-      <div class="tasbeeh-word" id="tasbeehWord">سُبْحَانَ اللَّه</div>
-      <div class="ring-wrap">
-        <svg viewBox="0 0 300 300" aria-hidden="true">
+      <div class="ring-wrap" id="ringWrap">
+        <svg class="beads-svg" viewBox="0 0 320 372" aria-hidden="true">
           <defs>
-            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#7a9b6e"/><stop offset="100%" stop-color="#c98f3d"/>
-            </linearGradient>
+            <radialGradient id="beadOff" cx="35%" cy="30%" r="80%">
+              <stop class="bo1" offset="0%"/><stop class="bo2" offset="100%"/>
+            </radialGradient>
+            <radialGradient id="beadOn" cx="35%" cy="30%" r="80%">
+              <stop class="bn1" offset="0%"/><stop class="bn2" offset="100%"/>
+            </radialGradient>
+            <radialGradient id="beadSepOff" cx="35%" cy="30%" r="80%">
+              <stop class="bso1" offset="0%"/><stop class="bso2" offset="100%"/>
+            </radialGradient>
+            <radialGradient id="beadSepOn" cx="35%" cy="30%" r="80%">
+              <stop class="bsn1" offset="0%"/><stop class="bsn2" offset="100%"/>
+            </radialGradient>
           </defs>
-          <circle class="ring-bg" cx="150" cy="150" r="138"/>
-          <circle class="ring-fg" id="ringFg" cx="150" cy="150" r="138"/>
+          <circle class="bead-string" cx="160" cy="158" r="136"/>
+          <g id="beadRing"></g>
+          <g class="tassel" aria-hidden="true">
+            <ellipse class="tassel-head" cx="160" cy="312" rx="9" ry="15"/>
+            <path class="tassel-strand" d="M160 326 C150 340 142 350 136 362"/>
+            <path class="tassel-strand" d="M160 327 C155 342 150 352 148 364"/>
+            <path class="tassel-strand" d="M160 327 L160 366"/>
+            <path class="tassel-strand" d="M160 327 C165 342 170 352 172 364"/>
+            <path class="tassel-strand" d="M160 326 C170 340 178 350 184 362"/>
+            <circle class="tassel-tip" cx="136" cy="364" r="3.4"/>
+            <circle class="tassel-tip" cx="148" cy="366" r="3.4"/>
+            <circle class="tassel-tip" cx="160" cy="368" r="3.4"/>
+            <circle class="tassel-tip" cx="172" cy="366" r="3.4"/>
+            <circle class="tassel-tip" cx="184" cy="364" r="3.4"/>
+          </g>
         </svg>
         <button class="count-btn" id="countBtn" type="button" aria-label="اضغط للتسبيح">
+          <span class="tap-ripple" id="tapRipple" aria-hidden="true"></span>
+          <span class="count-orn" aria-hidden="true">◆</span>
+          <span class="tasbeeh-word" id="tasbeehWord">سُبْحَانَ اللَّه</span>
           <span class="count-num" id="countNum">٠</span>
           <span class="count-target" id="countTarget">من ٣٣</span>
           <span class="count-tap">اضغط هنا للتسبيح</span>
         </button>
       </div>
+      <p class="bead-note" id="beadNote"></p>
       <div class="tasbeeh-stats">
         <span>المجموعات المكتملة <b id="roundsDone">٠</b></span>
         <span>إجمالي التسبيح <b id="totalDone">٠</b></span>
@@ -2044,9 +2116,55 @@ var SEQUENCE = [
 ];
 var tasbeeh = {word:DHIKR_WORDS[0], count:0, target:33, rounds:0, total:0, seqIndex:-1};
 var soundOn = true, vibrateOn = true;
-var RING_C = 2 * Math.PI * 138;
-$("ringFg").style.strokeDasharray = RING_C;
-$("ringFg").style.strokeDashoffset = RING_C;
+var BEAD_NS = "http://www.w3.org/2000/svg";
+var beadEls = [], beadCountBuilt = 0, prevLit = 0;
+var celebrateLit = false, celebrateTimer = null, seqDone = false;
+function beadTotal(){ return (tasbeeh.target > 0 && tasbeeh.target <= 34) ? tasbeeh.target : 33; }
+function buildBeads(n){
+  var g = $("beadRing");
+  while(g.firstChild) g.removeChild(g.firstChild);
+  beadEls = [];
+  for(var i = 0; i < n; i++){
+    var a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+    var sep = ((i + 1) % 11 === 0);
+    var c = document.createElementNS(BEAD_NS, "circle");
+    c.setAttribute("cx", (160 + 136 * Math.cos(a)).toFixed(1));
+    c.setAttribute("cy", (158 + 136 * Math.sin(a)).toFixed(1));
+    c.setAttribute("r", sep ? 12.5 : 10.5);
+    c.setAttribute("class", "bead" + (sep ? " sep" : ""));
+    g.appendChild(c);
+    beadEls.push(c);
+  }
+  beadCountBuilt = n; prevLit = 0;
+}
+function litBeads(){
+  var n = beadTotal();
+  if(celebrateLit) return n;
+  if(tasbeeh.target > 0){
+    if(tasbeeh.target <= 34) return Math.min(n, tasbeeh.count);
+    return Math.min(n, Math.floor(tasbeeh.count / tasbeeh.target * n));
+  }
+  return tasbeeh.count % 33;
+}
+function renderBeads(){
+  var n = beadTotal();
+  if(n !== beadCountBuilt) buildBeads(n);
+  var lit = litBeads();
+  $("ringWrap").classList.toggle("celebrate", celebrateLit);
+  for(var i = 0; i < beadEls.length; i++){
+    beadEls[i].classList.toggle("on", i < lit);
+    beadEls[i].classList.toggle("next", !celebrateLit && i === lit && lit < n);
+  }
+  if(lit > prevLit && lit <= beadEls.length){
+    var b = beadEls[lit - 1];
+    b.classList.remove("just"); void b.getBoundingClientRect(); b.classList.add("just");
+  }
+  prevLit = lit;
+  $("beadNote").textContent =
+    tasbeeh.target === 100 ? "كل حبة تنوّر كل ٣ تسبيحات تقريبًا" :
+    tasbeeh.target === 500 ? "كل حبة تنوّر كل ١٥ تسبيحة تقريبًا" :
+    tasbeeh.target === 0 ? "الحبات تكتمل وتتوهّج كل ٣٣ تسبيحة" : "";
+}
 
 var dhikrChips = $("dhikrChips");
 DHIKR_WORDS.forEach(function(w, i){
@@ -2054,7 +2172,7 @@ DHIKR_WORDS.forEach(function(w, i){
   b.className = "chip"; b.type = "button"; b.textContent = w;
   b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
   b.addEventListener("click", function(){
-    tasbeeh.word = w; tasbeeh.count = 0; tasbeeh.seqIndex = -1;
+    tasbeeh.word = w; tasbeeh.count = 0; tasbeeh.seqIndex = -1; celebrateLit = false; seqDone = false; prevLit = 0;
     if(tasbeeh.target === "seq") tasbeeh.target = 33;
     syncTargetChips();
     dhikrChips.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
@@ -2073,7 +2191,7 @@ function syncTargetChips(){
 $("targetChips").querySelectorAll(".chip").forEach(function(c){
   c.addEventListener("click", function(){
     var v = c.getAttribute("data-target");
-    tasbeeh.count = 0;
+    tasbeeh.count = 0; celebrateLit = false; seqDone = false; prevLit = 0;
     if(v === "seq"){
       tasbeeh.seqIndex = 0;
       tasbeeh.word = SEQUENCE[0].word;
@@ -2092,9 +2210,10 @@ function renderTasbeeh(){
   $("countTarget").textContent = tasbeeh.target > 0 ? "من " + arNum(tasbeeh.target) : "عدّ مفتوح";
   $("roundsDone").textContent = arNum(tasbeeh.rounds);
   $("totalDone").textContent = arNum(tasbeeh.total);
-  var pct = tasbeeh.target > 0 ? Math.min(1, tasbeeh.count / tasbeeh.target) : (tasbeeh.count % 100) / 100;
-  $("ringFg").style.strokeDashoffset = RING_C * (1 - pct);
-  if(tasbeeh.seqIndex >= 0){
+  renderBeads();
+  if(seqDone){
+    $("seqNote").textContent = "تقبّل الله — أتممت تسبيح ما بعد الصلاة كاملًا.";
+  } else if(tasbeeh.seqIndex >= 0){
     $("seqNote").textContent = "تسبيح ما بعد الصلاة: " +
       SEQUENCE.map(function(s, i){
         return (i === tasbeeh.seqIndex ? "◉ " : i < tasbeeh.seqIndex ? "✓ " : "") + s.word + " " + arNum(s.target);
@@ -2122,9 +2241,13 @@ function clickSound(freq){
 }
 function buzz(ms){ if(vibrateOn && navigator.vibrate) navigator.vibrate(ms); }
 $("countBtn").addEventListener("click", function(){
+  if(celebrateLit) prevLit = 0;
+  celebrateLit = false; seqDone = false;
   tasbeeh.count++;
   tasbeeh.total++;
-  if(tasbeeh.target > 0 && tasbeeh.count >= tasbeeh.target){
+  var done = tasbeeh.target > 0 && tasbeeh.count >= tasbeeh.target;
+  var lap = tasbeeh.target === 0 && tasbeeh.count % 33 === 0;
+  if(done){
     tasbeeh.rounds++;
     buzz([60, 40, 60]);
     clickSound(1320);
@@ -2132,20 +2255,32 @@ $("countBtn").addEventListener("click", function(){
       tasbeeh.seqIndex++;
       if(tasbeeh.seqIndex >= SEQUENCE.length){
         tasbeeh.seqIndex = 0;
-        $("seqNote").textContent = "تقبّل الله — أتممت تسبيح ما بعد الصلاة كاملًا.";
+        seqDone = true;
       }
       tasbeeh.word = SEQUENCE[tasbeeh.seqIndex].word;
       tasbeeh.target = SEQUENCE[tasbeeh.seqIndex].target;
     }
     tasbeeh.count = 0;
+  } else if(lap){
+    buzz([40, 30, 40]);
+    clickSound(1175);
   } else {
     buzz(12);
     clickSound(880);
   }
+  if(done || lap){
+    celebrateLit = true;
+    clearTimeout(celebrateTimer);
+    celebrateTimer = setTimeout(function(){ celebrateLit = false; prevLit = 0; renderTasbeeh(); }, 1150);
+  }
+  var ripple = $("tapRipple");
+  ripple.classList.remove("go"); void ripple.offsetWidth; ripple.classList.add("go");
+  var num = $("countNum");
+  num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
   renderTasbeeh();
 });
 $("tasbeehReset").addEventListener("click", function(){
-  tasbeeh.count = 0; tasbeeh.rounds = 0; tasbeeh.total = 0;
+  tasbeeh.count = 0; tasbeeh.rounds = 0; tasbeeh.total = 0; celebrateLit = false; seqDone = false; prevLit = 0;
   if(tasbeeh.seqIndex >= 0){
     tasbeeh.seqIndex = 0;
     tasbeeh.word = SEQUENCE[0].word;
