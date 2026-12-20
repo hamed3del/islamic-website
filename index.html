@@ -912,7 +912,8 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:36px;height:36px;fi
 .count-btn:focus-visible{outline:3px solid var(--gold2);outline-offset:4px}
 .count-orn{color:var(--gold2);font-size:12px;line-height:1}
 .tasbeeh-word{font-size:clamp(19px,5.2vw,24px);min-height:0;line-height:1.45;max-width:90%;color:var(--ink)}
-.count-num{font-size:clamp(54px,14vw,68px);color:var(--gold)}
+.count-num{font-size:clamp(54px,14vw,68px);color:var(--gold);transition:opacity .25s ease,transform .25s ease}
+.count-num.is-zero{opacity:0;visibility:hidden;transform:scale(.6)}
 .count-num.pop{animation:numPop .3s ease}
 @keyframes numPop{0%{transform:scale(1.14)}100%{transform:scale(1)}}
 .count-target{background:var(--gold-soft);border:1px solid var(--line);padding:1px 14px;border-radius:999px;font-size:14.5px;margin-top:4px}
@@ -1106,7 +1107,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:36px;height:36px;fi
           <span class="tap-ripple" id="tapRipple" aria-hidden="true"></span>
           <span class="count-orn" aria-hidden="true">◆</span>
           <span class="tasbeeh-word" id="tasbeehWord">سُبْحَانَ اللَّه</span>
-          <span class="count-num" id="countNum">٠</span>
+          <span class="count-num is-zero" id="countNum">٠</span>
           <span class="count-target" id="countTarget">من ٣٣</span>
           <span class="count-tap">اضغط هنا للتسبيح</span>
         </button>
@@ -2207,6 +2208,7 @@ $("targetChips").querySelectorAll(".chip").forEach(function(c){
 function renderTasbeeh(){
   $("tasbeehWord").textContent = tasbeeh.word;
   $("countNum").textContent = arNum(tasbeeh.count);
+  $("countNum").classList.toggle("is-zero", tasbeeh.count === 0);
   $("countTarget").textContent = tasbeeh.target > 0 ? "من " + arNum(tasbeeh.target) : "عدّ مفتوح";
   $("roundsDone").textContent = arNum(tasbeeh.rounds);
   $("totalDone").textContent = arNum(tasbeeh.total);
