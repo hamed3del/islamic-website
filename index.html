@@ -12,25 +12,26 @@
    Uthmani marks such as U+06E1 — renders correctly even offline or if a
    font CDN is unreachable; a fallback font would drop those marks and
    break joined letters in surah names and ayah text. */
-
 :root{
   color-scheme:light dark;
-  --bg:#edf2ec; --bg2:#e2eae0; --card:#ffffff; --card2:#f6f8f3;
-  --ink:#12291f; --muted:#5c7166; --line:#d5dfd2;
-  --emerald:#0b3d2e; --emerald2:#0e513c; --emerald-ink:#eaf4ec;
-  --gold:#a87c1f; --gold2:#c9a227; --gold-soft:#f3e9cd;
-  --accent:#0e6b4a; --danger:#b3402e;
-  --shadow:0 10px 30px rgba(11,61,46,.10);
-  --radius:18px;
+  --bg:#faf3e7; --bg2:#f4e8d2; --card:#fffdf8; --card2:#fbf0dc;
+  --ink:#3d2c1e; --muted:#7e6450; --line:#ebdcc2;
+  --emerald:#4a3021; --emerald2:#5d3d29; --emerald-ink:#fbf0dc;
+  --gold:#b9772a; --gold2:#d29a45; --gold-soft:#f7e8cc;
+  --accent:#5c7a54; --danger:#b3402e;
+  --sage:#5c7a54; --sage2:#7a9b6e; --sub:#f9ecd8; --sub2:#edf1e2;
+  --shadow:0 12px 32px rgba(122,82,40,.12);
+  --radius:26px;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#061712; --bg2:#081f17; --card:#0c2a20; --card2:#0a241b;
-    --ink:#e9f2ea; --muted:#9db8a8; --line:#1d4232;
-    --emerald:#082a20; --emerald2:#0b3d2e; --emerald-ink:#eaf4ec;
-    --gold:#d4af37; --gold2:#e3c766; --gold-soft:#2a2410;
-    --accent:#3fae82; --danger:#e07a63;
-    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --bg:#221610; --bg2:#2c1e15; --card:#302118; --card2:#3a291c;
+    --ink:#f6ead8; --muted:#c9ac8d; --line:#4c3727;
+    --emerald:#3a2418; --emerald2:#4a2f1f; --emerald-ink:#f6ead8;
+    --gold:#e0a856; --gold2:#e8b96e; --gold-soft:#3e2c1a;
+    --accent:#a9c49b; --danger:#e08a72;
+    --sage:#8fae83; --sage2:#a9c49b; --sub:#3b2a1c; --sub2:#2f3423;
+    --shadow:0 12px 32px rgba(0,0,0,.38);
   }
 }
 *{box-sizing:border-box}
@@ -52,33 +53,33 @@ button,input,select{min-height:2.25rem}
 .hero{
   position:relative; overflow:hidden; color:var(--emerald-ink);
   background:
-    radial-gradient(900px 420px at 85% -10%, rgba(201,162,39,.28), transparent 60%),
-    radial-gradient(700px 380px at 10% 110%, rgba(63,174,130,.25), transparent 60%),
-    linear-gradient(160deg,#0e513c 0%,#0b3d2e 55%,#06231a 100%);
+    radial-gradient(900px 420px at 85% -10%, rgba(201,143,61,.28), transparent 60%),
+    radial-gradient(700px 380px at 10% 110%, rgba(143,170,128,.25), transparent 60%),
+    linear-gradient(160deg,#4a2f1f 0%,#3a2418 55%,#2a1a12 100%);
 }
 .hero::before{
   content:""; position:absolute; inset:0; opacity:.55; pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.16'%3E%3Crect x='20' y='20' width='36' height='36'/%3E%3Crect x='20' y='20' width='36' height='36' transform='rotate(45 38 38)'/%3E%3Ccircle cx='38' cy='38' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%23c98f3d'%3E%3Cpath opacity='0.12' d='M20 12 Q21.6 19.4 29 21 Q21.6 22.6 20 30 Q18.4 22.6 11 21 Q18.4 19.4 20 12Z'/%3E%3Cpath opacity='0.09' d='M68 52 Q69.2 57.8 75 59 Q69.2 60.2 68 66 Q66.8 60.2 61 59 Q66.8 57.8 68 52Z'/%3E%3Ccircle cx='52' cy='16' r='1.7' opacity='0.14'/%3E%3Ccircle cx='84' cy='34' r='1.4' opacity='0.11'/%3E%3Ccircle cx='34' cy='72' r='1.6' opacity='0.12'/%3E%3Ccircle cx='8' cy='56' r='1.3' opacity='0.10'/%3E%3Ccircle cx='80' cy='84' r='1.5' opacity='0.11'/%3E%3C/g%3E%3C/svg%3E");
 }
 .hero-inner{position:relative;padding:34px 0 30px;text-align:center}
-.bismillah{font-family:"Amiri Quran","Amiri",serif;font-size:clamp(30px,6vw,46px);line-height:1.9;color:#f2dfa7;margin:0}
-.hero-verse{font-family:"Amiri",serif;font-size:clamp(18px,3.4vw,24px);color:#dcefe2;margin:6px auto 0;max-width:720px}
-.hero-verse small{display:block;font-family:"Tajawal",sans-serif;font-size:13px;color:#a9cbb6;margin-top:2px}
+.bismillah{font-family:"Amiri Quran","Amiri",serif;font-size:clamp(30px,6vw,46px);line-height:1.9;color:#f6dfae;margin:0}
+.hero-verse{font-family:"Amiri",serif;font-size:clamp(18px,3.4vw,24px);color:#f3e4cc;margin:6px auto 0;max-width:720px}
+.hero-verse small{display:block;font-family:"Tajawal",sans-serif;font-size:13px;color:#d8be9c;margin-top:2px}
 .ornament{display:flex;align-items:center;gap:12px;justify-content:center;margin:18px auto 4px;max-width:420px;color:var(--gold2)}
 .ornament::before,.ornament::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
 .ornament span{width:9px;height:9px;background:var(--gold2);transform:rotate(45deg);flex:none}
-.date-line{color:#cfe6d8;font-size:15px;margin-top:8px}
-.date-line b{color:#f2dfa7;font-weight:800}
+.date-line{color:#ebd9be;font-size:15px;margin-top:8px}
+.date-line b{color:#f6dfae;font-weight:800}
 .next-prayer{margin-top:14px}
-.next-prayer .label{font-size:15px;color:#a9cbb6;letter-spacing:.02em}
+.next-prayer .label{font-size:15px;color:#d8be9c;letter-spacing:.02em}
 .next-prayer .name{font-family:"Amiri",serif;font-size:clamp(34px,7vw,52px);font-weight:700;line-height:1.25;color:#fff}
 .countdown{
-  font-size:clamp(40px,9vw,68px);font-weight:900;line-height:1.15;color:#f2dfa7;
+  font-size:clamp(40px,9vw,68px);font-weight:900;line-height:1.15;color:#f6dfae;
   font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;
 }
-.next-prayer .at{color:#cfe6d8;font-size:16px}
+.next-prayer .at{color:#ebd9be;font-size:16px}
 .hero-progress{max-width:520px;height:6px;border-radius:99px;background:rgba(255,255,255,.16);margin:16px auto 0;overflow:hidden}
-.hero-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),#f2dfa7);border-radius:99px;transition:width 1s linear}
+.hero-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),#f6dfae);border-radius:99px;transition:width 1s linear}
 
 /* ---------- Tabs ---------- */
 .tabs{
@@ -93,7 +94,7 @@ button,input,select{min-height:2.25rem}
   transition:background .2s,color .2s,border-color .2s;
 }
 .tab svg{width:21px;height:21px;flex:none}
-.tab[aria-selected="true"]{background:var(--emerald);color:#f2dfa7;border-color:var(--emerald)}
+.tab[aria-selected="true"]{background:var(--emerald);color:#f6dfae;border-color:var(--emerald)}
 @media (prefers-color-scheme:dark){.tab[aria-selected="true"]{background:var(--emerald2)}}
 
 main{padding:26px 0 70px}
@@ -102,7 +103,7 @@ section.panel.active{display:block;animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 h2.section-title{font-family:"Amiri",serif;font-size:32px;margin:0 0 4px;color:var(--emerald)}
-@media (prefers-color-scheme:dark){h2.section-title{color:#f2dfa7}}
+@media (prefers-color-scheme:dark){h2.section-title{color:#f6dfae}}
 .section-sub{color:var(--muted);margin:0 0 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .btn{
@@ -113,7 +114,7 @@ h2.section-title{font-family:"Amiri",serif;font-size:32px;margin:0 0 4px;color:v
 }
 .btn svg{width:19px;height:19px}
 .btn:hover{border-color:var(--gold2)}
-.btn.primary{background:var(--emerald);color:#f2dfa7;border-color:var(--emerald)}
+.btn.primary{background:var(--emerald);color:#f6dfae;border-color:var(--emerald)}
 .btn.gold{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#241a02;border-color:transparent}
 .btn[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold2);color:var(--ink)}
 select,input[type="search"],input[type="text"]{
@@ -125,7 +126,7 @@ select,input[type="search"],input[type="text"]{
   padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);
   font-weight:700;color:var(--muted);min-height:42px;
 }
-.chip[aria-pressed="true"]{background:var(--emerald);color:#f2dfa7;border-color:var(--emerald)}
+.chip[aria-pressed="true"]{background:var(--emerald);color:#f6dfae;border-color:var(--emerald)}
 .loading,.error-box{text-align:center;padding:38px 18px;color:var(--muted)}
 .error-box{color:var(--danger)}
 .spinner{
@@ -147,8 +148,8 @@ select,input[type="search"],input[type="text"]{
 .prayer-card .p-time{font-size:25px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
 .prayer-card .p-period{font-size:14px;color:var(--muted);font-weight:700}
 .prayer-card.next{background:linear-gradient(165deg,var(--emerald2),var(--emerald));border-color:var(--gold2);color:#fff}
-.prayer-card.next .p-name{color:#f2dfa7}
-.prayer-card.next .p-period{color:#cfe6d8}
+.prayer-card.next .p-name{color:#f6dfae}
+.prayer-card.next .p-period{color:#ebd9be}
 .prayer-card.next::after{
   content:"القادمة";position:absolute;top:10px;inset-inline-start:10px;
   font-size:11.5px;font-weight:900;background:var(--gold2);color:#241a02;
@@ -160,7 +161,7 @@ select,input[type="search"],input[type="text"]{
 .daily{margin-top:26px;padding:26px 24px;text-align:center;position:relative;overflow:hidden}
 .daily::before{
   content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='0.10'%3E%3Crect x='20' y='20' width='36' height='36'/%3E%3Crect x='20' y='20' width='36' height='36' transform='rotate(45 38 38)'/%3E%3C/g%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%23c98f3d'%3E%3Cpath opacity='0.12' d='M20 12 Q21.6 19.4 29 21 Q21.6 22.6 20 30 Q18.4 22.6 11 21 Q18.4 19.4 20 12Z'/%3E%3Cpath opacity='0.09' d='M68 52 Q69.2 57.8 75 59 Q69.2 60.2 68 66 Q66.8 60.2 61 59 Q66.8 57.8 68 52Z'/%3E%3Ccircle cx='52' cy='16' r='1.7' opacity='0.14'/%3E%3Ccircle cx='84' cy='34' r='1.4' opacity='0.11'/%3E%3Ccircle cx='34' cy='72' r='1.6' opacity='0.12'/%3E%3Ccircle cx='8' cy='56' r='1.3' opacity='0.10'/%3E%3Ccircle cx='80' cy='84' r='1.5' opacity='0.11'/%3E%3C/g%3E%3C/svg%3E");
 }
 .daily>*{position:relative}
 .daily .chip-row{justify-content:center;margin-bottom:14px}
@@ -178,13 +179,13 @@ select,input[type="search"],input[type="text"]{
 .count-btn{
   position:absolute;inset:16px;border-radius:50%;border:1px solid var(--line);
   background:radial-gradient(circle at 35% 30%,var(--card2),var(--card));
-  box-shadow:inset 0 2px 14px rgba(11,61,46,.08),var(--shadow);
+  box-shadow:inset 0 2px 14px rgba(96,62,34,.08),var(--shadow);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   -webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;
 }
 .count-btn:active{transform:scale(.985)}
 .count-num{font-size:76px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:var(--emerald)}
-@media (prefers-color-scheme:dark){.count-num{color:#f2dfa7}}
+@media (prefers-color-scheme:dark){.count-num{color:#f6dfae}}
 .count-target{color:var(--muted);font-weight:800}
 .count-tap{font-size:13px;color:var(--muted);margin-top:6px}
 .tasbeeh-stats{display:flex;justify-content:center;gap:26px;margin:6px 0 16px;color:var(--muted);font-size:14.5px}
@@ -206,7 +207,7 @@ select,input[type="search"],input[type="text"]{
 .dhikr-text{font-family:"Amiri",serif;font-size:22px;line-height:2.0}
 .dhikr-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .dhikr-count{
-  background:var(--emerald);color:#f2dfa7;font-weight:900;border-radius:99px;
+  background:var(--emerald);color:#f6dfae;font-weight:900;border-radius:99px;
   padding:3px 14px;font-size:15px;font-variant-numeric:tabular-nums;
 }
 .dhikr-note{color:var(--muted);font-size:13.5px}
@@ -224,7 +225,7 @@ select,input[type="search"],input[type="text"]{
   border:1px solid var(--gold2);width:100%;text-align:right;
 }
 .bookmark-card.show{display:flex}
-.bookmark-card .bm-title{font-weight:900;color:#f2dfa7;font-size:15px}
+.bookmark-card .bm-title{font-weight:900;color:#f6dfae;font-size:15px}
 .bookmark-card .bm-where{font-family:"Amiri",serif;font-size:22px}
 .bookmark-card .spacer{flex:1}
 .surah-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
@@ -266,12 +267,12 @@ select,input[type="search"],input[type="text"]{
 }
 .reader-head::before{
   content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.15'%3E%3Crect x='20' y='20' width='36' height='36'/%3E%3Crect x='20' y='20' width='36' height='36' transform='rotate(45 38 38)'/%3E%3C/g%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%23c98f3d'%3E%3Cpath opacity='0.12' d='M20 12 Q21.6 19.4 29 21 Q21.6 22.6 20 30 Q18.4 22.6 11 21 Q18.4 19.4 20 12Z'/%3E%3Cpath opacity='0.09' d='M68 52 Q69.2 57.8 75 59 Q69.2 60.2 68 66 Q66.8 60.2 61 59 Q66.8 57.8 68 52Z'/%3E%3Ccircle cx='52' cy='16' r='1.7' opacity='0.14'/%3E%3Ccircle cx='84' cy='34' r='1.4' opacity='0.11'/%3E%3Ccircle cx='34' cy='72' r='1.6' opacity='0.12'/%3E%3Ccircle cx='8' cy='56' r='1.3' opacity='0.10'/%3E%3Ccircle cx='80' cy='84' r='1.5' opacity='0.11'/%3E%3C/g%3E%3C/svg%3E");
 }
 .reader-head>*{position:relative}
 .reader-surah-name{font-family:"Amiri",serif;font-size:clamp(34px,7vw,48px);font-weight:700;margin:0;line-height:1.4}
-.reader-meta{color:#cfe6d8}
-.reader-bismillah{font-family:"Amiri Quran","Amiri",serif;font-size:clamp(26px,5.5vw,36px);color:#f2dfa7;margin-top:12px;line-height:1.9}
+.reader-meta{color:#ebd9be}
+.reader-bismillah{font-family:"Amiri Quran","Amiri",serif;font-size:clamp(26px,5.5vw,36px);color:#f6dfae;margin-top:12px;line-height:1.9}
 .reader-tools{
   display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;
   position:sticky;top:84px;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);
@@ -300,7 +301,7 @@ select,input[type="search"],input[type="text"]{
   .now-playing{flex:1 1 100%;order:6;min-height:1.65em}
 }
 .reader-hint{color:var(--muted);font-size:14px;margin:-6px 2px 14px}
-.reader-bismillah.playing{color:#fff;text-shadow:0 0 18px rgba(242,223,167,.9)}
+.reader-bismillah.playing{color:#fff;text-shadow:0 0 18px rgba(246,223,174,.9)}
 /* Anchor targets land below the sticky tab bar, never under it. */
 section.panel,#liveNow,#reader,#surahBrowser,.dedication,#adhkarHead{scroll-margin-top:108px}
 .ayah{
@@ -337,18 +338,18 @@ section.panel,#liveNow,#reader,#surahBrowser,.dedication,#adhkarHead{scroll-marg
 .toast .t-text{flex:1 1 190px;font-weight:800}
 .toast .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
 .toast .btn.gold{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#241a02;border-color:transparent}
-.toast .t-text small{display:block;color:#cfe6d8;font-weight:500}
+.toast .t-text small{display:block;color:#ebd9be;font-weight:500}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 46px}
 footer .amiri{font-size:19px;color:var(--gold)}
 footer .copyright{margin-top:18px;font-size:15px;font-weight:700;color:var(--ink)}
 footer .copyright a{
-  color:#8a6410;text-decoration:none;font-weight:900;letter-spacing:.06em;
-  text-shadow:0 0 6px rgba(201,162,39,.55),0 0 14px rgba(201,162,39,.40),0 0 26px rgba(201,162,39,.28);
+  color:#a96f24;text-decoration:none;font-weight:900;letter-spacing:.06em;
+  text-shadow:0 0 6px rgba(201,143,61,.55),0 0 14px rgba(201,143,61,.40),0 0 26px rgba(201,143,61,.28);
 }
 @media (prefers-color-scheme:dark){
   footer .copyright a{
-    color:#e3c766;
-    text-shadow:0 0 6px rgba(212,175,55,.85),0 0 14px rgba(212,175,55,.55),0 0 26px rgba(212,175,55,.35);
+    color:#e8b96e;
+    text-shadow:0 0 6px rgba(217,164,78,.85),0 0 14px rgba(217,164,78,.55),0 0 26px rgba(217,164,78,.35);
   }
 }
 
@@ -382,17 +383,17 @@ footer .copyright a{
    No geometric pattern sits in front of it — the sky stays unobstructed and
    the header text floats directly on it. */
 body{transition:background 2s ease}
-.hero{background:linear-gradient(180deg,#071a2e 0%,#0b3d2e 70%,#06231a 100%);--star-o:0;--orb-x:50%;--orb-y:20%}
+.hero{background:linear-gradient(180deg,#241722 0%,#3a2418 70%,#2a1a12 100%);--star-o:0;--orb-x:50%;--orb-y:20%}
 .hero::before{display:none} /* the square/diamond pattern that covered the sky */
 .ornament span{display:none} /* and its lone diamond */
 .sky-layer{position:absolute;inset:0;opacity:0;transition:opacity 3.5s ease;pointer-events:none}
-.sky-fajr{background:linear-gradient(180deg,#101736 0%,#232a5c 26%,#4a3a6e 46%,#8a5570 62%,#d98a63 80%,#f7c489 94%,#ffe3ae 100%)}
-.sky-morning{background:linear-gradient(180deg,#1d5c9e 0%,#3578b8 34%,#6aa7cf 58%,#a9cbdd 80%,#e9dcb4 100%)}
-.sky-dhuhr{background:linear-gradient(180deg,#0e4d8c 0%,#1a6cae 38%,#3f8fc4 64%,#7db6d4 85%,#c4dde4 100%)}
-.sky-asr{background:linear-gradient(180deg,#24507e 0%,#4a759c 34%,#8ba3ae 56%,#d9b878 78%,#eda75e 94%,#ffc98a 100%)}
-.sky-maghrib{background:linear-gradient(180deg,#191744 0%,#3c2160 30%,#74305f 52%,#c0504e 70%,#ef843f 87%,#ffb45e 100%)}
-.sky-isha{background:linear-gradient(180deg,#030a26 0%,#081c42 42%,#0e2c50 68%,#123a4a 88%,#173f42 100%)}
-.sky-night{background:linear-gradient(180deg,#01040f 0%,#04102a 40%,#08203e 70%,#0a2c36 100%)}
+.sky-fajr{background:linear-gradient(180deg,#2a1e3e 0%,#5a3350 30%,#9a5a5e 52%,#d98a63 74%,#f7c489 92%,#ffe3ae 100%)}
+.sky-morning{background:linear-gradient(180deg,#5e93b8 0%,#8fb8cc 40%,#c4d8d2 68%,#f2e3bc 100%)}
+.sky-dhuhr{background:linear-gradient(180deg,#4a86b4 0%,#79aec9 42%,#b9d2d4 72%,#f0e4c0 100%)}
+.sky-asr{background:linear-gradient(180deg,#4e6e8e 0%,#93a3a4 40%,#ddb87e 72%,#f2b06a 94%,#ffc98a 100%)}
+.sky-maghrib{background:linear-gradient(180deg,#2a1a3e 0%,#5e2c50 34%,#a44a52 56%,#e07a44 80%,#ffb45e 100%)}
+.sky-isha{background:linear-gradient(180deg,#1c1226 0%,#2e1c30 46%,#3e2733 74%,#4a2e2a 100%)}
+.sky-night{background:linear-gradient(180deg,#120b18 0%,#1e1424 44%,#2a1c28 74%,#33221e 100%)}
 body[data-sky="fajr"] .sky-fajr,body[data-sky="morning"] .sky-morning,
 body[data-sky="dhuhr"] .sky-dhuhr,body[data-sky="asr"] .sky-asr,
 body[data-sky="maghrib"] .sky-maghrib,body[data-sky="isha"] .sky-isha,
@@ -405,7 +406,7 @@ body[data-sky="dhuhr"] .sky-glow,body[data-sky="morning"] .sky-glow{
 body[data-sky="maghrib"] .sky-glow{
   background:radial-gradient(720px 420px at var(--orb-x) var(--orb-y),rgba(255,150,80,.42),rgba(240,110,70,.16) 48%,transparent 74%)}
 body[data-sky="isha"] .sky-glow,body[data-sky="night"] .sky-glow{
-  background:radial-gradient(460px 300px at var(--orb-x) var(--orb-y),rgba(220,232,255,.16),rgba(190,210,245,.05) 50%,transparent 74%)}
+  background:radial-gradient(460px 300px at var(--orb-x) var(--orb-y),rgba(246,223,174,.16),rgba(232,201,160,.05) 50%,transparent 74%)}
 /* Horizon glow + low haze at dawn and dusk, centred under the sun. */
 .sky-horizon{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 3.5s ease;
   background:
@@ -420,38 +421,38 @@ body[data-sky="dhuhr"] .sky-horizon{opacity:.10}
 body[data-sky="night"] .sky-horizon{opacity:.05}
 /* Milky Way band, deep night only. */
 .milkyway{position:absolute;inset:-25% -15%;pointer-events:none;opacity:0;transition:opacity 4s ease;filter:blur(16px);
-  background:linear-gradient(112deg,transparent 40%,rgba(190,208,248,.10) 48%,rgba(235,242,255,.17) 52%,rgba(190,208,248,.08) 57%,transparent 66%)}
+  background:linear-gradient(112deg,transparent 40%,rgba(246,230,200,.10) 48%,rgba(255,244,220,.17) 52%,rgba(246,230,200,.08) 57%,transparent 66%)}
 body[data-sky="night"] .milkyway{opacity:1}
 body[data-sky="isha"] .milkyway{opacity:.55}
 /* Readability shading only — darkens the sky itself at top and bottom,
    never a box over it. Sits below clouds/orb/text. */
 .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(3,16,28,.34) 0%,transparent 27%,transparent 54%,rgba(3,15,24,.52) 100%)}
-.hero-inner{z-index:2;text-shadow:0 2px 18px rgba(2,18,28,.55),0 1px 3px rgba(2,18,28,.55)}
+  background:linear-gradient(180deg,rgba(26,14,20,.34) 0%,transparent 27%,transparent 54%,rgba(24,12,16,.52) 100%)}
+.hero-inner{z-index:2;text-shadow:0 2px 18px rgba(24,12,16,.55),0 1px 3px rgba(24,12,16,.55)}
 /* Small header lines stay readable even when the sun or a bright cloud
    passes behind them: brighter ink plus a dark halo, still no boxes. */
 .hero-verse small,.date-line,.next-prayer .label,.next-prayer .at{color:#eef6ee;
-  text-shadow:0 1px 2px rgba(2,18,28,.92),0 0 12px rgba(2,18,28,.72),0 2px 22px rgba(2,18,28,.6)}
+  text-shadow:0 1px 2px rgba(24,12,16,.92),0 0 12px rgba(24,12,16,.72),0 2px 22px rgba(24,12,16,.6)}
 .date-line b{color:#ffe9b0}
-.countdown,.next-prayer .name{text-shadow:0 2px 4px rgba(2,18,28,.75),0 0 18px rgba(2,18,28,.55),0 4px 30px rgba(2,18,28,.5)}
+.countdown,.next-prayer .name{text-shadow:0 2px 4px rgba(24,12,16,.75),0 0 18px rgba(24,12,16,.55),0 4px 30px rgba(24,12,16,.5)}
 /* Stars: two decks, the far one twinkling. Opacity is driven from JS
    (--star-o) so they gather gradually after Maghrib and thin before dawn. */
 .stars{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--star-o);transition:opacity 3s ease}
 .stars-a{background-image:
     radial-gradient(1.7px 1.7px at 8% 14%,#fff 50%,transparent 51%),
-    radial-gradient(1.2px 1.2px at 17% 34%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 17% 34%,#f6e8ce 50%,transparent 51%),
     radial-gradient(2px 2px at 26% 9%,#fff 50%,transparent 51%),
     radial-gradient(1.2px 1.2px at 34% 26%,#ffe9b0 50%,transparent 51%),
     radial-gradient(1.5px 1.5px at 43% 15%,#fff 50%,transparent 51%),
-    radial-gradient(1.1px 1.1px at 51% 36%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 51% 36%,#f6e8ce 50%,transparent 51%),
     radial-gradient(1.8px 1.8px at 59% 11%,#fff 50%,transparent 51%),
     radial-gradient(1.2px 1.2px at 67% 29%,#ffe9b0 50%,transparent 51%),
     radial-gradient(1.5px 1.5px at 75% 17%,#fff 50%,transparent 51%),
-    radial-gradient(1.1px 1.1px at 83% 38%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 83% 38%,#f6e8ce 50%,transparent 51%),
     radial-gradient(1.9px 1.9px at 91% 12%,#fff 50%,transparent 51%),
     radial-gradient(1.2px 1.2px at 96% 31%,#ffe9b0 50%,transparent 51%),
     radial-gradient(1.3px 1.3px at 12% 52%,#fff 50%,transparent 51%),
-    radial-gradient(1.1px 1.1px at 39% 55%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 39% 55%,#f6e8ce 50%,transparent 51%),
     radial-gradient(1.4px 1.4px at 63% 50%,#fff 50%,transparent 51%),
     radial-gradient(1.1px 1.1px at 88% 56%,#fff 50%,transparent 51%),
     radial-gradient(2.6px 2.6px at 70% 8%,rgba(255,255,255,.9) 30%,transparent 70%),
@@ -459,17 +460,17 @@ body[data-sky="isha"] .milkyway{opacity:.55}
 .stars-b{animation:twinkle 4.5s ease-in-out infinite alternate;background-image:
     radial-gradient(1px 1px at 5% 26%,#fff 50%,transparent 51%),
     radial-gradient(1.1px 1.1px at 14% 8%,#ffe9b0 50%,transparent 51%),
-    radial-gradient(1px 1px at 22% 44%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 22% 44%,#f6e8ce 50%,transparent 51%),
     radial-gradient(1.2px 1.2px at 30% 18%,#fff 50%,transparent 51%),
     radial-gradient(1px 1px at 38% 41%,#fff 50%,transparent 51%),
     radial-gradient(1.1px 1.1px at 47% 7%,#ffe9b0 50%,transparent 51%),
-    radial-gradient(1px 1px at 55% 24%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 55% 24%,#f6e8ce 50%,transparent 51%),
     radial-gradient(1.2px 1.2px at 64% 42%,#fff 50%,transparent 51%),
     radial-gradient(1px 1px at 72% 6%,#fff 50%,transparent 51%),
     radial-gradient(1.1px 1.1px at 79% 33%,#ffe9b0 50%,transparent 51%),
-    radial-gradient(1px 1px at 86% 21%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 86% 21%,#f6e8ce 50%,transparent 51%),
     radial-gradient(1.2px 1.2px at 94% 45%,#fff 50%,transparent 51%),
-    radial-gradient(1px 1px at 9% 63%,#dfe9ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 9% 63%,#f6e8ce 50%,transparent 51%),
     radial-gradient(1.1px 1.1px at 48% 60%,#fff 50%,transparent 51%),
     radial-gradient(1px 1px at 77% 64%,#ffe9b0 50%,transparent 51%),
     radial-gradient(1px 1px at 58% 68%,#fff 50%,transparent 51%)}
@@ -500,8 +501,8 @@ body[data-sky="morning"] .cloud{background-color:rgba(255,255,255,.44);box-shado
 body[data-sky="dhuhr"] .cloud{background-color:rgba(255,255,255,.46);box-shadow:inset 0 -16px 26px rgba(96,130,165,.30)}
 body[data-sky="asr"] .cloud{background-color:rgba(255,226,188,.50);box-shadow:inset 0 -16px 26px rgba(150,104,80,.34)}
 body[data-sky="maghrib"] .cloud{background-color:rgba(255,170,150,.44);box-shadow:inset 0 -16px 26px rgba(84,44,88,.44)}
-body[data-sky="isha"] .cloud{background-color:rgba(74,92,128,.34);box-shadow:inset 0 -16px 26px rgba(10,18,40,.5)}
-body[data-sky="night"] .cloud{background-color:rgba(52,68,102,.30);box-shadow:inset 0 -16px 26px rgba(4,10,28,.55)}
+body[data-sky="isha"] .cloud{background-color:rgba(110,82,96,.36);box-shadow:inset 0 -16px 26px rgba(24,12,22,.5)}
+body[data-sky="night"] .cloud{background-color:rgba(84,62,78,.32);box-shadow:inset 0 -16px 26px rgba(12,6,14,.55)}
 /* Sun by day — bright core, corona, warm halo; larger and redder low down.
    Moon by night — crescent with faint earthshine on the dark limb. */
 .orb{position:absolute;width:62px;height:62px;border-radius:50%;pointer-events:none;z-index:1;
@@ -524,11 +525,11 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
   transform:translate(-50%,-50%) rotate(-18deg)}
 /* The sky label floats on the sky — glass, no solid box. */
 .sky-chip{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:5px 16px;
-  border-radius:99px;border:1px solid rgba(255,255,255,.38);background:rgba(6,24,34,.26);
+  border-radius:99px;border:1px solid rgba(255,255,255,.38);background:rgba(43,26,18,.26);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   color:#f6e7bd;font-size:14px;font-weight:800}
-.sky-chip i{width:8px;height:8px;border-radius:50%;background:#f2dfa7;flex:none;
-  box-shadow:0 0 10px 2px rgba(242,223,167,.7)}
+.sky-chip i{width:8px;height:8px;border-radius:50%;background:#f6dfae;flex:none;
+  box-shadow:0 0 10px 2px rgba(246,223,174,.7)}
 @media (max-width:640px){
   .orb{width:46px;height:46px}
   body[data-sky="fajr"] .orb,body[data-sky="maghrib"] .orb{width:56px;height:56px}
@@ -548,7 +549,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 .live-now{margin-bottom:24px}
 .live-now-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .live-now-head h2{font-family:"Amiri",serif;font-size:27px;margin:0;color:var(--emerald)}
-@media (prefers-color-scheme:dark){.live-now-head h2{color:#f2dfa7}}
+@media (prefers-color-scheme:dark){.live-now-head h2{color:#f6dfae}}
 .live-now-head span{color:var(--muted);font-size:14.5px}
 .live-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .live-grid.three{grid-template-columns:repeat(3,1fr)}
@@ -558,8 +559,8 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 .live-card p{margin:0;color:var(--muted);font-size:15.5px;flex:1}
 .live-card .btn{align-self:flex-start;margin-top:10px}
 .live-card.post-prayer{background:linear-gradient(160deg,var(--emerald2),var(--emerald));color:#fff;border-color:var(--gold2)}
-.live-card.post-prayer p{color:#cfe6d8}
-.live-card.post-prayer .lc-tag{color:#f2dfa7}
+.live-card.post-prayer p{color:#ebd9be}
+.live-card.post-prayer .lc-tag{color:#f6dfae}
 .live-card.friday{border-color:var(--gold2);background:linear-gradient(165deg,var(--gold-soft),var(--card) 70%)}
 @media (max-width:900px){.live-grid.three{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.live-grid,.live-grid.three{grid-template-columns:1fr}}
@@ -584,7 +585,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 .gender-row input{appearance:none;-webkit-appearance:none;width:18px;height:18px;min-height:0;flex:none;margin:0;
   border:2px solid currentColor;border-radius:50%;background:transparent;cursor:pointer}
 .gender-row input:checked{background:var(--gold2);box-shadow:inset 0 0 0 3px var(--emerald)}
-.gender-row label:has(input:checked){background:var(--emerald);color:#f2dfa7;border-color:var(--gold2)}
+.gender-row label:has(input:checked){background:var(--emerald);color:#f6dfae;border-color:var(--gold2)}
 @media (prefers-color-scheme:dark){.gender-row label:has(input:checked){background:var(--emerald2)}}
 .gender-row label:has(input:focus-visible){outline:3px solid var(--gold2);outline-offset:2px}
 .sadaqah-form textarea{padding:10px 14px;border-radius:12px;border:1px solid var(--line);
@@ -593,16 +594,16 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 .share-box.show{display:flex}
 .share-box input{flex:1;min-width:220px;direction:ltr;text-align:left;font-size:14px}
 .dedication{display:none;margin-bottom:22px;padding:30px 24px 24px;text-align:center;position:relative;overflow:hidden;
-  background:linear-gradient(165deg,var(--emerald2),var(--emerald) 60%,#06231a);color:#fff;border:1px solid var(--gold2);
+  background:linear-gradient(165deg,var(--emerald2),var(--emerald) 60%,#2a1a12);color:#fff;border:1px solid var(--gold2);
   border-radius:var(--radius);box-shadow:var(--shadow)}
 .dedication.show{display:block}
 .dedication::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.15'%3E%3Crect x='20' y='20' width='36' height='36'/%3E%3Crect x='20' y='20' width='36' height='36' transform='rotate(45 38 38)'/%3E%3C/g%3E%3C/svg%3E")}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%23c98f3d'%3E%3Cpath opacity='0.12' d='M20 12 Q21.6 19.4 29 21 Q21.6 22.6 20 30 Q18.4 22.6 11 21 Q18.4 19.4 20 12Z'/%3E%3Cpath opacity='0.09' d='M68 52 Q69.2 57.8 75 59 Q69.2 60.2 68 66 Q66.8 60.2 61 59 Q66.8 57.8 68 52Z'/%3E%3Ccircle cx='52' cy='16' r='1.7' opacity='0.14'/%3E%3Ccircle cx='84' cy='34' r='1.4' opacity='0.11'/%3E%3Ccircle cx='34' cy='72' r='1.6' opacity='0.12'/%3E%3Ccircle cx='8' cy='56' r='1.3' opacity='0.10'/%3E%3Ccircle cx='80' cy='84' r='1.5' opacity='0.11'/%3E%3C/g%3E%3C/svg%3E")}
 .dedication>*{position:relative}
-.ded-tag{color:#f2dfa7;font-weight:900;font-size:15px}
+.ded-tag{color:#f6dfae;font-weight:900;font-size:15px}
 .ded-name{font-family:"Amiri",serif;font-size:clamp(36px,8vw,54px);font-weight:700;line-height:1.4;margin:2px 0}
-.ded-msg{font-family:"Amiri",serif;font-size:21px;color:#dcefe2;margin:0 auto;max-width:620px}
-.ded-dua{font-family:"Amiri",serif;font-size:clamp(20px,4.4vw,25px);line-height:2.05;color:#f2dfa7;
+.ded-msg{font-family:"Amiri",serif;font-size:21px;color:#f3e4cc;margin:0 auto;max-width:620px}
+.ded-dua{font-family:"Amiri",serif;font-size:clamp(20px,4.4vw,25px);line-height:2.05;color:#f6dfae;
   margin:16px auto 4px;max-width:680px}
 .ded-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .ded-actions .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
@@ -615,12 +616,12 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 .ded-box .chip-row{justify-content:center;margin-bottom:14px}
 .ded-count-btn{width:172px;height:172px;border-radius:50%;border:1px solid var(--line);margin:4px auto 10px;
   background:radial-gradient(circle at 35% 30%,var(--card2),var(--card));
-  box-shadow:inset 0 2px 14px rgba(11,61,46,.08),var(--shadow);
+  box-shadow:inset 0 2px 14px rgba(96,62,34,.08),var(--shadow);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   -webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
 .ded-count-btn:active{transform:scale(.985)}
 .ded-count-num{font-size:58px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:var(--emerald)}
-@media (prefers-color-scheme:dark){.ded-count-num{color:#f2dfa7}}
+@media (prefers-color-scheme:dark){.ded-count-num{color:#f6dfae}}
 .ded-count-word{font-family:"Amiri",serif;font-size:19px;color:var(--muted);padding:0 12px}
 .ded-stats{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:14.5px;margin-top:8px}
 .ded-stats b{color:var(--ink);font-size:19px}
@@ -648,7 +649,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 .qibla-layout{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;
   padding:28px 26px;position:relative;overflow:hidden}
 .qibla-layout::before{content:"";position:absolute;inset:0;opacity:.45;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='0.10'%3E%3Crect x='20' y='20' width='36' height='36'/%3E%3Crect x='20' y='20' width='36' height='36' transform='rotate(45 38 38)'/%3E%3C/g%3E%3C/svg%3E")}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%23c98f3d'%3E%3Cpath opacity='0.12' d='M20 12 Q21.6 19.4 29 21 Q21.6 22.6 20 30 Q18.4 22.6 11 21 Q18.4 19.4 20 12Z'/%3E%3Cpath opacity='0.09' d='M68 52 Q69.2 57.8 75 59 Q69.2 60.2 68 66 Q66.8 60.2 61 59 Q66.8 57.8 68 52Z'/%3E%3Ccircle cx='52' cy='16' r='1.7' opacity='0.14'/%3E%3Ccircle cx='84' cy='34' r='1.4' opacity='0.11'/%3E%3Ccircle cx='34' cy='72' r='1.6' opacity='0.12'/%3E%3Ccircle cx='8' cy='56' r='1.3' opacity='0.10'/%3E%3Ccircle cx='80' cy='84' r='1.5' opacity='0.11'/%3E%3C/g%3E%3C/svg%3E")}
 .qibla-layout>*{position:relative}
 .compass-wrap{position:relative;width:min(330px,82vw);margin:0 auto;padding-top:16px}
 .compass-pointer{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;
@@ -656,19 +657,19 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));transition:border-top-color .3s}
 .compass-wrap.aligned .compass-pointer{border-top-color:var(--accent)}
 .compass-dial{position:relative;width:100%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 50% 42%,var(--emerald2),var(--emerald) 62%,#06231a);
-  border:2px solid var(--gold2);box-shadow:var(--shadow),inset 0 0 0 10px rgba(242,223,167,.07);
+  background:radial-gradient(circle at 50% 42%,var(--emerald2),var(--emerald) 62%,#2a1a12);
+  border:2px solid var(--gold2);box-shadow:var(--shadow),inset 0 0 0 10px rgba(246,223,174,.07);
   transition:box-shadow .35s;will-change:transform}
 .compass-wrap.aligned .compass-dial{
-  box-shadow:0 0 0 4px var(--gold-soft),0 0 34px 6px rgba(201,162,39,.55),var(--shadow)}
+  box-shadow:0 0 0 4px var(--gold-soft),0 0 34px 6px rgba(201,143,61,.55),var(--shadow)}
 .compass-ticks{position:absolute;inset:9px;border-radius:50%;pointer-events:none;
   background:
-    repeating-conic-gradient(from -1deg,rgba(242,223,167,.85) 0deg 2deg,transparent 2deg 30deg),
-    repeating-conic-gradient(from -.5deg,rgba(242,223,167,.45) 0deg 1deg,transparent 1deg 10deg);
+    repeating-conic-gradient(from -1deg,rgba(246,223,174,.85) 0deg 2deg,transparent 2deg 30deg),
+    repeating-conic-gradient(from -.5deg,rgba(246,223,174,.45) 0deg 1deg,transparent 1deg 10deg);
   -webkit-mask:radial-gradient(closest-side,transparent 79%,#000 80%);
   mask:radial-gradient(closest-side,transparent 79%,#000 80%)}
-.compass-ring{position:absolute;inset:15%;border-radius:50%;border:1px solid rgba(242,223,167,.35);pointer-events:none}
-.cardinal{position:absolute;font-family:"Amiri",serif;font-weight:700;font-size:19px;color:#f2dfa7;
+.compass-ring{position:absolute;inset:15%;border-radius:50%;border:1px solid rgba(246,223,174,.35);pointer-events:none}
+.cardinal{position:absolute;font-family:"Amiri",serif;font-weight:700;font-size:19px;color:#f6dfae;
   transform:translate(-50%,-50%);pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .cardinal.n{top:9.5%;left:50%}
 .cardinal.e{top:50%;left:90.5%}
@@ -676,19 +677,19 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 .cardinal.w{top:50%;left:9.5%}
 .qibla-needle{position:absolute;top:7%;left:calc(50% - 15px);width:30px;height:86%;
   transform-origin:50% 50%;transition:transform .7s ease;pointer-events:none;
-  background:linear-gradient(180deg,#f2dfa7 0%,var(--gold2) 46%,rgba(220,239,226,.55) 54%,rgba(220,239,226,.25) 100%);
+  background:linear-gradient(180deg,#f6dfae 0%,var(--gold2) 46%,rgba(243,228,204,.55) 54%,rgba(243,228,204,.25) 100%);
   clip-path:polygon(50% 0%,100% 13%,64% 13%,64% 100%,50% 93%,36% 100%,36% 13%,0% 13%)}
 .kaaba-orbit{position:absolute;inset:0;transition:transform .7s ease;pointer-events:none}
 .kaaba-marker{position:absolute;top:4.5%;left:50%;width:36px;height:36px;margin-left:-18px;
   display:grid;place-items:center}
 .kaaba-marker svg{width:34px;height:34px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
 .compass-center{position:absolute;top:50%;left:50%;width:20px;height:20px;border-radius:50%;
-  transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#f2dfa7,var(--gold));
-  border:2px solid #06231a;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#f6dfae,var(--gold));
+  border:2px solid #2a1a12;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .qibla-info h3{font-family:"Amiri",serif;font-size:27px;margin:0 0 2px}
 .qibla-angle{font-size:clamp(52px,10vw,74px);font-weight:900;line-height:1.1;color:var(--emerald);
   font-variant-numeric:tabular-nums}
-@media (prefers-color-scheme:dark){.qibla-angle{color:#f2dfa7}}
+@media (prefers-color-scheme:dark){.qibla-angle{color:#f6dfae}}
 .qibla-angle small{font-size:.42em;color:var(--gold)}
 .qibla-dir{font-size:18px;font-weight:800;margin:2px 0}
 .qibla-meta{color:var(--muted);margin:0 0 14px}
@@ -704,7 +705,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 /* ---------- Khatma plan ---------- */
 .khatma-card{padding:26px 24px;position:relative;overflow:hidden}
 .khatma-card::before{content:"";position:absolute;inset:0;opacity:.45;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='0.10'%3E%3Crect x='20' y='20' width='36' height='36'/%3E%3Crect x='20' y='20' width='36' height='36' transform='rotate(45 38 38)'/%3E%3C/g%3E%3C/svg%3E")}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%23c98f3d'%3E%3Cpath opacity='0.12' d='M20 12 Q21.6 19.4 29 21 Q21.6 22.6 20 30 Q18.4 22.6 11 21 Q18.4 19.4 20 12Z'/%3E%3Cpath opacity='0.09' d='M68 52 Q69.2 57.8 75 59 Q69.2 60.2 68 66 Q66.8 60.2 61 59 Q66.8 57.8 68 52Z'/%3E%3Ccircle cx='52' cy='16' r='1.7' opacity='0.14'/%3E%3Ccircle cx='84' cy='34' r='1.4' opacity='0.11'/%3E%3Ccircle cx='34' cy='72' r='1.6' opacity='0.12'/%3E%3Ccircle cx='8' cy='56' r='1.3' opacity='0.10'/%3E%3Ccircle cx='80' cy='84' r='1.5' opacity='0.11'/%3E%3C/g%3E%3C/svg%3E")}
 .khatma-card>*{position:relative}
 .khatma-card h3{font-family:"Amiri",serif;font-size:27px;margin:0 0 6px}
 .khatma-card p{margin:0 0 14px}
@@ -716,13 +717,13 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
   border:1px solid var(--line);background:var(--card);min-height:46px}
 .wird-box{text-align:center;padding:22px 18px;margin:6px 0 18px;border-radius:var(--radius);
   background:linear-gradient(160deg,var(--emerald2),var(--emerald));color:#fff;border:1px solid var(--gold2)}
-.wird-tag{color:#f2dfa7;font-weight:900;font-size:15px}
+.wird-tag{color:#f6dfae;font-weight:900;font-size:15px}
 .wird-range{font-family:"Amiri",serif;font-size:clamp(25px,5.4vw,36px);font-weight:700;line-height:1.6;margin:4px 0}
-.wird-meta{color:#cfe6d8;font-size:15.5px}
+.wird-meta{color:#ebd9be;font-size:15.5px}
 .khatma-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
 .khatma-stat{text-align:center;padding:14px 6px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
 .khatma-stat b{display:block;font-size:25px;font-weight:900;color:var(--emerald);font-variant-numeric:tabular-nums;line-height:1.3}
-@media (prefers-color-scheme:dark){.khatma-stat b{color:#f2dfa7}}
+@media (prefers-color-scheme:dark){.khatma-stat b{color:#f6dfae}}
 .khatma-stat span{color:var(--muted);font-size:13.5px;font-weight:700}
 .khatma-adjust{padding:13px 16px;border-radius:14px;background:var(--gold-soft);
   border:1px dashed var(--gold2);font-weight:700;margin:0 0 16px}
@@ -733,6 +734,156 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
   .khatma-stats{grid-template-columns:1fr 1fr}
   .khatma-card{padding:22px 16px}
 }
+
+/* ---------- Warm honey identity (soft, personal, distinct) ----------
+   Cream ground with tiny scattered sparkles, honey-amber as the primary
+   colour, soft sage as the companion, apricot sub-cards, deep warm brown
+   panels, big rounded corners and pill buttons. The living sky above is
+   recoloured warm (plum dawn, honey dusk, warm-brown night) and framed by
+   our own arch, crescent and hanging lanterns. */
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='%23c98f3d'%3E%3Cpath opacity='0.12' d='M20 12 Q21.6 19.4 29 21 Q21.6 22.6 20 30 Q18.4 22.6 11 21 Q18.4 19.4 20 12Z'/%3E%3Cpath opacity='0.09' d='M68 52 Q69.2 57.8 75 59 Q69.2 60.2 68 66 Q66.8 60.2 61 59 Q66.8 57.8 68 52Z'/%3E%3Ccircle cx='52' cy='16' r='1.7' opacity='0.14'/%3E%3Ccircle cx='84' cy='34' r='1.4' opacity='0.11'/%3E%3Ccircle cx='34' cy='72' r='1.6' opacity='0.12'/%3E%3Ccircle cx='8' cy='56' r='1.3' opacity='0.10'/%3E%3Ccircle cx='80' cy='84' r='1.5' opacity='0.11'/%3E%3C/g%3E%3C/svg%3E")}
+.hero-inner{padding:42px 0 40px}
+.bismillah{color:#f8e3b0}
+.hero-verse{color:#fff3dc}
+.hero-verse small{color:#f3e4cc}
+.ornament span{display:block;width:22px;height:22px;transform:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d29a45' d='M19 14.5A8 8 0 1 1 9.5 5a6.5 6.5 0 0 0 9.5 9.5Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.hero-arch{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:min(640px,96vw);height:auto;
+  z-index:1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 60%,transparent 98%);
+  mask-image:linear-gradient(180deg,#000 60%,transparent 98%)}
+.lantern{position:absolute;top:0;width:52px;height:auto;z-index:1;pointer-events:none;
+  transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate}
+.lantern-a{inset-inline-start:3.5%}
+.lantern-b{inset-inline-end:3.5%;animation-delay:-3.5s}
+@keyframes sway{from{transform:rotate(2.2deg)}to{transform:rotate(-2.2deg)}}
+.next-prayer{max-width:580px;margin:18px auto 0;padding:18px 22px 20px;border-radius:30px;
+  background:rgba(43,26,18,.40);border:1px solid rgba(246,223,174,.38);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 16px 36px rgba(24,12,16,.28)}
+.next-prayer .label{color:#f3e4cc}
+.next-prayer .name{color:#fff6e3}
+.countdown{color:#ffce85}
+.next-prayer .at{color:#f3e4cc}
+.hero-progress{background:rgba(246,223,174,.25)}
+.hero-progress i{background:linear-gradient(90deg,var(--gold),#ffce85)}
+.sky-chip{border-color:rgba(246,223,174,.45);color:#f8e3b0}
+.sky-chip i{background:#ffce85;box-shadow:0 0 10px 2px rgba(255,206,133,.7)}
+
+/* Tabs: soft pills, honey when chosen */
+.tabs{background:color-mix(in srgb,var(--bg) 86%,transparent)}
+.tab{border-radius:999px}
+.tab[aria-selected="true"]{background:linear-gradient(160deg,var(--gold2),var(--gold));
+  color:#33200c;border-color:transparent}
+@media (prefers-color-scheme:dark){.tab[aria-selected="true"]{background:linear-gradient(160deg,var(--gold2),var(--gold))}}
+@media (max-width:640px){.tab{border-radius:20px}}
+
+/* Headings with a small honey-to-sage flourish */
+h2.section-title::after,.live-now-head h2::after{content:"";display:block;width:64px;height:5px;
+  border-radius:99px;margin-top:7px;background:linear-gradient(90deg,var(--gold2),var(--sage2))}
+
+/* Pill buttons: honey primary actions, sage companions */
+.btn{border-radius:999px;padding:11px 22px}
+.btn:hover{border-color:var(--gold2)}
+.btn.primary{background:linear-gradient(160deg,var(--sage2),var(--sage));color:#fffdf6;border-color:transparent}
+.btn.gold{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#33200c;border-color:transparent}
+.chip[aria-pressed="true"]{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#33200c;border-color:transparent}
+select,input[type="search"],input[type="text"],.sadaqah-form textarea,.khatma-fields input[type="number"]{border-radius:16px}
+.icon-btn{border-radius:16px}
+.reader-tools{border-radius:22px}
+.toast{border-radius:22px}
+@media (prefers-color-scheme:dark){
+  .btn.primary{color:#1e2a1a}
+  .count-num,.ded-count-num{color:var(--gold2)}
+}
+
+/* Prayer times: one warm white card, apricot/sage sub-cards with soft icons */
+#prayerArea{background:var(--card);border:1px solid var(--line);border-radius:30px;
+  box-shadow:var(--shadow);padding:22px}
+.prayer-card{background:linear-gradient(170deg,var(--sub),var(--card2));border:1px solid var(--line);
+  border-radius:22px;box-shadow:none;padding:18px 6px 14px}
+.prayer-card:nth-child(even){background:linear-gradient(170deg,var(--sub2),var(--card2))}
+.prayer-card::before{content:"";display:block;width:36px;height:36px;margin:0 auto 6px;
+  background:center/contain no-repeat}
+#card-Fajr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c98f3d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 4.5a5.5 5.5 0 1 0 4 8.6A6.5 6.5 0 0 1 15.5 4.5Z'/%3E%3Cpath d='M3 20h18'/%3E%3C/svg%3E")}
+.prayer-card.next#card-Fajr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d3d29' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 4.5a5.5 5.5 0 1 0 4 8.6A6.5 6.5 0 0 1 15.5 4.5Z'/%3E%3Cpath d='M3 20h18'/%3E%3C/svg%3E")}
+#card-Sunrise::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c98f3d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 17a5.5 5.5 0 0 1 11 0'/%3E%3Cpath d='M12 5V3M5.2 8.2 3.8 6.8M18.8 8.2l1.4-1.4M3 20h18M8 20h8'/%3E%3C/svg%3E")}
+.prayer-card.next#card-Sunrise::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d3d29' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 17a5.5 5.5 0 0 1 11 0'/%3E%3Cpath d='M12 5V3M5.2 8.2 3.8 6.8M18.8 8.2l1.4-1.4M3 20h18M8 20h8'/%3E%3C/svg%3E")}
+#card-Dhuhr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c98f3d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7'/%3E%3C/svg%3E")}
+.prayer-card.next#card-Dhuhr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d3d29' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7'/%3E%3C/svg%3E")}
+#card-Asr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c98f3d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='3.8'/%3E%3Cpath d='M12 4.6v2M4.6 13h2M17.4 13h2M6.8 7.8l1.4 1.4M17.2 7.8l-1.4 1.4M3 20.5h18'/%3E%3C/svg%3E")}
+.prayer-card.next#card-Asr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d3d29' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='3.8'/%3E%3Cpath d='M12 4.6v2M4.6 13h2M17.4 13h2M6.8 7.8l1.4 1.4M17.2 7.8l-1.4 1.4M3 20.5h18'/%3E%3C/svg%3E")}
+#card-Maghrib::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c98f3d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 15.5a5.5 5.5 0 0 1 11 0'/%3E%3Cpath d='M12 4v2.2M5.2 7.2 3.8 5.8M18.8 7.2l1.4-1.4M3 19h18'/%3E%3C/svg%3E")}
+.prayer-card.next#card-Maghrib::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d3d29' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 15.5a5.5 5.5 0 0 1 11 0'/%3E%3Cpath d='M12 4v2.2M5.2 7.2 3.8 5.8M18.8 7.2l1.4-1.4M3 19h18'/%3E%3C/svg%3E")}
+#card-Isha::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c98f3d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14.5A8 8 0 1 1 9.5 5a6.5 6.5 0 0 0 9.5 9.5Z'/%3E%3Cpath d='M18.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z'/%3E%3C/svg%3E")}
+.prayer-card.next#card-Isha::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d3d29' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14.5A8 8 0 1 1 9.5 5a6.5 6.5 0 0 0 9.5 9.5Z'/%3E%3Cpath d='M18.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z'/%3E%3C/svg%3E")}
+.prayer-card .p-name{color:var(--ink)}
+.prayer-card .p-time{color:var(--gold)}
+.prayer-card.next{background:linear-gradient(160deg,#e8b96e,#d29a45);border-color:transparent;color:#3a2408}
+.prayer-card.next .p-name{color:#4a2c10}
+.prayer-card.next .p-time{color:#33200c}
+.prayer-card.next .p-period{color:#6b4a1e}
+.prayer-card.next::after{background:#4a3021;color:#f6dfae}
+.prayer-timeline{display:flex;align-items:center;gap:14px;margin:20px 8px 0}
+.prayer-timeline svg{width:30px;height:30px;flex:none}
+.tl-dots{flex:1;border-top:4px dotted var(--gold2);opacity:.55;border-radius:99px}
+@media (max-width:560px){
+  #prayerArea{padding:14px}
+  .prayer-card{padding:14px 3px 11px}
+  .prayer-card::before{width:30px;height:30px}
+}
+
+/* Live-now cards: pill tag, soft and friendly */
+.live-card{border-radius:28px}
+.live-card .lc-tag{display:inline-block;align-self:flex-start;background:var(--gold-soft);
+  color:var(--gold);padding:3px 14px;border-radius:999px}
+.live-card.post-prayer .lc-tag{background:rgba(246,223,174,.18);color:#f6dfae}
+.live-card.friday .lc-tag{background:var(--card)}
+
+/* Quran: soft rings instead of diamond squares */
+.surah-card{border-radius:20px}
+.surah-num::before{inset:2px;border-radius:50%;transform:none}
+.surah-num::after{inset:7px;border-radius:50%;transform:none;border-style:dashed;opacity:.6}
+.bookmark-card{border-radius:26px}
+.tafsir{border-radius:18px}
+.result-item{border-radius:20px}
+
+/* Tasbeeh & adhkar */
+.count-btn,.ded-count-btn{background:radial-gradient(circle at 35% 30%,var(--sub),var(--card))}
+.dhikr-count{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#33200c}
+.dhikr-item.done .dhikr-count{background:var(--sage);color:#fffdf6}
+@media (prefers-color-scheme:dark){.dhikr-item.done .dhikr-count{color:#1e2a1a}}
+.dhikr-item{border-radius:22px}
+.gender-row label{border-radius:16px}
+.gender-row label:has(input:checked){background:linear-gradient(160deg,var(--gold2),var(--gold));
+  color:#33200c;border-color:transparent}
+@media (prefers-color-scheme:dark){.gender-row label:has(input:checked){background:linear-gradient(160deg,var(--gold2),var(--gold))}}
+.gender-row input:checked{background:#4a3021;box-shadow:inset 0 0 0 3px #f6dfae}
+.ded-surah-btn{border-radius:18px}
+.khatma-stat{border-radius:18px}
+.wird-box{border-radius:24px}
+@media (max-width:640px){
+  .lantern{width:38px}
+  .hero-arch{width:100vw}
+  .next-prayer{padding:16px 14px 18px;border-radius:26px}
+}
+@media (prefers-reduced-motion:reduce){.lantern{animation:none}}
+
+/* The sun/moon travels behind the header text; a soft warm veil keeps the
+   bismillah and verse readable wherever the orb passes, and the night
+   crescent glows more gently. */
+.hero-inner{isolation:isolate}
+.hero-inner::before{content:"";position:absolute;inset:-6px 0 auto;height:300px;z-index:-1;
+  background:radial-gradient(62% 100% at 50% 38%,rgba(24,12,16,.40),rgba(24,12,16,.16) 55%,transparent 74%)}
+body[data-sky="isha"] .orb,body[data-sky="night"] .orb{
+  box-shadow:inset -14px 5px 0 2px #eadfc4,inset -18px 6px 14px rgba(210,198,170,.30),
+  0 0 22px 4px rgba(246,223,174,.20),0 0 60px 18px rgba(232,201,160,.09)}
+
+/* Night moon: smaller, translucent and softened so it reads as backdrop,
+   never competing with the verse when its arc crosses the header text. */
+body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:36px;height:36px;filter:blur(.6px);
+  box-shadow:inset -11px 4px 0 2px rgba(234,223,196,.62),inset -14px 5px 12px rgba(210,198,170,.22),
+  0 0 18px 3px rgba(246,223,174,.14),0 0 48px 14px rgba(232,201,160,.07)}
+@media (max-width:640px){body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:30px;height:30px}}
 </style>
 </head>
 <body>
@@ -754,6 +905,9 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
   <div class="clouds clouds-mid" aria-hidden="true"><span class="cloud c4"></span><span class="cloud c5"></span></div>
   <div class="orb" id="skyOrb" aria-hidden="true"></div>
   <div class="clouds clouds-near" aria-hidden="true"><span class="cloud c6"></span><span class="cloud c7"></span></div>
+  <svg class="hero-arch" viewBox="0 0 600 540" aria-hidden="true"><g fill="none" stroke="#f6dfae"><path d="M38 540V250Q38 62 300 44Q562 62 562 250V540" stroke-width="2" opacity=".42"/><path d="M60 540V256Q60 84 300 66Q540 84 540 256V540" stroke-width="1.6" opacity=".24"/></g><path fill="#f6dfae" d="M306 16a23 23 0 1 0 15 40 18 18 0 1 1-15-40Z"/><path fill="#f6dfae" opacity=".85" d="M148 112q1.8 8.2 10 10-8.2 1.8-10 10-1.8-8.2-10-10 8.2-1.8 10-10Z"/><path fill="#f6dfae" opacity=".7" d="M458 96q1.4 6.6 8 8-6.6 1.4-8 8-1.4-6.6-8-8 6.6-1.4 8-8Z"/></svg>
+  <svg class="lantern lantern-a" viewBox="0 0 60 122" aria-hidden="true"><circle cx="30" cy="78" r="21" fill="rgba(255,205,120,.20)"/><g fill="none" stroke="#f6dfae" stroke-width="2" stroke-linecap="round"><path d="M30 0v34"/><circle cx="30" cy="39" r="4"/><path d="M17 60Q30 43 43 60"/><path d="M20 60h20l3 33q-13 8-26 0Z" fill="rgba(246,223,174,.16)"/><path d="M30 62v31M24 61q-2 16 1 31M36 61q2 16-1 31"/><path d="M23 101h14"/><path d="M30 101v9"/></g><ellipse cx="30" cy="78" rx="4" ry="7" fill="#ffd98f"/><circle cx="30" cy="114" r="2.6" fill="#f6dfae"/></svg>
+  <svg class="lantern lantern-b" viewBox="0 0 60 122" aria-hidden="true"><circle cx="30" cy="78" r="21" fill="rgba(255,205,120,.20)"/><g fill="none" stroke="#f6dfae" stroke-width="2" stroke-linecap="round"><path d="M30 0v34"/><circle cx="30" cy="39" r="4"/><path d="M17 60Q30 43 43 60"/><path d="M20 60h20l3 33q-13 8-26 0Z" fill="rgba(246,223,174,.16)"/><path d="M30 62v31M24 61q-2 16 1 31M36 61q2 16-1 31"/><path d="M23 101h14"/><path d="M30 101v9"/></g><ellipse cx="30" cy="78" rx="4" ry="7" fill="#ffd98f"/><circle cx="30" cy="114" r="2.6" fill="#f6dfae"/></svg>
   <div class="wrap hero-inner">
     <p class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
     <p class="hero-verse">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾<small>سورة النساء — الآية ١٠٣</small></p>
@@ -841,6 +995,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
     <div class="loading"><div class="spinner"></div>جارٍ حساب مواقيت الصلاة…</div>
   </div>
 
+  <div class="prayer-timeline" aria-hidden="true"><svg viewBox="0 0 24 24" fill="rgba(217,164,78,.18)" stroke="#c98f3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg><span class="tl-dots"></span></div>
   <div class="adhan-row">
     <button class="btn gold" id="adhanToggle" type="button" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
@@ -873,7 +1028,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
         <svg viewBox="0 0 300 300" aria-hidden="true">
           <defs>
             <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0e6b4a"/><stop offset="100%" stop-color="#c9a227"/>
+              <stop offset="0%" stop-color="#7a9b6e"/><stop offset="100%" stop-color="#c98f3d"/>
             </linearGradient>
           </defs>
           <circle class="ring-bg" cx="150" cy="150" r="138"/>
@@ -933,7 +1088,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
         <span class="bm-where" id="bookmarkWhere"></span>
       </span>
       <span class="spacer"></span>
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f2dfa7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f6dfae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>
     </button>
 
     <div class="quran-tools">
@@ -1018,7 +1173,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
         <div class="qibla-needle" id="qiblaNeedle" aria-hidden="true"></div>
         <div class="kaaba-orbit" id="kaabaOrbit" aria-hidden="true">
           <span class="kaaba-marker" id="kaabaMarker">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="12" width="34" height="30" rx="2" fill="#141414"/><rect x="7" y="19" width="34" height="7" fill="#c9a227"/><rect x="28" y="30" width="7" height="12" fill="#c9a227"/></svg>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="12" width="34" height="30" rx="2" fill="#141414"/><rect x="7" y="19" width="34" height="7" fill="#c98f3d"/><rect x="28" y="30" width="7" height="12" fill="#c98f3d"/></svg>
           </span>
         </div>
         <div class="compass-center" aria-hidden="true"></div>
