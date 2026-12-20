@@ -374,14 +374,22 @@ section.panel,#liveNow,#reader,#surahBrowser,.dedication,#adhkarHead{scroll-marg
 footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 46px}
 footer .amiri{font-size:19px;color:var(--gold)}
 footer .copyright{margin-top:18px;font-size:15px;font-weight:700;color:var(--ink)}
-footer .copyright a{
-  color:#a96f24;text-decoration:none;font-weight:900;letter-spacing:.06em;
-  text-shadow:0 0 6px rgba(201,143,61,.55),0 0 14px rgba(201,143,61,.40),0 0 26px rgba(201,143,61,.28);
+/* HAMED is plain glowing text (no link, at Hamed's request), in the current
+   theme's own gold (--gold changes per theme), darkened in light mode and
+   lightened in dark mode so it stays clearly readable on every theme. */
+footer .copyright .hamed{
+  color:color-mix(in srgb,var(--gold) 80%,#000);
+  text-decoration:none;font-weight:900;letter-spacing:.06em;
+  text-shadow:0 0 6px color-mix(in srgb,var(--gold) 55%,transparent),
+              0 0 14px color-mix(in srgb,var(--gold) 40%,transparent),
+              0 0 26px color-mix(in srgb,var(--gold) 28%,transparent);
 }
 
-html[data-mode="dark"] footer .copyright a{
-    color:#e8b96e;
-    text-shadow:0 0 6px rgba(217,164,78,.85),0 0 14px rgba(217,164,78,.55),0 0 26px rgba(217,164,78,.35);
+html[data-mode="dark"] footer .copyright .hamed{
+    color:color-mix(in srgb,var(--gold) 88%,#fff);
+    text-shadow:0 0 6px color-mix(in srgb,var(--gold) 85%,transparent),
+                0 0 14px color-mix(in srgb,var(--gold) 55%,transparent),
+                0 0 26px color-mix(in srgb,var(--gold) 35%,transparent);
   }
 
 
@@ -1578,7 +1586,7 @@ header.hero,main,footer{position:relative;z-index:1}
 <footer>
   <p class="amiri">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
   <p>تحسب مواقيت الصلاة فلكيا داخل الصفحة حسب مدينتك وطريقة الحساب المختارة، وقد تختلف دقيقة عن التقويم الرسمي لمدينتك. نص المصحف والتفسير الميسر من AlQuran Cloud، والتلاوة من AlQuran Cloud وEveryAyah، واسم مدينة موقعك الحالي من BigDataCloud وOpenStreetMap. تقبل الله منا ومنكم صالح الأعمال.</p>
-  <p class="copyright">جميع الحقوق محفوظة لـ <a href="https://hamed-portfolio-bay.vercel.app" target="_blank" rel="noopener noreferrer">HAMED</a> ©</p>
+  <p class="copyright">جميع الحقوق محفوظة لـ <span class="hamed">HAMED</span> ©</p>
 </footer>
 
 <div class="toast" id="toast" role="alert">
