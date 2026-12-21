@@ -2188,12 +2188,21 @@ $("geoBtn").addEventListener("click", function(){
       btn.textContent = "تم تحديد موقعك";
       setTimeout(function(){ btn.innerHTML = geoBtnHtml; }, 2500);
     });
-  }, function(){
-    btn.innerHTML = geoBtnHtml;
-    $("prayerSub").textContent = "تعذر تحديد موقعك. اختر مدينتك من القائمة، أو اسمح للمتصفح بالوصول إلى الموقع.";
+  }, function(err){
+    var msg;
+    if(err && err.code === 1){
+      msg = "إذن الموقع مرفوض. اسمح بالوصول إلى موقعك من إعدادات المتصفح أو التطبيق، وبعدين اضغط تحديد موقعي تاني.";
+    } else if(err && err.code === 3){
+      msg = "تحديد الموقع أخد وقت طويل. اتأكد إن خدمة الموقع (GPS) شغالة وحاول تاني، أو اختر مدينتك من القائمة.";
+    } else {
+      msg = "تعذر تحديد موقعك. اتأكد إن خدمة الموقع (GPS) شغالة وحاول تاني، أو اختر مدينتك من القائمة.";
+    }
+    btn.textContent = "تعذر تحديد موقعك — اضغط للمحاولة تاني";
+    setTimeout(function(){ btn.innerHTML = geoBtnHtml; }, 5000);
+    $("prayerSub").textContent = msg;
     var qs = $("qiblaStatus");
-    if(qs && !qiblaLive) qs.textContent = "تعذر تحديد موقعك، فالبوصلة شغالة على مدينتك المختارة. اسمح للمتصفح بالوصول إلى الموقع وحاول تاني.";
-  }, {timeout:10000});
+    if(qs && !qiblaLive) qs.textContent = msg + " البوصلة شغالة على مدينتك المختارة لحد ما يتحدد موقعك.";
+  }, {timeout:20000, maximumAge:300000, enableHighAccuracy:false});
 });
 /* A geo place saved before city names existed (or while offline) gets
    its real name on this load, without pressing anything again. */
