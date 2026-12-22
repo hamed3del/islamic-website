@@ -1267,6 +1267,159 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{filter:blur(.6px)}
 .hero-inner::before{
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 68%,transparent 100%);
   mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 68%,transparent 100%)}
+/* ===== Theme colours reach the hero (website too, at Hamed's request) =====
+   Hamed noticed changing the theme recoloured everything except the top
+   part: the living-sky layer covers the hero background, and the clouds,
+   arch, lanterns, next-prayer card, settings button and header text all
+   carried fixed warm colours. The only theme colour up there was a
+   full-hero hue-rotate filter on the active sky layer — expensive to
+   rasterise on a fast scroll back up, and barely visible on the dark
+   evening sky. Now the filter is gone entirely and each theme tints the
+   hero directly through variables: a static tint veil over the sky
+   (the living sky still changes with the prayer period underneath),
+   cloud colour mixed toward the theme, and themed arch/lanterns/card/
+   button/text. Static gradients and colour mixes only — nothing is
+   filtered or toggled while scrolling. The honey theme's variables are
+   the exact original colours with 0% tint/mix, so it looks untouched. */
+html[data-theme="honey"]{
+  --sky-tint:#000;--sky-tint-pct:0%;--sky-tint-boost:0%;
+  --cloud-tint:#fff;--cloud-mix:0%;
+  --hero-accent:#f6dfae;--hero-bismillah:#f8e3b0;--hero-verse:#fff3dc;
+  --hero-name:#fff6e3;--hero-count:#ffce85;--hero-soft:#eef6ee;--hero-date-b:#ffe9b0;
+  --hero-card-bg:rgba(43,26,18,.40);--hero-card-border:rgba(246,223,174,.38);
+  --hero-btn-bg:rgba(20,12,8,.32);--hero-btn-border:rgba(246,223,174,.45);--hero-btn-ink:#fbf0dc;
+  --hero-chip-bg:rgba(43,26,18,.26);--hero-chip-border:rgba(246,223,174,.45);--hero-chip-ink:#f8e3b0;
+  --hero-progress-track:rgba(246,223,174,.25);
+  --hero-veil:rgba(24,12,16,.40);--hero-veil-soft:rgba(24,12,16,.16);
+  --hero-shade-top:rgba(26,14,20,.34);--hero-shade-bottom:rgba(24,12,16,.52);
+  --hero-shadow:rgba(24,12,16,.55);
+  --lantern-glow:rgba(255,205,120,.20);--lantern-fill:rgba(246,223,174,.16);--lantern-flame:#ffd98f}
+html[data-theme="emerald"]{
+  --sky-tint:#0d6b45;--sky-tint-pct:34%;
+  --cloud-tint:#9fd8ae;--cloud-mix:38%;
+  --hero-accent:#bfe8c8;--hero-bismillah:#eaffea;--hero-verse:#f2fbf2;
+  --hero-name:#ffffff;--hero-count:#a7e8b8;--hero-soft:#e6f5e9;--hero-date-b:#cdeecb;
+  --hero-card-bg:rgba(6,42,28,.46);--hero-card-border:rgba(167,232,184,.42);
+  --hero-btn-bg:rgba(6,42,28,.38);--hero-btn-border:rgba(167,232,184,.50);--hero-btn-ink:#f2fbf2;
+  --hero-chip-bg:rgba(6,42,28,.30);--hero-chip-border:rgba(167,232,184,.50);--hero-chip-ink:#d9f5de;
+  --hero-progress-track:rgba(191,232,200,.28);
+  --hero-veil:rgba(4,32,20,.40);--hero-veil-soft:rgba(4,32,20,.16);
+  --hero-shade-top:rgba(4,32,20,.36);--hero-shade-bottom:rgba(4,32,20,.54);
+  --hero-shadow:rgba(4,32,20,.55);
+  --lantern-glow:rgba(140,230,170,.20);--lantern-fill:rgba(191,232,200,.16);--lantern-flame:#e8ffb0}
+html[data-theme="rose"]{
+  --sky-tint:#a44a52;--sky-tint-pct:30%;
+  --cloud-tint:#ffc4b3;--cloud-mix:35%;
+  --hero-accent:#ffd9cf;--hero-bismillah:#ffe9e0;--hero-verse:#fff5f2;
+  --hero-name:#ffffff;--hero-count:#ffb59f;--hero-soft:#ffece6;--hero-date-b:#ffd9cf;
+  --hero-card-bg:rgba(69,32,29,.46);--hero-card-border:rgba(255,183,165,.45);
+  --hero-btn-bg:rgba(69,32,29,.38);--hero-btn-border:rgba(255,183,165,.50);--hero-btn-ink:#fff5f2;
+  --hero-chip-bg:rgba(69,32,29,.30);--hero-chip-border:rgba(255,183,165,.50);--hero-chip-ink:#ffe0d6;
+  --hero-progress-track:rgba(255,217,207,.28);
+  --hero-veil:rgba(52,20,18,.40);--hero-veil-soft:rgba(52,20,18,.16);
+  --hero-shade-top:rgba(52,20,18,.36);--hero-shade-bottom:rgba(52,20,18,.54);
+  --hero-shadow:rgba(52,20,18,.55);
+  --lantern-glow:rgba(255,170,150,.20);--lantern-fill:rgba(255,217,207,.16);--lantern-flame:#ffd0b8}
+html[data-theme="night"]{
+  --sky-tint:#274e7d;--sky-tint-pct:36%;
+  --cloud-tint:#aec6e2;--cloud-mix:38%;
+  --hero-accent:#bfd9f5;--hero-bismillah:#e3efff;--hero-verse:#eef5ff;
+  --hero-name:#ffffff;--hero-count:#9fc6f2;--hero-soft:#dbeafe;--hero-date-b:#bfd9f5;
+  --hero-card-bg:rgba(13,31,54,.48);--hero-card-border:rgba(159,198,242,.45);
+  --hero-btn-bg:rgba(13,31,54,.40);--hero-btn-border:rgba(159,198,242,.50);--hero-btn-ink:#eef5ff;
+  --hero-chip-bg:rgba(13,31,54,.32);--hero-chip-border:rgba(159,198,242,.50);--hero-chip-ink:#d6e8fb;
+  --hero-progress-track:rgba(191,217,245,.28);
+  --hero-veil:rgba(8,20,38,.40);--hero-veil-soft:rgba(8,20,38,.16);
+  --hero-shade-top:rgba(8,20,38,.36);--hero-shade-bottom:rgba(8,20,38,.54);
+  --hero-shadow:rgba(8,20,38,.55);
+  --lantern-glow:rgba(150,190,240,.20);--lantern-fill:rgba(191,217,245,.16);--lantern-flame:#d6e8fb}
+html[data-theme="violet"]{
+  --sky-tint:#583a87;--sky-tint-pct:34%;
+  --cloud-tint:#c8b3e6;--cloud-mix:38%;
+  --hero-accent:#ddc8f5;--hero-bismillah:#f0e6ff;--hero-verse:#f6f0ff;
+  --hero-name:#ffffff;--hero-count:#c4a3ee;--hero-soft:#ece2f8;--hero-date-b:#ddc8f5;
+  --hero-card-bg:rgba(37,22,62,.48);--hero-card-border:rgba(196,163,238,.45);
+  --hero-btn-bg:rgba(37,22,62,.40);--hero-btn-border:rgba(196,163,238,.50);--hero-btn-ink:#f6f0ff;
+  --hero-chip-bg:rgba(37,22,62,.32);--hero-chip-border:rgba(196,163,238,.50);--hero-chip-ink:#e9dcfb;
+  --hero-progress-track:rgba(221,200,245,.28);
+  --hero-veil:rgba(28,16,48,.40);--hero-veil-soft:rgba(28,16,48,.16);
+  --hero-shade-top:rgba(28,16,48,.36);--hero-shade-bottom:rgba(28,16,48,.54);
+  --hero-shadow:rgba(28,16,48,.55);
+  --lantern-glow:rgba(190,160,240,.20);--lantern-fill:rgba(221,200,245,.16);--lantern-flame:#e9dcfb}
+html[data-theme="sand"]{
+  --sky-tint:#a98a4a;--sky-tint-pct:26%;
+  --cloud-tint:#e8d9ae;--cloud-mix:30%;
+  --hero-accent:#f0dfae;--hero-bismillah:#fbf0cd;--hero-verse:#fbf4e2;
+  --hero-name:#fffdf2;--hero-count:#e3c078;--hero-soft:#f5ead2;--hero-date-b:#f0dfae;
+  --hero-card-bg:rgba(51,41,21,.44);--hero-card-border:rgba(227,192,120,.45);
+  --hero-btn-bg:rgba(51,41,21,.36);--hero-btn-border:rgba(227,192,120,.50);--hero-btn-ink:#fbf4e2;
+  --hero-chip-bg:rgba(51,41,21,.28);--hero-chip-border:rgba(227,192,120,.50);--hero-chip-ink:#f5ead2;
+  --hero-progress-track:rgba(240,223,174,.28);
+  --hero-veil:rgba(40,32,16,.40);--hero-veil-soft:rgba(40,32,16,.16);
+  --hero-shade-top:rgba(40,32,16,.36);--hero-shade-bottom:rgba(40,32,16,.54);
+  --hero-shadow:rgba(40,32,16,.55);
+  --lantern-glow:rgba(240,210,140,.20);--lantern-fill:rgba(240,223,174,.16);--lantern-flame:#ffe9b0}
+/* Dark mode deepens the sky tint a little; honey stays at 0% either way. */
+html[data-mode="dark"]{--sky-tint-boost:8%}
+html[data-theme="honey"]{--sky-tint-boost:0%}
+/* No hue filter on the sky in any theme any more. */
+body[data-sky] .sky-layer{filter:none}
+html:not([data-theme="honey"]) body[data-sky="fajr"] .sky-fajr,
+html:not([data-theme="honey"]) body[data-sky="morning"] .sky-morning,
+html:not([data-theme="honey"]) body[data-sky="dhuhr"] .sky-dhuhr,
+html:not([data-theme="honey"]) body[data-sky="asr"] .sky-asr,
+html:not([data-theme="honey"]) body[data-sky="maghrib"] .sky-maghrib,
+html:not([data-theme="honey"]) body[data-sky="isha"] .sky-isha,
+html:not([data-theme="honey"]) body[data-sky="night"] .sky-night{filter:none}
+/* Theme tint veil over the sky/glow/horizon, under clouds and text.
+   A plain static gradient — no filter, no blend mode, no rectangle edge
+   (it spans the whole hero and fades with the existing shading). */
+.hero::after{background:
+  linear-gradient(180deg,
+    color-mix(in srgb,var(--sky-tint) calc(var(--sky-tint-pct) + var(--sky-tint-boost,0%)),transparent),
+    color-mix(in srgb,var(--sky-tint) calc(var(--sky-tint-pct) + var(--sky-tint-boost,0%)),transparent)),
+  linear-gradient(180deg,var(--hero-shade-top) 0%,transparent 27%,transparent 54%,var(--hero-shade-bottom) 100%)}
+/* Clouds keep their per-period tint, mixed toward the theme colour. */
+body[data-sky="fajr"] .cloud{--cloud-base:rgba(255,196,178,.42);--cloud-shadow:rgba(112,72,110,.38)}
+body[data-sky="morning"] .cloud{--cloud-base:rgba(255,255,255,.44);--cloud-shadow:rgba(110,140,170,.26)}
+body[data-sky="dhuhr"] .cloud{--cloud-base:rgba(255,255,255,.46);--cloud-shadow:rgba(96,130,165,.30)}
+body[data-sky="asr"] .cloud{--cloud-base:rgba(255,226,188,.50);--cloud-shadow:rgba(150,104,80,.34)}
+body[data-sky="maghrib"] .cloud{--cloud-base:rgba(255,170,150,.44);--cloud-shadow:rgba(84,44,88,.44)}
+body[data-sky="isha"] .cloud{--cloud-base:rgba(110,82,96,.36);--cloud-shadow:rgba(24,12,22,.5)}
+body[data-sky="night"] .cloud{--cloud-base:rgba(84,62,78,.32);--cloud-shadow:rgba(12,6,14,.55)}
+.cloud{transition:background-color .35s ease,box-shadow .35s ease}
+@media (prefers-reduced-motion:reduce){.cloud{transition:none}}
+body[data-sky] .cloud{
+  background-color:color-mix(in srgb,var(--cloud-base) calc(100% - var(--cloud-mix)),var(--cloud-tint) var(--cloud-mix));
+  box-shadow:inset 0 -16px 26px var(--cloud-shadow)}
+/* Arch takes the theme accent (CSS beats the SVG attributes). The two
+   lanterns keep their original fixed colours in every theme, at Hamed's
+   request — they are the one exception to the themed hero. */
+.hero-arch g{stroke:var(--hero-accent)}
+.hero-arch>path,.hero-arch>circle{fill:var(--hero-accent)}
+.lantern>g{stroke:#f6dfae}
+.lantern>circle:first-of-type{fill:rgba(255,205,120,.20)}
+.lantern path[fill]{fill:rgba(246,223,174,.16)}
+.lantern ellipse{fill:#ffd98f}
+.lantern>circle:last-of-type{fill:#f6dfae}
+/* Header text, next-prayer card, settings button, sky chip. */
+.bismillah{color:var(--hero-bismillah)}
+.hero-verse{color:var(--hero-verse)}
+.hero-verse small,.date-line,.next-prayer .label,.next-prayer .at{color:var(--hero-soft)}
+.date-line b{color:var(--hero-date-b)}
+.next-prayer{background:var(--hero-card-bg);border-color:var(--hero-card-border)}
+.next-prayer .name{color:var(--hero-name)}
+.countdown{color:var(--hero-count)}
+.hero-progress{background:var(--hero-progress-track)}
+.hero-progress i{background:linear-gradient(90deg,var(--gold),var(--hero-count))}
+.theme-btn{background:var(--hero-btn-bg);border-color:var(--hero-btn-border);color:var(--hero-btn-ink)}
+.sky-chip{background:var(--hero-chip-bg);border-color:var(--hero-chip-border);color:var(--hero-chip-ink)}
+.sky-chip i{background:var(--hero-count);box-shadow:0 0 10px 2px color-mix(in srgb,var(--hero-count) 70%,transparent)}
+.hero-inner{text-shadow:0 2px 18px var(--hero-shadow),0 1px 3px var(--hero-shadow)}
+.hero-inner::before{background:radial-gradient(62% 100% at 50% 38%,var(--hero-veil),var(--hero-veil-soft) 55%,transparent 74%)}
+/* Icon colour per theme (website too, at Hamed's request): Hamed could not tell the icons apart
+   in the soft-rose theme — they were rose on rose. Each theme now has a
+   deeper (light mode) / lighter (dark mode) harmonious icon shade with
 </style>
 </head>
 <body>
@@ -1789,7 +1942,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{filter:blur(.6px)}
 
 <footer>
   <p class="amiri">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
-  <p>تحسب مواقيت الصلاة فلكيا داخل الصفحة حسب مدينتك وطريقة الحساب المختارة، وقد تختلف دقيقة عن التقويم الرسمي لمدينتك. نص المصحف والتفسير الميسر من AlQuran Cloud، والتلاوة من AlQuran Cloud وEveryAyah، واسم مدينة موقعك الحالي من BigDataCloud وOpenStreetMap. تقبل الله منا ومنكم صالح الأعمال.</p>
+  <p>تحسب مواقيت الصلاة فلكيا داخل الصفحة حسب مدينتك وطريقة الحساب المختارة، وقد تختلف دقيقة عن التقويم الرسمي لمدينتك. تقبل الله منا ومنكم صالح الأعمال.</p>
   <p class="copyright">جميع الحقوق محفوظة لـ <span class="hamed">HAMED</span> ©</p>
 </footer>
 
