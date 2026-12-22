@@ -1034,7 +1034,7 @@ html[data-theme="sand"][data-mode="dark"]{--bg:#211a10;--bg2:#2b2214;--card:#332
 /* Theme picker */
 .theme-btn{position:absolute;top:16px;inset-inline-end:16px;z-index:6;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid rgba(246,223,174,.45);background:rgba(20,12,8,.32);color:#fbf0dc;font-weight:800;font-size:14.5px;backdrop-filter:blur(6px)}
 .theme-btn svg{width:19px;height:19px}
-.theme-panel{position:absolute;top:64px;inset-inline-end:16px;z-index:7;width:min(330px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px;text-align:start}
+.theme-panel{position:fixed;top:64px;inset-inline-end:16px;z-index:85;max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;width:min(330px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px;text-align:start}
 .theme-panel[hidden]{display:none}
 .theme-panel h3{margin:0 0 10px;font-size:16px}
 .theme-modes{display:flex;gap:8px;margin-bottom:16px}
@@ -1069,7 +1069,7 @@ html[data-bg-shape="none"] body::before{opacity:0}
 header.hero,main,footer{position:relative;z-index:1}
 .hero-tools{position:absolute;top:16px;inset-inline-end:16px;z-index:6;display:flex;gap:8px}
 .hero-tools .theme-btn{position:static}
-.shape-panel{position:absolute;top:64px;inset-inline-end:16px;z-index:7;width:min(330px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px;text-align:start}
+.shape-panel{position:fixed;top:64px;inset-inline-end:16px;z-index:85;max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;width:min(330px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px;text-align:start}
 .shape-panel[hidden]{display:none}
 .shape-panel h3{margin:0 0 10px;font-size:16px}
 .shape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
