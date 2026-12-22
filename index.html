@@ -1232,6 +1232,41 @@ body.perf-scrolling .lantern{animation-play-state:paused}
 .ayah{content-visibility:auto;contain-intrinsic-size:auto 170px}
 .surah-card{content-visibility:auto;contain-intrinsic-size:auto 92px}
 .dhikr-item{content-visibility:auto;contain-intrinsic-size:auto 130px}
+/* ===== Background restore (transparent-rectangle fix) =====
+   The scroll-glitch pass replaced the blurred cloud puffs with radial
+   gradients clipped to each cloud element's box and made the glass
+   bars solid/darker; on the phone that read as transparent rectangles
+   with visible edges in the sky. Restore the original look exactly:
+   soft blurred cloud decks with their inset shading, milky-way and
+   night-moon blur, and the translucent glass bars. Scroll smoothness
+   is kept by the cheaper wins that do not change the look: inactive
+   sky layers hidden, no identity hue filter in the honey theme, sky
+   animations paused while scrolling, content-visibility on long lists.
+   The readability veil behind the header text also gets a mask fade
+   so its own rectangular edge can never show. */
+.clouds-far{filter:blur(10px)}
+.clouds-mid{filter:blur(8px)}
+.clouds-near{filter:blur(14px)}
+.cloud,.cloud::before,.cloud::after{background-image:none}
+.cloud{background-color:rgba(255,255,255,.5);box-shadow:inset 0 -16px 26px rgba(90,110,140,.28)}
+.cloud::before,.cloud::after{background-color:inherit;box-shadow:none}
+body[data-sky="fajr"] .cloud{background-color:rgba(255,196,178,.42);box-shadow:inset 0 -16px 26px rgba(112,72,110,.38)}
+body[data-sky="morning"] .cloud{background-color:rgba(255,255,255,.44);box-shadow:inset 0 -16px 26px rgba(110,140,170,.26)}
+body[data-sky="dhuhr"] .cloud{background-color:rgba(255,255,255,.46);box-shadow:inset 0 -16px 26px rgba(96,130,165,.30)}
+body[data-sky="asr"] .cloud{background-color:rgba(255,226,188,.50);box-shadow:inset 0 -16px 26px rgba(150,104,80,.34)}
+body[data-sky="maghrib"] .cloud{background-color:rgba(255,170,150,.44);box-shadow:inset 0 -16px 26px rgba(84,44,88,.44)}
+body[data-sky="isha"] .cloud{background-color:rgba(110,82,96,.36);box-shadow:inset 0 -16px 26px rgba(24,12,22,.5)}
+body[data-sky="night"] .cloud{background-color:rgba(84,62,78,.32);box-shadow:inset 0 -16px 26px rgba(12,6,14,.55)}
+.milkyway{filter:blur(16px)}
+body[data-sky="isha"] .orb,body[data-sky="night"] .orb{filter:blur(.6px)}
+.theme-btn{background:rgba(20,12,8,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tabs{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.reader-tools{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.next-prayer{background:rgba(43,26,18,.40);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sky-chip{background:rgba(43,26,18,.26);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.hero-inner::before{
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 68%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 68%,transparent 100%)}
 </style>
 </head>
 <body>
