@@ -1261,7 +1261,6 @@ select:focus,input:focus,textarea:focus{border-color:var(--gold2);box-shadow:0 0
     <p class="hero-verse">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾<small>سورة النساء — الآية ١٠٣</small></p>
     <div class="ornament" aria-hidden="true"><span></span></div>
     <p class="date-line" id="dateLine">جار تحميل التاريخ…</p>
-    <div><span class="sky-chip"><i aria-hidden="true"></i><span id="skyChipText">سماء مدينتك الآن</span></span></div>
     <div class="next-prayer" aria-live="off">
       <div class="label">الصلاة القادمة</div>
       <div class="name" id="nextName">—</div>
@@ -3395,9 +3394,6 @@ function skyPhaseFor(nowSec, t){
   if(nowSec < isha) return seg("maghrib", maghrib, isha);
   return seg("isha", isha, fajr + 86400);
 }
-var SKY_LABELS = {
-  fajr:"سماء الفجر", morning:"سماء الصباح", dhuhr:"سماء الظهر الصافية",
-  asr:"سماء العصر الدافئة", maghrib:"سماء المغرب", isha:"سماء العشاء والنجوم",
   night:"سماء الليل والنجوم"
 };
 function weekdayInCity(date){
@@ -3419,7 +3415,6 @@ function updateLiving(){
   var sky = skyPhaseFor(nowSec, todayData.timings);
   if(document.body.getAttribute("data-sky") !== sky.phase)
     document.body.setAttribute("data-sky", sky.phase);
-  $("skyChipText").textContent = SKY_LABELS[sky.phase] + " في " + place.name;
   /* Sun and moon travel their real arcs: the sun rises at Sunrise, peaks
      near Dhuhr and sets at Maghrib (sinking and fading through twilight,
      climbing out of the dawn glow before sunrise); the moon takes the
@@ -3474,7 +3469,6 @@ function updateLiving(){
   var sig = [sky.phase, friday ? "fri" : "", postPrayer ? postPrayer.key : "", place.name, loadedForDate].join("|");
   if(sig === liveSignature) return;
   liveSignature = sig;
-  $("liveNowSub").textContent = SKY_LABELS[sky.phase] + " في " + place.name + " — والمحتوى بيتغير وحده مع الوقت";
 
   var cards = "";
   if(postPrayer){
