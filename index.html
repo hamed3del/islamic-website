@@ -1417,6 +1417,17 @@ body[data-sky] .cloud{
 .sky-chip i{background:var(--hero-count);box-shadow:0 0 10px 2px color-mix(in srgb,var(--hero-count) 70%,transparent)}
 .hero-inner{text-shadow:0 2px 18px var(--hero-shadow),0 1px 3px var(--hero-shadow)}
 .hero-inner::before{background:radial-gradient(62% 100% at 50% 38%,var(--hero-veil),var(--hero-veil-soft) 55%,transparent 74%)}
+/* Sky and clouds keep their original colours in every theme (Hamed,
+   22 Dec): the living sky changes only with the prayer period, never
+   with the chosen theme. No tint veil, no cloud colour mix, and the
+   readability shading stays at the original warm values. The rest of
+   the hero (arch, card, text, settings button) still follows the
+   theme; the two lanterns stay fixed as before. */
+html[data-theme]{--sky-tint-pct:0%;--sky-tint-boost:0%;--cloud-mix:0%;
+  --hero-veil:rgba(24,12,16,.40);--hero-veil-soft:rgba(24,12,16,.16);
+  --hero-shade-top:rgba(26,14,20,.34);--hero-shade-bottom:rgba(24,12,16,.52);
+  --hero-shadow:rgba(24,12,16,.55)}
+
 /* Icon colour per theme (website too, at Hamed's request): Hamed could not tell the icons apart
    in the soft-rose theme — they were rose on rose. Each theme now has a
    deeper (light mode) / lighter (dark mode) harmonious icon shade with
