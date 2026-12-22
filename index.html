@@ -3394,8 +3394,6 @@ function skyPhaseFor(nowSec, t){
   if(nowSec < isha) return seg("maghrib", maghrib, isha);
   return seg("isha", isha, fajr + 86400);
 }
-  night:"سماء الليل والنجوم"
-};
 function weekdayInCity(date){
   return new Intl.DateTimeFormat("en-US", {timeZone:place.tz, weekday:"short"}).format(date || new Date());
 }
