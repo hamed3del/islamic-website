@@ -1173,6 +1173,65 @@ body[data-sky="night"] .cloud{--cloud-c:rgba(110,88,105,.42)}
 .milkyway{filter:none}
 .sky-layer,.sky-glow,.sky-horizon,.stars,.clouds{transform:translateZ(0);backface-visibility:hidden}
 body::before{transform:translateZ(0);backface-visibility:hidden}
+
+/* ===== Panel overlay portal (settings/theme/shape) =====
+   The panels used to live inside header.hero, which is its own stacking
+   context (position:relative;z-index:1), so no z-index inside it could
+   rise above the sticky tabs (z-index:40) or <main> (z-index:1, later in
+   the DOM): the panel rendered BEHIND the prayer/tasbeeh content and taps
+   on its lower buttons hit the content on top instead. The portal script
+   at the end of <body> moves each panel into this overlay, a direct child
+   of <body> with the highest z-index on the page. */
+.panel-overlay{position:fixed;inset:0;z-index:9990;background:rgba(24,14,10,.48);
+  display:flex;align-items:flex-start;justify-content:flex-end;
+  padding:64px 16px 16px;box-sizing:border-box}
+.panel-overlay[hidden]{display:none}
+.panel-overlay>.theme-panel,.panel-overlay>.shape-panel{
+  position:relative;top:auto;inset-inline-end:auto;z-index:auto;
+  max-height:calc(100dvh - 84px)}
+.panel-close{position:absolute;top:10px;inset-inline-end:10px;z-index:2;
+  width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);
+  background:var(--sub);color:var(--muted);font-size:15px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;padding:0}
+.settings-version{text-align:center;color:var(--muted);font-size:12.5px;
+  font-weight:700;padding:14px 0 2px;border-top:1px solid var(--line);margin-top:14px}
+body.panel-open{overflow:hidden}
+
+/* ===== Scroll raster fix, second pass =====
+   The first pass removed the cloud/backdrop blurs, but the hero still
+   re-rasterised blurry on a fast scroll back up: all seven sky layers
+   stayed painted (opacity:0 gradients), the ACTIVE sky layer carried a
+   full-hero hue-rotate filter even in the default honey theme where it
+   is the identity (0deg/1), and three full-hero cloud decks plus the
+   twinkling stars kept animating (and repainting) during the scroll.
+   Now: inactive sky layers are visibility:hidden after their fade, the
+   theme filter only exists for non-honey themes, no will-change layer
+   hoarding, and sky animations pause while the page is scrolling. The
+   living sky looks exactly the same when still. */
+.sky-layer{visibility:hidden;transition:opacity 3.5s ease,visibility 0s linear 3.5s;filter:none}
+body[data-sky="fajr"] .sky-fajr,body[data-sky="morning"] .sky-morning,
+body[data-sky="dhuhr"] .sky-dhuhr,body[data-sky="asr"] .sky-asr,
+body[data-sky="maghrib"] .sky-maghrib,body[data-sky="isha"] .sky-isha,
+body[data-sky="night"] .sky-night{visibility:visible;transition:opacity 3.5s ease}
+html:not([data-theme="honey"]) body[data-sky="fajr"] .sky-fajr,
+html:not([data-theme="honey"]) body[data-sky="morning"] .sky-morning,
+html:not([data-theme="honey"]) body[data-sky="dhuhr"] .sky-dhuhr,
+html:not([data-theme="honey"]) body[data-sky="asr"] .sky-asr,
+html:not([data-theme="honey"]) body[data-sky="maghrib"] .sky-maghrib,
+html:not([data-theme="honey"]) body[data-sky="isha"] .sky-isha,
+html:not([data-theme="honey"]) body[data-sky="night"] .sky-night{
+  filter:hue-rotate(var(--sky-hue,0deg)) saturate(var(--sky-sat,1))}
+.clouds-far,.clouds-mid,.clouds-near,.stars-b,.lantern{will-change:auto}
+.milkyway{filter:none}
+.orb{filter:none}
+.theme-btn,.tabs,.reader-tools,.next-prayer,.sky-chip{
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body.perf-scrolling .clouds-far,body.perf-scrolling .clouds-mid,
+body.perf-scrolling .clouds-near,body.perf-scrolling .stars-b,
+body.perf-scrolling .lantern{animation-play-state:paused}
+.ayah{content-visibility:auto;contain-intrinsic-size:auto 170px}
+.surah-card{content-visibility:auto;contain-intrinsic-size:auto 92px}
+.dhikr-item{content-visibility:auto;contain-intrinsic-size:auto 130px}
 </style>
 </head>
 <body>
@@ -1385,7 +1444,7 @@ body::before{transform:translateZ(0);backface-visibility:hidden}
       <button class="chip" type="button" data-adhan-voice="haram" aria-pressed="true">أذان الحرم</button>
       <button class="chip" type="button" data-adhan-voice="egyptian" aria-pressed="false">الأذان المصري</button>
     </div>
-    <p class="hint">فعل الأذان مرة واحدة واترك الصفحة مفتوحة، وسيرفع الأذان تلقائيا عند دخول وقت كل صلاة بالصوت اللي اخترته — و«الصلاة خير من النوم» تقال في أذان الفجر فقط.</p>
+    <p class="hint">اختر صوت الأذان المفضل لديك، وسيتم حفظه تلقائيًا — و«الصلاة خير من النوم» تُقال في أذان الفجر فقط.</p>
   </div>
 
   <div class="card daily">
@@ -4435,6 +4494,88 @@ if(openedDedication){
     });
   });
   sync();
+})();
+</script>
+
+<script>
+/* Panel overlay portal: move the settings/theme/shape panels out of
+   header.hero (a stacking context that trapped them behind the tabs and
+   page content) into a full-screen overlay at the end of <body>, above
+   everything. The box scrolls internally; tapping the dimmed backdrop or
+   the close button closes it. Visibility stays driven by each panel's
+   existing `hidden` toggling, mirrored onto the overlay. */
+(function(){
+  function portal(panel){
+    if(!panel || panel.parentNode.classList.contains("panel-overlay")) return;
+    var overlay=document.createElement("div");
+    overlay.className="panel-overlay";
+    overlay.hidden=panel.hidden;
+    document.body.appendChild(overlay);
+    overlay.appendChild(panel);
+    if(!panel.querySelector(".panel-close")){
+      var closeBtn=document.createElement("button");
+      closeBtn.type="button";
+      closeBtn.className="panel-close";
+      closeBtn.setAttribute("aria-label","إغلاق");
+      closeBtn.textContent="\u2715";
+      closeBtn.addEventListener("click",function(e){
+        e.stopPropagation();
+        panel.hidden=true;
+        ["settingsBtn","themeBtn","shapeBtn"].forEach(function(id){
+          var b=document.getElementById(id);
+          if(b) b.setAttribute("aria-expanded","false");
+        });
+      });
+      panel.appendChild(closeBtn);
+    }
+    function syncOverlay(){
+      overlay.hidden=panel.hidden;
+      document.body.classList.toggle("panel-open",!!document.querySelector(".panel-overlay:not([hidden])"));
+      if(!panel.hidden) panel.scrollTop=0;
+    }
+    new MutationObserver(syncOverlay).observe(panel,{attributes:true,attributeFilter:["hidden"]});
+    overlay.addEventListener("click",function(e){
+      if(e.target===overlay) panel.hidden=true;
+    });
+    syncOverlay();
+  }
+  ["settingsPanel","themePanel","shapePanel"].forEach(function(id){
+    portal(document.getElementById(id));
+  });
+  /* Visible version line at the bottom of the app settings panel, so it
+     is obvious which build is installed. */
+  var sp=document.getElementById("settingsPanel");
+  if(sp && !sp.querySelector(".settings-version")){
+    var v=document.createElement("div");
+    v.className="settings-version";
+    v.textContent="متاب — الإصدار 1.1";
+    sp.appendChild(v);
+  }
+})();
+</script>
+
+<script>
+/* Pause the living-sky animations while the page is scrolling, so a fast
+   scroll back to the hero does not repaint the cloud/star/lantern layers
+   mid-scroll (the blurry re-raster). They resume right after scrolling
+   stops; the sky itself is unchanged. */
+(function(){
+  if(window.__mataabScrollPause) return;
+  window.__mataabScrollPause=true;
+  var timer=null, ticking=false;
+  window.addEventListener("scroll",function(){
+    if(!ticking){
+      ticking=true;
+      requestAnimationFrame(function(){
+        document.body.classList.add("perf-scrolling");
+        ticking=false;
+      });
+    }
+    if(timer) clearTimeout(timer);
+    timer=setTimeout(function(){
+      document.body.classList.remove("perf-scrolling");
+    },160);
+  },{passive:true});
 })();
 </script>
 </body>
