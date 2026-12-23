@@ -29,6 +29,12 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
+<!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
+     immediately when the site opens, in the background at low priority, so
+     nothing waits for a press and first paint is never blocked. -->
+<link rel="preload" as="script" href="assets/adhan-haram.js" fetchpriority="low" />
+<link rel="preload" as="script" href="assets/adhan-egyptian.js" fetchpriority="low" />
+<link rel="preload" as="script" href="assets/quran-data.js" fetchpriority="low" />
 <style>
 /* Fonts are self-hosted (assets/fonts/) so Arabic/Quranic text — including
    Uthmani marks such as U+06E1 — renders correctly even offline or if a
@@ -883,9 +889,13 @@ html[data-mode="dark"] .count-num, html[data-mode="dark"] .ded-count-num{color:v
 .prayer-card.next .p-time{color:#33200c}
 .prayer-card.next .p-period{color:#6b4a1e}
 .prayer-card.next::after{background:#4a3021;color:#f6dfae}
-.prayer-timeline{display:flex;align-items:center;gap:14px;margin:20px 8px 0}
-.prayer-timeline svg{width:30px;height:30px;flex:none}
-.tl-dots{flex:1;border-top:4px dotted var(--gold2);opacity:.55;border-radius:99px}
+.prayer-timeline{position:relative;display:flex;align-items:center;margin:20px 8px 0;height:34px}
+.tl-dots{flex:1;border-top:4px dotted var(--heart,#e8890c);opacity:.55;border-radius:99px}
+/* Glowing heart standing on the strip opposite the next prayer card */
+.tl-heart{position:absolute;top:50%;left:50%;width:36px;height:36px;z-index:2;pointer-events:none;transform:translate(-50%,-50%);transition:left 1.4s cubic-bezier(.45,0,.2,1);animation:tlHeartPulse 1.6s ease-in-out infinite}
+.tl-heart .tl-body{fill:var(--heart,#e8890c);stroke:var(--heart-deep,#b45f06);stroke-width:1.4;stroke-linejoin:round}
+@keyframes tlHeartPulse{0%,100%{transform:translate(-50%,-50%) scale(1);filter:drop-shadow(0 2px 6px var(--heart-glow,rgba(232,137,12,.6)))}50%{transform:translate(-50%,-50%) scale(1.13);filter:drop-shadow(0 2px 12px var(--heart-glow,rgba(232,137,12,.85)))}}
+@media (prefers-reduced-motion:reduce){.tl-heart{animation:none;transition:none}}
 @media (max-width:560px){
   #prayerArea{padding:14px}
   .prayer-card{padding:14px 3px 11px}
@@ -1030,6 +1040,20 @@ html[data-theme="violet"][data-mode="dark"]{--bg:#17102a;--bg2:#1f1638;--card:#2
 /* رملي ترابي */
 html[data-theme="sand"]{--bg:#f7f1e3;--bg2:#eee2c8;--card:#fffdf6;--card2:#f5ead2;--ink:#3a2f1c;--muted:#7d6c4d;--line:#e3d3ae;--emerald:#5c4a26;--emerald2:#756033;--emerald-ink:#fbf4e2;--gold:#9a742f;--gold2:#bc9448;--gold-soft:#f2e4bc;--accent:#756033;--sage:#8a7a52;--sage2:#aa9868;--sub:#f5ead2;--sub2:#ece8d4;--shadow:0 12px 32px rgba(120,95,45,.14);--sky-hue:-12deg;--sky-sat:.82;--hero-a:#5c4a26;--hero-b:#473a1e;--hero-c:#332915;--bead-off1:#f5ead2;--bead-off2:#ddc894;--bead-on1:#fff3c4;--bead-on2:#bc9448;--bead-sepoff1:#ece8d4;--bead-sepoff2:#c9c29a;--bead-sepon1:#fff3c4;--bead-sepon2:#9a742f}
 html[data-theme="sand"][data-mode="dark"]{--bg:#211a10;--bg2:#2b2214;--card:#332917;--card2:#40331e;--ink:#f5ead2;--muted:#c9b58c;--line:#55452a;--emerald:#3a2f1a;--emerald2:#4c3e22;--emerald-ink:#f5ead2;--gold:#e3c078;--gold2:#eccd92;--gold-soft:#40351c;--accent:#d8c078;--sage:#aa9868;--sage2:#c9b58c;--sub:#40331e;--sub2:#38331f;--shadow:0 12px 32px rgba(0,0,0,.42);--bead-off1:#55452a;--bead-off2:#332917;--bead-on1:#fff3c4;--bead-on2:#c9a24e;--bead-sepoff1:#4a4630;--bead-sepoff2:#2b2a1c;--bead-sepon1:#fff3c4;--bead-sepon2:#bc9448}
+
+/* Heart + strip colour follows the chosen theme (light + dark) */
+html[data-theme="honey"]{--heart:#e8890c;--heart-deep:#b45f06;--heart-glow:rgba(232,137,12,.85)}
+html[data-theme="honey"][data-mode="dark"]{--heart:#ffb03a;--heart-deep:#e8890c;--heart-glow:rgba(255,176,58,.9)}
+html[data-theme="emerald"]{--heart:#12a150;--heart-deep:#0b6e36;--heart-glow:rgba(18,161,80,.85)}
+html[data-theme="emerald"][data-mode="dark"]{--heart:#3ddc84;--heart-deep:#12a150;--heart-glow:rgba(61,220,132,.9)}
+html[data-theme="rose"]{--heart:#ff4d6d;--heart-deep:#d81b4c;--heart-glow:rgba(255,77,109,.85)}
+html[data-theme="rose"][data-mode="dark"]{--heart:#ff7d9c;--heart-deep:#ff4d6d;--heart-glow:rgba(255,125,156,.9)}
+html[data-theme="night"]{--heart:#2f7fe0;--heart-deep:#1a5cb0;--heart-glow:rgba(47,127,224,.85)}
+html[data-theme="night"][data-mode="dark"]{--heart:#5ea8ff;--heart-deep:#2f7fe0;--heart-glow:rgba(94,168,255,.9)}
+html[data-theme="violet"]{--heart:#8b4dff;--heart-deep:#6530c9;--heart-glow:rgba(139,77,255,.85)}
+html[data-theme="violet"][data-mode="dark"]{--heart:#b088ff;--heart-deep:#8b4dff;--heart-glow:rgba(176,136,255,.9)}
+html[data-theme="sand"]{--heart:#c98a1b;--heart-deep:#96650d;--heart-glow:rgba(201,138,27,.85)}
+html[data-theme="sand"][data-mode="dark"]{--heart:#e8b44a;--heart-deep:#c98a1b;--heart-glow:rgba(232,180,74,.9)}
 
 /* Theme picker */
 .theme-btn{position:absolute;top:16px;inset-inline-end:16px;z-index:6;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid rgba(246,223,174,.45);background:rgba(20,12,8,.32);color:#fbf0dc;font-weight:800;font-size:14.5px;backdrop-filter:blur(6px)}
@@ -1631,7 +1655,7 @@ html[data-theme]{--sky-tint-pct:0%;--sky-tint-boost:0%;--cloud-mix:0%;
     <div class="loading"><div class="spinner"></div>جار حساب مواقيت الصلاة…</div>
   </div>
 
-  <div class="prayer-timeline" aria-hidden="true"><svg viewBox="0 0 24 24" fill="rgba(217,164,78,.18)" stroke="#c98f3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg><span class="tl-dots"></span></div>
+  <div class="prayer-timeline" id="prayerTimeline" aria-hidden="true"><svg class="tl-heart" id="tlHeart" viewBox="0 0 48 48" aria-hidden="true"><path class="tl-body" d="M24 40.5C11.5 31.5 6.5 24.2 6.5 16.8 6.5 11 10.8 7 15.8 7c3.4 0 6.4 1.9 8.2 4.8C25.8 8.9 28.8 7 32.2 7c5 0 9.3 4 9.3 9.8 0 7.4-5 14.7-17.5 23.7Z"/></svg><span class="tl-dots"></span></div>
   <div class="adhan-row">
     <button class="btn gold" id="adhanToggle" type="button" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
@@ -1965,12 +1989,13 @@ html[data-theme]{--sky-tint-pct:0%;--sky-tint-boost:0%;--cloud-mix:0%;
 
 <!-- Two recordings of the Haram adhan: the Fajr one includes
      «الصلاة خير من النوم» (said only at Fajr); the regular one does not. -->
-<audio id="adhanFajrAudio" preload="none"></audio>
-<audio id="adhanRegularAudio" preload="none"></audio>
-<audio id="adhanEgyptianFajrAudio" preload="metadata"></audio>
-<audio id="adhanEgyptianRegularAudio" preload="metadata"></audio>
-<script src="assets/adhan-haram.js"></script>
-<script src="assets/adhan-egyptian.js"></script>
+<audio id="adhanFajrAudio" preload="auto"></audio>
+<audio id="adhanRegularAudio" preload="auto"></audio>
+<audio id="adhanEgyptianFajrAudio" preload="auto"></audio>
+<audio id="adhanEgyptianRegularAudio" preload="auto"></audio>
+<!-- Adhan recordings (assets/adhan-*.js, ~6.3MB) start loading immediately
+     when the site opens, in the background without blocking first paint;
+     see primeAdhan(). -->
 <audio id="quranAudio" preload="auto"></audio>
 <audio id="quranPreload" preload="auto" aria-hidden="true"></audio>
 
@@ -2343,6 +2368,16 @@ function nextPrayerInfo(){
   }
   return {nowSec:nowSec, prev:prev, next:next, remain: next.sec - nowSec};
 }
+var tlHeartKey = null;
+function positionTimelineHeart(key){
+  var heart = $("tlHeart"), strip = $("prayerTimeline"), card = $("card-" + key);
+  if(!heart || !strip || !card) return;
+  tlHeartKey = key;
+  var sr = strip.getBoundingClientRect(), cr = card.getBoundingClientRect();
+  if(!sr.width || !cr.width) return;
+  heart.style.left = (cr.left + cr.width / 2 - sr.left) + "px";
+}
+window.addEventListener("resize", function(){ if(tlHeartKey) positionTimelineHeart(tlHeartKey); });
 function tickCountdown(){
   if(!todayData) return;
   if(dateStrInTz(place.tz, 0) !== loadedForDate){ loadPrayerTimes(); return; }
@@ -2364,6 +2399,7 @@ function tickCountdown(){
     card.classList.toggle("next", isNext);
     card.classList.toggle("passed", parseTime(todayData.timings[p.key]) <= info.nowSec && !isNext);
   });
+  positionTimelineHeart(info.next.key);
   /* Adhan trigger: within the first seconds of a prayer time */
   PRAYERS.forEach(function(p){
     if(!p.prayer) return;
@@ -2578,7 +2614,6 @@ var adhanEgyptianRegularAudio = $("adhanEgyptianRegularAudio");
 var adhanAudios = [adhanFajrAudio, adhanRegularAudio,
                    adhanEgyptianFajrAudio, adhanEgyptianRegularAudio].filter(Boolean);
 var adhanAudio = adhanRegularAudio; /* the recording currently in use */
-var adhanPrimed = false;
 var adhanReadySub = "";
 var adhanVoice = store("adhanVoice") === "egyptian" ? "egyptian" : "haram";
 function adhanFor(prayerKey){
@@ -2606,21 +2641,37 @@ reflectAdhanVoice();
 function stopAdhan(){
   adhanAudios.forEach(function(a){ a.pause(); });
 }
-/* Start downloading both recordings in the background (after the page
-   settles, or as soon as a finger touches either adhan button) so pressing
-   play — or a prayer time arriving — never waits for a file to arrive. */
+/* Both adhan voices (all four recordings) start loading immediately when
+   the site opens — nothing waits for a press or for idle time. The scripts
+   are inserted async at low priority, so the page itself appears first and
+   stays light while they arrive in the background. */
+var adhanVoiceLoaded = {};
+var adhanVoiceLoading = {};
+function loadAdhanVoice(voice){
+  if(adhanVoiceLoaded[voice]) return Promise.resolve();
+  if(adhanVoiceLoading[voice]) return adhanVoiceLoading[voice];
+  adhanVoiceLoading[voice] = new Promise(function(resolve, reject){
+    var sc = document.createElement("script");
+    sc.async = true;
+    try{ sc.fetchPriority = "low"; }catch(e){}
+    sc.src = voice === "egyptian" ? "assets/adhan-egyptian.js" : "assets/adhan-haram.js";
+    sc.onload = function(){ adhanVoiceLoaded[voice] = true; resolve(); };
+    sc.onerror = function(){ delete adhanVoiceLoading[voice]; reject(new Error("adhan load failed")); };
+    document.head.appendChild(sc);
+  });
+  return adhanVoiceLoading[voice];
+}
 function primeAdhan(){
-  if(adhanPrimed) return;
-  adhanPrimed = true;
-  adhanAudios.forEach(function(a){
-    a.preload = "auto";
-    if(a.readyState === 0) a.load();
+  /* Both voices, right away — not only the chosen one, not on demand. */
+  ["haram", "egyptian"].forEach(function(voice){
+    loadAdhanVoice(voice).then(function(){
+      adhanAudios.forEach(function(a){
+        if(a.src){ a.preload = "auto"; if(a.readyState === 0) a.load(); }
+      });
+    }).catch(function(){});
   });
 }
-if(window.requestIdleCallback) requestIdleCallback(primeAdhan, {timeout: 3000});
-else window.addEventListener("load", function(){ setTimeout(primeAdhan, 1200); });
-$("adhanTest").addEventListener("pointerdown", primeAdhan);
-$("adhanToggle").addEventListener("pointerdown", primeAdhan);
+primeAdhan();
 function reflectAdhanToggle(){
   $("adhanToggle").setAttribute("aria-pressed", adhanEnabled ? "true" : "false");
   $("adhanToggleText").textContent = adhanEnabled ? "الأذان مفعل — اضغط للإيقاف" : "تفعيل الأذان عند دخول الوقت";
@@ -2633,15 +2684,17 @@ $("adhanToggle").addEventListener("click", function(){
     /* Prime both recordings inside this user gesture so later autoplay is
        allowed whichever prayer comes next. Muted while priming so enabling
        the adhan makes no sound itself. */
-    primeAdhan();
-    adhanAudios.forEach(function(a){
-      a.muted = true;
-      var p = a.play();
-      if(p) p.then(function(){
-        a.pause(); a.currentTime = 0; a.muted = false;
-      }).catch(function(){ a.muted = false; });
-      else a.muted = false;
-    });
+    loadAdhanVoice(adhanVoice).then(function(){
+      adhanAudios.forEach(function(a){
+        if(!a.src) return;
+        a.muted = true;
+        var p = a.play();
+        if(p) p.then(function(){
+          a.pause(); a.currentTime = 0; a.muted = false;
+        }).catch(function(){ a.muted = false; });
+        else a.muted = false;
+      });
+    }).catch(function(){});
   } else {
     stopAdhan();
     hideToast();
@@ -2655,7 +2708,19 @@ $("adhanTest").addEventListener("click", function(){
   else playAdhan(null, null, true);
 });
 function playAdhan(prayerName, prayerKey, isPreview){
-  primeAdhan();
+  if(!adhanVoiceLoaded[adhanVoice]){
+    $("toastTitle").textContent = !prayerName ? "الأذان"
+      : isPreview ? "أذان " + prayerName + " — الصلاة القادمة"
+      : "حان الآن وقت صلاة " + prayerName;
+    $("toastSub").textContent = "جار تحميل الأذان…";
+    $("toast").classList.add("show");
+    loadAdhanVoice(adhanVoice).then(function(){
+      playAdhan(prayerName, prayerKey, isPreview);
+    }).catch(function(){
+      $("toastSub").textContent = "تعذر تشغيل الأذان، حاول مرة أخرى";
+    });
+    return;
+  }
   stopAdhan();
   adhanAudio = adhanFor(prayerKey);
   adhanAudio.muted = false;
@@ -3133,14 +3198,17 @@ function revelationAr(t){ return t === "Meccan" ? "مكية" : "مدنية"; }
 function cleanSurahName(name){ return String(name).replace(/^سورة\s*/, "سورة "); }
 
 /* The Quran text and the Muyassar tafsir ship inside the site
-   (assets/quran-data.js, loaded on first use), so reading, tafsir and
-   search work with no network request at all. */
+   (assets/quran-data.js). It starts loading immediately when the site
+   opens, in the background, so reading, tafsir and search are ready
+   without waiting for anything to be pressed. */
 var quranDataCallbacks = [];
 function ensureQuranData(cb){
   if(window.QURAN_DATA){ cb(true); return; }
   quranDataCallbacks.push(cb);
   if(quranDataCallbacks.length > 1) return;
   var s = document.createElement("script");
+  s.async = true;
+  try{ s.fetchPriority = "low"; }catch(e){}
   s.src = "assets/quran-data.js";
   s.onload = function(){
     var cbs = quranDataCallbacks; quranDataCallbacks = [];
@@ -3152,6 +3220,7 @@ function ensureQuranData(cb){
   };
   document.head.appendChild(s);
 }
+ensureQuranData(function(){}); /* load the Mushaf data right away */
 function loadSurahList(){
   if(surahList || surahListLoading) return;
   surahListLoading = true;
