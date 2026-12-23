@@ -896,6 +896,23 @@ html[data-mode="dark"] .count-num, html[data-mode="dark"] .ded-count-num{color:v
 .tl-heart .tl-body{fill:var(--heart,#e8890c);stroke:var(--heart-deep,#b45f06);stroke-width:1.4;stroke-linejoin:round}
 @keyframes tlHeartPulse{0%,100%{transform:translate(-50%,-50%) scale(1);filter:drop-shadow(0 2px 6px var(--heart-glow,rgba(232,137,12,.6)))}50%{transform:translate(-50%,-50%) scale(1.13);filter:drop-shadow(0 2px 12px var(--heart-glow,rgba(232,137,12,.85)))}}
 @media (prefers-reduced-motion:reduce){.tl-heart{animation:none;transition:none}}
+/* Next prayer card lit up in the theme colour, pulsing with the heart */
+.prayer-card{transition:transform .6s ease,box-shadow .6s ease,background .6s ease,border-color .6s ease}
+.prayer-card.next{
+  background:linear-gradient(160deg,var(--heart,#e8890c),var(--heart-deep,#b45f06));
+  border:2px solid var(--heart-deep,#b45f06);color:#fff;
+  transform:translateY(-4px) scale(1.04);z-index:1;
+  animation:nextPrayerGlow 1.6s ease-in-out infinite}
+.prayer-card.next .p-name{color:#fff}
+.prayer-card.next .p-time{color:#fff}
+.prayer-card.next .p-period{color:rgba(255,255,255,.9)}
+.prayer-card.next::before{filter:brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.prayer-card.next::after{background:#fff;color:var(--heart-deep,#b45f06);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@keyframes nextPrayerGlow{
+  0%,100%{box-shadow:0 10px 26px var(--heart-glow,rgba(232,137,12,.85)),0 0 16px var(--heart-glow,rgba(232,137,12,.85))}
+  50%{box-shadow:0 14px 36px var(--heart-glow,rgba(232,137,12,.85)),0 0 36px var(--heart-glow,rgba(232,137,12,.85))}}
+@media (prefers-reduced-motion:reduce){.prayer-card.next{animation:none;box-shadow:0 10px 30px var(--heart-glow,rgba(232,137,12,.85))}}
+
 @media (max-width:560px){
   #prayerArea{padding:14px}
   .prayer-card{padding:14px 3px 11px}
@@ -2395,7 +2412,7 @@ function tickCountdown(){
   PRAYERS.forEach(function(p){
     var card = $("card-" + p.key);
     if(!card) return;
-    var isNext = p.key === info.next.key && info.next.dayOffset === 0;
+    var isNext = p.key === info.next.key;
     card.classList.toggle("next", isNext);
     card.classList.toggle("passed", parseTime(todayData.timings[p.key]) <= info.nowSec && !isNext);
   });
