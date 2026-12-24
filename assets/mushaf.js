@@ -30,47 +30,51 @@ var CSS = [
 "@media (max-width:560px){.mushaf-book{width:100vw}}",
 ".mushaf-pattern{position:relative;background:#f3ecd2}",
 ".mushaf-pattern>svg.mushaf-floral{position:absolute;inset:0;width:100%;height:100%;display:block}",
-".mushaf-floral .petal{fill:var(--sage)}",
-".mushaf-floral .petal2{fill:var(--m-green);opacity:.75}",
+".mushaf-floral .petal{fill:var(--m-green)}",
+".mushaf-floral .petal2{fill:var(--sage);opacity:.9}",
 ".mushaf-floral .dot{fill:var(--gold2)}",
 ".mushaf-floral .dot2{fill:#e07b39}",
 ".mushaf-floral .centre{fill:var(--gold2);stroke:#fff8e6;stroke-width:.8}",
-".mushaf-top{flex:none;height:58px;display:flex;align-items:center;gap:6px;padding:7px 8px;border-bottom:2.5px solid var(--m-green)}",
+".mushaf-top{flex:none;height:54px;display:flex;align-items:center;gap:5px;padding:6px 7px;border-bottom:1.5px solid var(--m-green)}",
 ".mushaf-top>*{position:relative;z-index:1}",
-".mushaf-topbtn{flex:none;width:42px;height:42px;border-radius:12px;border:1.5px solid var(--sage);background:var(--m-mint);color:var(--m-green);display:grid;place-items:center;padding:0}",
+".mushaf-topbtn{flex:none;width:40px;height:40px;border-radius:10px;border:1.5px solid var(--sage);background:var(--m-mint);color:#20301f;display:grid;place-items:center;padding:0}",
 ".mushaf-topbtn svg{width:22px;height:22px}",
-".mushaf-cartouche{flex:1;min-width:0;padding:2.5px;background:var(--gold2);clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}",
-".mushaf-cartouche>span{display:block;background:linear-gradient(180deg,#fffdf4,var(--m-mint));color:#3d2c1e;text-align:center;font-family:Amiri,serif;font-weight:700;font-size:clamp(14px,4vw,19px);line-height:1.5;padding:3px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)}",
-".mushaf-flower{flex:none;width:26px;height:26px}",
-".mushaf-flower .petal{fill:var(--sage)}",
+".mushaf-cartouche{flex:1;min-width:0;padding:1.5px;background:var(--gold2);clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%,0 50%)}",
+".mushaf-cartouche>span{display:block;background:linear-gradient(180deg,#fffdf4,#f7f0d8);color:#3d2c1e;text-align:center;font-family:Amiri,serif;font-weight:700;font-size:clamp(14px,4vw,19px);line-height:1.5;padding:3px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)}",
+".mushaf-flower{flex:none;width:20px;height:20px}",
+".mushaf-flower .petal{fill:var(--m-green)}",
 ".mushaf-flower .centre{fill:var(--gold2)}",
 ".mushaf-middle{flex:1;min-height:0;display:flex}",
-".mushaf-side{flex:none;width:clamp(24px,6.5vw,30px)}",
-".mushaf-side.right{border-left:2.5px solid var(--m-green)}",
-".mushaf-side.left{border-right:2.5px solid var(--m-green)}",
+".mushaf-side{flex:none;width:clamp(17px,4.6vw,21px)}",
+".mushaf-side.right{border-left:1.5px solid var(--m-green);box-shadow:inset -3px 0 0 #f3ecd2,inset -4.5px 0 0 var(--sage)}",
+".mushaf-side.left{border-right:1.5px solid var(--m-green);box-shadow:inset 3px 0 0 #f3ecd2,inset 4.5px 0 0 var(--sage)}",
 ".mushaf-stage{flex:1;min-width:0;position:relative;overflow:hidden;background:#fffef8;touch-action:pan-y}",
 "html[data-mode=dark] .mushaf-stage{background:#f8efdb}",
 ".mushaf-page{position:absolute;inset:0;background:#fffef8}",
 "html[data-mode=dark] .mushaf-page{background:#f8efdb}",
 ".mushaf-page svg{width:100%;height:100%;display:block}",
-".mushaf-page .ayah-mark-ornament path{fill:var(--m-pink)}",
+".mushaf-page .ayah-mark-ornament path{fill:var(--m-pink);opacity:.82}",
+".mushaf-marker-bg{fill:var(--m-mint);stroke:#4a3a28;stroke-width:.55}",
+".mushaf-banner-dot{fill:var(--gold2)}",
+".mushaf-banner-medal{fill:none;stroke:var(--gold2);stroke-width:.8}",
+".mushaf-banner-medal-in{fill:var(--gold2);opacity:.75}",
 ".mushaf-page .division-mark path{fill:var(--gold)}",
-".mushaf-banner-rect{fill:var(--m-mint);stroke:var(--m-green);stroke-width:1.2}",
-".mushaf-banner-inner{fill:none;stroke:var(--m-pink);stroke-width:.7}",
+".mushaf-banner-rect{fill:var(--m-mint);stroke:#2a7f8f;stroke-width:.75}",
+".mushaf-banner-inner{fill:none;stroke:var(--m-pink);stroke-width:.85}",
 ".mushaf-highlight{fill:var(--gold-soft);opacity:.9}",
-".mushaf-hit{fill:transparent;cursor:pointer}",
+".mushaf-hit{fill:#fff;fill-opacity:0;pointer-events:all;cursor:pointer}",
 ".mushaf-shade{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(70,45,10,.30),rgba(70,45,10,0) 45%)}",
 ".mushaf-curl{position:absolute;top:0;bottom:0;width:52px;z-index:7;pointer-events:none;display:none}",
 ".mushaf-curl.next{background:linear-gradient(90deg,rgba(90,60,20,.38),rgba(255,253,244,.92) 38%,rgba(210,190,150,.55) 72%,rgba(90,60,20,.28));box-shadow:-14px 0 22px rgba(70,45,10,.28)}",
 ".mushaf-curl.prev{background:linear-gradient(270deg,rgba(90,60,20,.38),rgba(255,253,244,.92) 38%,rgba(210,190,150,.55) 72%,rgba(90,60,20,.28));box-shadow:14px 0 22px rgba(70,45,10,.28)}",
-".mushaf-bottom{flex:none;height:62px;position:relative;background:var(--m-mint);border-top:2.5px solid var(--m-green);overflow:hidden}",
-".mushaf-bottom-outer{position:absolute;inset:5px 6px;background:var(--m-pink);clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,26px 100%,0 50%)}",
-".mushaf-bottom-inner{position:absolute;inset:7.5px 8.5px;background:linear-gradient(180deg,#f2f8ee,var(--m-mint));clip-path:polygon(24px 0,calc(100% - 24px) 0,100% 50%,calc(100% - 24px) 100%,24px 100%,0 50%)}",
+".mushaf-bottom{flex:none;height:58px;position:relative;background:var(--m-mint);border-top:1.5px solid #2a7f8f;overflow:hidden}",
+".mushaf-bottom-outer{position:absolute;inset:4px 5px;background:var(--m-pink);clip-path:polygon(20px 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,20px 100%,0 50%)}",
+".mushaf-bottom-inner{position:absolute;inset:6.5px 7.5px;background:linear-gradient(180deg,#f2f8ee,var(--m-mint));clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%)}",
 ".mushaf-bottom-dots{position:absolute;left:34px;right:34px;top:4px;height:5px;background-image:radial-gradient(circle,var(--gold2) 1.6px,transparent 2.1px);background-size:11px 5px;background-repeat:repeat-x;opacity:.9}",
 ".mushaf-bottom-dots.b{top:auto;bottom:4px}",
 ".mushaf-pagenum{position:absolute;inset:0;display:grid;place-items:center;font-family:Amiri,serif;font-weight:700;font-size:29px;line-height:1;color:#3d2c1e;z-index:1}",
-".mushaf-medallion{position:absolute;top:50%;width:34px;height:34px;transform:translateY(-50%);z-index:1}",
-".mushaf-medallion.r{right:26px}.mushaf-medallion.l{left:26px}",
+".mushaf-medallion{position:absolute;top:50%;width:27px;height:27px;transform:translateY(-50%);z-index:1}",
+".mushaf-medallion.r{right:20px}.mushaf-medallion.l{left:20px}",
 ".mushaf-medallion .petal{fill:var(--gold2);opacity:.85}",
 ".mushaf-medallion .centre{fill:var(--gold)}",
 ".mushaf-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:26px;height:46px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold2) 55%,transparent);background:color-mix(in srgb,var(--card) 55%,transparent);color:var(--accent);font-size:19px;line-height:1;padding:0;opacity:.34;transition:opacity .2s}",
@@ -134,17 +138,16 @@ function floralSVG(){
   var petals = "", petals2 = "", i, a;
   for(i=0;i<8;i++){
     a = i*45;
-    petals += '<ellipse class="petal" cx="14" cy="6.4" rx="3.1" ry="5.6" transform="rotate(' + a + ' 14 14)"/>';
-    petals2 += '<ellipse class="petal2" cx="14" cy="8.6" rx="1.9" ry="3.6" transform="rotate(' + (a+22.5) + ' 14 14)"/>';
+    petals += '<path class="petal" d="M10 1.2 L12 6.2 L10 9.4 L8 6.2 Z" transform="rotate(' + a + ' 10 13)"/>';
+    petals2 += '<path class="petal2" d="M10 4.6 L11.3 8 L10 10.4 L8.7 8 Z" transform="rotate(' + (a+22.5) + ' 10 13)"/>';
   }
   return '<svg class="mushaf-floral" aria-hidden="true"><defs>' +
-    '<pattern id="mushafFloral" width="28" height="28" patternUnits="userSpaceOnUse">' +
-    '<rect width="28" height="28" fill="#f3ecd2"/>' + petals + petals2 +
-    '<circle class="centre" cx="14" cy="14" r="3.4"/>' +
-    '<circle class="dot2" cx="0" cy="0" r="1.7"/><circle class="dot2" cx="28" cy="0" r="1.7"/>' +
-    '<circle class="dot2" cx="0" cy="28" r="1.7"/><circle class="dot2" cx="28" cy="28" r="1.7"/>' +
-    '<circle class="dot" cx="14" cy="0" r="1.3"/><circle class="dot" cx="14" cy="28" r="1.3"/>' +
-    '<circle class="dot" cx="0" cy="14" r="1.3"/><circle class="dot" cx="28" cy="14" r="1.3"/>' +
+    '<pattern id="mushafFloral" width="20" height="26" patternUnits="userSpaceOnUse">' +
+    '<rect width="20" height="26" fill="#f3ecd2"/>' + petals + petals2 +
+    '<circle class="centre" cx="10" cy="13" r="2.1"/>' +
+    '<circle class="dot2" cx="10" cy="0" r="1.25"/><circle class="dot2" cx="10" cy="26" r="1.25"/>' +
+    '<circle class="dot" cx="1.6" cy="6.5" r="1"/><circle class="dot" cx="18.4" cy="6.5" r="1"/>' +
+    '<circle class="dot" cx="1.6" cy="19.5" r="1"/><circle class="dot" cx="18.4" cy="19.5" r="1"/>' +
     '</pattern></defs><rect width="100%" height="100%" fill="url(#mushafFloral)"/></svg>';
 }
 function flowerSVG(cls){
@@ -351,16 +354,36 @@ function prepareLayer(svgText, p){
     var rect = document.createElementNS(NS, "rect");
     rect.setAttribute("x", x); rect.setAttribute("width", w);
     rect.setAttribute("y", vb.ly - padY); rect.setAttribute("height", vb.lh + padY*2);
-    rect.setAttribute("rx", 4 / Math.abs(D));
+    rect.setAttribute("rx", 7 / Math.abs(D));
     rect.setAttribute("class", "mushaf-banner-rect");
     lineEl.insertBefore(rect, lineEl.firstChild);
     var inner = document.createElementNS(NS, "rect");
     var ix = (13 - E) / A, iw = (345 - 26) / A, ipad = 6.5 / Math.abs(D);
     inner.setAttribute("x", ix); inner.setAttribute("width", iw);
     inner.setAttribute("y", vb.ly - padY + ipad); inner.setAttribute("height", vb.lh + padY*2 - ipad*2);
-    inner.setAttribute("rx", 3 / Math.abs(D));
+    inner.setAttribute("rx", 6 / Math.abs(D));
     inner.setAttribute("class", "mushaf-banner-inner");
     lineEl.insertBefore(inner, rect.nextSibling);
+    var cy = vb.ly + vb.lh/2;
+    [26, 319].forEach(function(vx){
+      var cx = (vx - E) / A;
+      var ring = document.createElementNS(NS, "circle");
+      ring.setAttribute("cx", cx); ring.setAttribute("cy", cy);
+      ring.setAttribute("r", 8.5 / Math.abs(D)); ring.setAttribute("class", "mushaf-banner-medal");
+      lineEl.insertBefore(ring, inner.nextSibling);
+      var core = document.createElementNS(NS, "circle");
+      core.setAttribute("cx", cx); core.setAttribute("cy", cy);
+      core.setAttribute("r", 3.6 / Math.abs(D)); core.setAttribute("class", "mushaf-banner-medal-in");
+      lineEl.insertBefore(core, ring.nextSibling);
+    });
+    for(var vx2 = 46; vx2 <= 300; vx2 += 9){
+      [vb.ly - padY + ipad*0.55, vb.ly + vb.lh + padY - ipad*0.55].forEach(function(yy){
+        var dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("cx", (vx2 - E) / A); dot.setAttribute("cy", yy);
+        dot.setAttribute("r", .85 / Math.abs(D)); dot.setAttribute("class", "mushaf-banner-dot");
+        lineEl.insertBefore(dot, inner.nextSibling);
+      });
+    }
   });
   /* Highlight band + generous tap area per ayah fragment, and around
      the ayah-number marker itself. Boxes are converted into the line's
@@ -383,7 +406,7 @@ function prepareLayer(svgText, p){
       return { x:x0, y:y0, width:x1-x0, height:y1-y0 };
     }catch(e){ return null; }
   }
-  function addBand(lineEl, box, key, padX){
+  function addBand(lineEl, box, key, padX, hitPadX, hitPadY){
     if(!box || !(box.width > 0)) return;
     var lb = lineEl.getBBox();
     var hl = document.createElementNS(NS, "rect");
@@ -395,8 +418,10 @@ function prepareLayer(svgText, p){
     hl.style.display = "none";
     lineEl.insertBefore(hl, lineEl.firstChild);
     var hit = document.createElementNS(NS, "rect");
-    hit.setAttribute("x", box.x - padX - 1/A); hit.setAttribute("width", box.width + (padX + 1/A)*2);
-    hit.setAttribute("y", lb.y - 2/Math.abs(D)); hit.setAttribute("height", lb.height + 4/Math.abs(D));
+    var hx = (hitPadX == null ? padX + 1/A : hitPadX);
+    var hy = (hitPadY == null ? 2/Math.abs(D) : hitPadY);
+    hit.setAttribute("x", box.x - hx); hit.setAttribute("width", box.width + hx*2);
+    hit.setAttribute("y", lb.y - hy); hit.setAttribute("height", lb.height + hy*2);
     hit.setAttribute("class", "mushaf-hit");
     hit.setAttribute("data-ayah-key", key);
     lineEl.appendChild(hit);
@@ -404,11 +429,19 @@ function prepareLayer(svgText, p){
   svg.querySelectorAll(".ayah-fragment").forEach(function(frag){
     var lineEl = frag.closest(".line");
     if(!lineEl) return;
-    addBand(lineEl, boxInLine(frag, lineEl), frag.getAttribute("data-ayah-key"), 3/A);
+    addBand(lineEl, boxInLine(frag, lineEl), frag.getAttribute("data-ayah-key"), 3/A, 4/A, 4/Math.abs(D));
   });
   lines.forEach(function(L){
     L.markers.forEach(function(mark){
-      addBand(L.el, boxInLine(mark, L.el), mark.getAttribute("data-ayah-key"), 2.5/A);
+      var mb = boxInLine(mark, L.el);
+      if(mb){
+        var ell = document.createElementNS(NS, "ellipse");
+        ell.setAttribute("cx", mb.x + mb.width/2); ell.setAttribute("cy", mb.y + mb.height/2);
+        ell.setAttribute("rx", mb.width/2); ell.setAttribute("ry", mb.height/2);
+        ell.setAttribute("class", "mushaf-marker-bg");
+        L.el.insertBefore(ell, L.el.firstChild);
+      }
+      addBand(L.el, mb, mark.getAttribute("data-ayah-key"), 2.5/A, 9/A, 7/Math.abs(D));
     });
   });
   layer._mushaf = { svg:svg, lines:lines, A:A, D:D, gaps:[] };
@@ -619,7 +652,7 @@ function cancelDragFlip(dir, prog, current, under){
 function onPointerDown(e){
   if(flipping || drag) return;
   if(e.target.closest(".mushaf-nav") || e.target.closest(".mushaf-status")) return;
-  drag = { x:e.clientX, y:e.clientY, dx:0, active:false, dir:0, under:null, underLoading:false };
+  drag = { x:e.clientX, y:e.clientY, dx:0, active:false, dir:0, under:null, underLoading:false, t:Date.now() };
   try{ stage.setPointerCapture(e.pointerId); }catch(err){}
 }
 function dragUnderlay(){
@@ -658,10 +691,42 @@ function onPointerMove(e){
     e.preventDefault();
   }
 }
-function onPointerUp(){
+function ayahKeyAtPoint(x, y){
+  var node = document.elementFromPoint ? document.elementFromPoint(x, y) : null;
+  var hit = node && node.closest ? node.closest("[data-ayah-key]") : null;
+  if(hit && stage.contains(hit)) return hit.getAttribute("data-ayah-key");
+  /* Finger-friendly fallback: nearest ayah hit box within 30px. */
+  var best = null, bestD = 30;
+  stage.querySelectorAll(".mushaf-page.current [data-ayah-key]").forEach(function(h){
+    var r = h.getBoundingClientRect();
+    if(!r.width) return;
+    var dx = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+    var dy = y < r.top ? r.top - y : (y > r.bottom ? y - r.bottom : 0);
+    var d = Math.sqrt(dx*dx + dy*dy);
+    if(d < bestD){ bestD = d; best = h.getAttribute("data-ayah-key"); }
+  });
+  return best;
+}
+function handleTap(x, y){
+  var key = ayahKeyAtPoint(x, y);
+  if(key) selectAyah(key, { x:x, y:y }, true);
+  else hideMenu();
+}
+function onPointerUp(e){
   if(!drag) return;
   var d = drag; drag = null;
-  if(!d.active) return;
+  if(!d.active){
+    /* A steady tap selects; it must not depend on the click event,
+       whose target pointer capture retargets to the stage. */
+    if(e && e.clientX != null && Date.now() - d.t < 700 &&
+       Math.abs(e.clientX - d.x) < 14 && Math.abs(e.clientY - d.y) < 14 &&
+       !(e.target && e.target.closest && (e.target.closest(".mushaf-nav") || e.target.closest(".mushaf-status")))){
+      suppressClick = true;
+      setTimeout(function(){ suppressClick = false; }, 400);
+      handleTap(e.clientX, e.clientY);
+    }
+    return;
+  }
   suppressClick = true;
   setTimeout(function(){ suppressClick = false; }, 350);
   var current = currentLayer();
@@ -683,12 +748,7 @@ function onPointerUp(){
 function onStageClick(e){
   if(suppressClick || flipping) return;
   if(e.target.closest(".mushaf-nav") || e.target.closest(".mushaf-status")) return;
-  var hit = e.target.closest ? e.target.closest("[data-ayah-key]") : null;
-  if(hit){
-    selectAyah(hit.getAttribute("data-ayah-key"), { x:e.clientX, y:e.clientY }, true);
-  } else {
-    hideMenu();
-  }
+  handleTap(e.clientX, e.clientY);
 }
 function clearSelection(){
   selected = null;
