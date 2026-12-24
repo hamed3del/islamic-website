@@ -19,41 +19,64 @@ var ICONS = {
   close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 var CSS = [
-".mushaf-overlay{position:fixed;inset:0;z-index:9000;display:none;justify-content:center;background:var(--bg2)}",
+".mushaf-overlay{--m-pink:#d6336c;--m-mint:#e4f0e2;--m-green:#2e7d5b;position:fixed;inset:0;z-index:9000;display:none;justify-content:center;background:var(--bg2)}",
+"html[data-theme=emerald] .mushaf-overlay{--m-pink:#c2185b;--m-mint:#e0f2e4;--m-green:#146644}",
+"html[data-theme=rose] .mushaf-overlay{--m-pink:#c2185b;--m-mint:#f6e8e4;--m-green:#9c4a42}",
+"html[data-theme=night] .mushaf-overlay{--m-pink:#d6336c;--m-mint:#e2ecf8;--m-green:#274e7d}",
+"html[data-theme=violet] .mushaf-overlay{--m-pink:#c2185b;--m-mint:#efe8f8;--m-green:#583a87}",
+"html[data-theme=sand] .mushaf-overlay{--m-pink:#c2524a;--m-mint:#f0ecd8;--m-green:#756033}",
 ".mushaf-overlay.open{display:flex}",
 ".mushaf-book{position:relative;width:min(100vw,58dvh,680px);height:100dvh;display:flex;flex-direction:column;background:#fffdf4;box-shadow:0 0 44px rgba(60,40,10,.35);overflow:hidden}",
 "@media (max-width:560px){.mushaf-book{width:100vw}}",
-".mushaf-pattern{background-color:var(--sub2);background-image:radial-gradient(circle at 50% 50%,var(--sage) 2.4px,transparent 2.9px),radial-gradient(circle at 50% 50%,var(--gold2) 1.5px,transparent 1.9px),radial-gradient(circle at 50% 50%,var(--accent) 1px,transparent 1.4px);background-size:19px 19px,19px 19px,9.5px 9.5px;background-position:0 0,9.5px 9.5px,4.75px 4.75px}",
-".mushaf-top{flex:none;height:54px;display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:2px solid var(--gold2)}",
-".mushaf-topbtn{flex:none;width:40px;height:40px;border-radius:11px;border:1.5px solid var(--gold2);background:var(--card);color:var(--accent);display:grid;place-items:center;padding:0}",
-".mushaf-topbtn svg{width:21px;height:21px}",
-".mushaf-cartouche{flex:1;min-width:0;padding:2px;background:var(--gold2);clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)}",
-".mushaf-cartouche>span{display:block;background:var(--card);color:var(--ink);text-align:center;font-family:Amiri,serif;font-weight:700;font-size:clamp(14px,4vw,19px);line-height:1.5;padding:3px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}",
+".mushaf-pattern{position:relative;background:#f3ecd2}",
+".mushaf-pattern>svg.mushaf-floral{position:absolute;inset:0;width:100%;height:100%;display:block}",
+".mushaf-floral .petal{fill:var(--sage)}",
+".mushaf-floral .petal2{fill:var(--m-green);opacity:.75}",
+".mushaf-floral .dot{fill:var(--gold2)}",
+".mushaf-floral .dot2{fill:#e07b39}",
+".mushaf-floral .centre{fill:var(--gold2);stroke:#fff8e6;stroke-width:.8}",
+".mushaf-top{flex:none;height:58px;display:flex;align-items:center;gap:6px;padding:7px 8px;border-bottom:2.5px solid var(--m-green)}",
+".mushaf-top>*{position:relative;z-index:1}",
+".mushaf-topbtn{flex:none;width:42px;height:42px;border-radius:12px;border:1.5px solid var(--sage);background:var(--m-mint);color:var(--m-green);display:grid;place-items:center;padding:0}",
+".mushaf-topbtn svg{width:22px;height:22px}",
+".mushaf-cartouche{flex:1;min-width:0;padding:2.5px;background:var(--gold2);clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}",
+".mushaf-cartouche>span{display:block;background:linear-gradient(180deg,#fffdf4,var(--m-mint));color:#3d2c1e;text-align:center;font-family:Amiri,serif;font-weight:700;font-size:clamp(14px,4vw,19px);line-height:1.5;padding:3px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)}",
+".mushaf-flower{flex:none;width:26px;height:26px}",
+".mushaf-flower .petal{fill:var(--sage)}",
+".mushaf-flower .centre{fill:var(--gold2)}",
 ".mushaf-middle{flex:1;min-height:0;display:flex}",
-".mushaf-side{flex:none;width:clamp(15px,4.2vw,27px)}",
-".mushaf-side.right{border-left:2px solid var(--gold2)}",
-".mushaf-side.left{border-right:2px solid var(--gold2)}",
-".mushaf-stage{flex:1;min-width:0;position:relative;overflow:hidden;background:#fffef8;touch-action:pan-y;perspective:1500px}",
+".mushaf-side{flex:none;width:clamp(24px,6.5vw,30px)}",
+".mushaf-side.right{border-left:2.5px solid var(--m-green)}",
+".mushaf-side.left{border-right:2.5px solid var(--m-green)}",
+".mushaf-stage{flex:1;min-width:0;position:relative;overflow:hidden;background:#fffef8;touch-action:pan-y}",
 "html[data-mode=dark] .mushaf-stage{background:#f8efdb}",
-".mushaf-page{position:absolute;inset:0;background:#fffef8;will-change:transform}",
+".mushaf-page{position:absolute;inset:0;background:#fffef8}",
 "html[data-mode=dark] .mushaf-page{background:#f8efdb}",
 ".mushaf-page svg{width:100%;height:100%;display:block}",
-".mushaf-page .ayah-mark path{fill:var(--accent)}",
+".mushaf-page .ayah-mark-ornament path{fill:var(--m-pink)}",
 ".mushaf-page .division-mark path{fill:var(--gold)}",
-".mushaf-banner-rect{fill:var(--sub2);stroke:var(--gold2);stroke-width:1.1}",
-".mushaf-banner-inner{fill:none;stroke:var(--accent);stroke-width:.55}",
-".mushaf-highlight{fill:var(--gold-soft);opacity:.85}",
+".mushaf-banner-rect{fill:var(--m-mint);stroke:var(--m-green);stroke-width:1.2}",
+".mushaf-banner-inner{fill:none;stroke:var(--m-pink);stroke-width:.7}",
+".mushaf-highlight{fill:var(--gold-soft);opacity:.9}",
 ".mushaf-hit{fill:transparent;cursor:pointer}",
-".mushaf-shade{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(70,45,10,.34),rgba(70,45,10,0) 42%,rgba(255,255,255,.20) 72%,rgba(70,45,10,.22))}",
-".mushaf-bottom{flex:none;height:56px;display:flex;align-items:stretch;background:var(--sub2);border-top:2.5px solid var(--gold2);position:relative}",
-".mushaf-bottom::before{content:'';position:absolute;inset:4px;border:1.5px solid var(--gold2);border-radius:8px;pointer-events:none}",
-".mushaf-bottom::after{content:'';position:absolute;inset:8px;border:1px solid var(--accent);border-radius:6px;pointer-events:none;opacity:.75}",
-".mushaf-pagenum{margin:auto;font-family:Amiri,serif;font-weight:700;font-size:27px;line-height:1;color:var(--ink);position:relative;z-index:1}",
-".mushaf-medallion{position:absolute;top:50%;width:17px;height:17px;border-radius:50%;transform:translateY(-50%);background:radial-gradient(circle,var(--gold2) 0 3px,var(--card) 3.5px 6px,var(--sage) 6.5px 8px,transparent 8.5px);z-index:1}",
-".mushaf-medallion.r{right:20px}.mushaf-medallion.l{left:20px}",
-".mushaf-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:34px;height:64px;border-radius:12px;border:1.5px solid var(--gold2);background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--accent);font-size:24px;line-height:1;padding:0;opacity:.88}",
-".mushaf-nav.next{left:2px}.mushaf-nav.prev{right:2px}",
-".mushaf-nav[disabled]{opacity:.25}",
+".mushaf-shade{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(70,45,10,.30),rgba(70,45,10,0) 45%)}",
+".mushaf-curl{position:absolute;top:0;bottom:0;width:52px;z-index:7;pointer-events:none;display:none}",
+".mushaf-curl.next{background:linear-gradient(90deg,rgba(90,60,20,.38),rgba(255,253,244,.92) 38%,rgba(210,190,150,.55) 72%,rgba(90,60,20,.28));box-shadow:-14px 0 22px rgba(70,45,10,.28)}",
+".mushaf-curl.prev{background:linear-gradient(270deg,rgba(90,60,20,.38),rgba(255,253,244,.92) 38%,rgba(210,190,150,.55) 72%,rgba(90,60,20,.28));box-shadow:14px 0 22px rgba(70,45,10,.28)}",
+".mushaf-bottom{flex:none;height:62px;position:relative;background:var(--m-mint);border-top:2.5px solid var(--m-green);overflow:hidden}",
+".mushaf-bottom-outer{position:absolute;inset:5px 6px;background:var(--m-pink);clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,26px 100%,0 50%)}",
+".mushaf-bottom-inner{position:absolute;inset:7.5px 8.5px;background:linear-gradient(180deg,#f2f8ee,var(--m-mint));clip-path:polygon(24px 0,calc(100% - 24px) 0,100% 50%,calc(100% - 24px) 100%,24px 100%,0 50%)}",
+".mushaf-bottom-dots{position:absolute;left:34px;right:34px;top:4px;height:5px;background-image:radial-gradient(circle,var(--gold2) 1.6px,transparent 2.1px);background-size:11px 5px;background-repeat:repeat-x;opacity:.9}",
+".mushaf-bottom-dots.b{top:auto;bottom:4px}",
+".mushaf-pagenum{position:absolute;inset:0;display:grid;place-items:center;font-family:Amiri,serif;font-weight:700;font-size:29px;line-height:1;color:#3d2c1e;z-index:1}",
+".mushaf-medallion{position:absolute;top:50%;width:34px;height:34px;transform:translateY(-50%);z-index:1}",
+".mushaf-medallion.r{right:26px}.mushaf-medallion.l{left:26px}",
+".mushaf-medallion .petal{fill:var(--gold2);opacity:.85}",
+".mushaf-medallion .centre{fill:var(--gold)}",
+".mushaf-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:26px;height:46px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold2) 55%,transparent);background:color-mix(in srgb,var(--card) 55%,transparent);color:var(--accent);font-size:19px;line-height:1;padding:0;opacity:.34;transition:opacity .2s}",
+".mushaf-nav:hover,.mushaf-nav:focus-visible,.mushaf-nav:active{opacity:.92}",
+".mushaf-nav.next{left:1px}.mushaf-nav.prev{right:1px}",
+".mushaf-nav[disabled]{opacity:.12}",
 ".mushaf-status{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:26px;background:#fffef8;color:#3d2c1e;font-weight:700}",
 ".mushaf-status.show{display:flex}",
 ".mushaf-status .btn{min-height:44px}",
@@ -75,12 +98,12 @@ var CSS = [
 ".mushaf-reciter svg{width:21px;height:21px;color:var(--accent);flex:none}",
 ".mushaf-share-img{display:block;width:min(100%,380px);margin:0 auto 14px;border-radius:14px;box-shadow:var(--shadow)}",
 ".mushaf-share-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}",
-".mushaf-toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:40;background:var(--emerald);color:var(--emerald-ink);border:1px solid var(--gold2);border-radius:99px;padding:9px 18px;font-weight:800;box-shadow:var(--shadow);display:none;white-space:nowrap}",
-".mushaf-toast.show{display:block}",
-"@media (prefers-reduced-motion:reduce){.mushaf-page{will-change:auto}}"
+".mushaf-toast{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:40;background:var(--emerald);color:var(--emerald-ink);border:1px solid var(--gold2);border-radius:99px;padding:9px 18px;font-weight:800;box-shadow:var(--shadow);display:none;white-space:nowrap}",
+".mushaf-toast.show{display:block}"
 ].join("\n");
 
-var overlay, book, stage, menu, sheet, statusBox, toastEl;
+var overlay, book, stage, menu, sheet, statusBox, toastEl, curlEl;
+var flipState = null;
 var meta = null, metaPromise = null;
 var page = 1, selected = null, flipping = false, drag = null, suppressClick = false;
 var textCache = new Map(), layerCache = new Map();
@@ -103,30 +126,65 @@ function showToast(msg){
   showToast._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 2400);
 }
 
+
+/* Dense vegetal floral tile like the approved preview: an 8-petal
+   flower in the theme greens with gold/orange dots between flowers.
+   Colours come from CSS variables, so the ornament follows the theme. */
+function floralSVG(){
+  var petals = "", petals2 = "", i, a;
+  for(i=0;i<8;i++){
+    a = i*45;
+    petals += '<ellipse class="petal" cx="14" cy="6.4" rx="3.1" ry="5.6" transform="rotate(' + a + ' 14 14)"/>';
+    petals2 += '<ellipse class="petal2" cx="14" cy="8.6" rx="1.9" ry="3.6" transform="rotate(' + (a+22.5) + ' 14 14)"/>';
+  }
+  return '<svg class="mushaf-floral" aria-hidden="true"><defs>' +
+    '<pattern id="mushafFloral" width="28" height="28" patternUnits="userSpaceOnUse">' +
+    '<rect width="28" height="28" fill="#f3ecd2"/>' + petals + petals2 +
+    '<circle class="centre" cx="14" cy="14" r="3.4"/>' +
+    '<circle class="dot2" cx="0" cy="0" r="1.7"/><circle class="dot2" cx="28" cy="0" r="1.7"/>' +
+    '<circle class="dot2" cx="0" cy="28" r="1.7"/><circle class="dot2" cx="28" cy="28" r="1.7"/>' +
+    '<circle class="dot" cx="14" cy="0" r="1.3"/><circle class="dot" cx="14" cy="28" r="1.3"/>' +
+    '<circle class="dot" cx="0" cy="14" r="1.3"/><circle class="dot" cx="28" cy="14" r="1.3"/>' +
+    '</pattern></defs><rect width="100%" height="100%" fill="url(#mushafFloral)"/></svg>';
+}
+function flowerSVG(cls){
+  var petals = "", i;
+  for(i=0;i<8;i++)
+    petals += '<ellipse class="petal" cx="14" cy="6.4" rx="3.1" ry="5.6" transform="rotate(' + (i*45) + ' 14 14)"/>';
+  return '<svg class="' + cls + '" viewBox="0 0 28 28" aria-hidden="true">' + petals +
+    '<circle class="centre" cx="14" cy="14" r="3.6"/></svg>';
+}
+
 function build(){
   if(overlay) return;
   var style = document.createElement("style"); style.textContent = CSS;
   document.head.appendChild(style);
   overlay = el('<div class="mushaf-overlay" role="dialog" aria-modal="true" aria-label="صفحة المصحف">' +
     '<div class="mushaf-book">' +
-      '<div class="mushaf-top mushaf-pattern">' +
+      '<div class="mushaf-top mushaf-pattern">' + floralSVG() +
         '<button class="mushaf-topbtn" type="button" data-act="back" aria-label="العودة إلى قائمة السور" title="قائمة السور">' + ICONS.list + '</button>' +
+        flowerSVG("mushaf-flower") +
         '<div class="mushaf-cartouche"><span data-juz></span></div>' +
+        flowerSVG("mushaf-flower") +
         '<div class="mushaf-cartouche"><span data-surah></span></div>' +
+        flowerSVG("mushaf-flower") +
         '<button class="mushaf-topbtn" type="button" data-act="normal" aria-label="القراءة العادية" title="القراءة العادية">' + ICONS.book + '</button>' +
       '</div>' +
       '<div class="mushaf-middle">' +
-        '<div class="mushaf-side right mushaf-pattern" aria-hidden="true"></div>' +
+        '<div class="mushaf-side right mushaf-pattern" aria-hidden="true">' + floralSVG() + '</div>' +
         '<div class="mushaf-stage" data-stage>' +
           '<button class="mushaf-nav prev" type="button" data-act="prev" aria-label="الصفحة السابقة">›</button>' +
           '<button class="mushaf-nav next" type="button" data-act="next" aria-label="الصفحة التالية">‹</button>' +
+          '<div class="mushaf-curl" data-curl aria-hidden="true"></div>' +
           '<div class="mushaf-status" data-status></div>' +
         '</div>' +
-        '<div class="mushaf-side left mushaf-pattern" aria-hidden="true"></div>' +
+        '<div class="mushaf-side left mushaf-pattern" aria-hidden="true">' + floralSVG() + '</div>' +
       '</div>' +
-      '<div class="mushaf-bottom"><span class="mushaf-medallion r" aria-hidden="true"></span>' +
+      '<div class="mushaf-bottom"><div class="mushaf-bottom-outer"></div><div class="mushaf-bottom-inner"></div>' +
+        '<div class="mushaf-bottom-dots"></div><div class="mushaf-bottom-dots b"></div>' +
+        flowerSVG("mushaf-medallion r") +
         '<span class="mushaf-pagenum" data-pagenum></span>' +
-        '<span class="mushaf-medallion l" aria-hidden="true"></span></div>' +
+        flowerSVG("mushaf-medallion l") + '</div>' +
       '<div class="mushaf-menu" data-menu role="menu">' +
         '<button type="button" data-menu="tafsir">' + ICONS.book + 'تفسير</button>' +
         '<button type="button" data-menu="bookmark">' + ICONS.bookmark + '<span>علامة مرجعية</span></button>' +
@@ -143,6 +201,7 @@ function build(){
   sheet = overlay.querySelector("[data-sheet]");
   statusBox = overlay.querySelector("[data-status]");
   toastEl = overlay.querySelector("[data-toast]");
+  curlEl = overlay.querySelector("[data-curl]");
   overlay.querySelector('[data-act="back"]').addEventListener("click", close);
   overlay.querySelector('[data-act="normal"]').addEventListener("click", openNormal);
   overlay.querySelector('[data-act="next"]').addEventListener("click", function(){ flip(1); });
@@ -154,6 +213,9 @@ function build(){
   stage.addEventListener("pointermove", onPointerMove);
   stage.addEventListener("pointerup", onPointerUp);
   stage.addEventListener("pointercancel", onPointerUp);
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerUp);
+  window.addEventListener("blur", function(){ if(drag) onPointerUp(); });
   stage.addEventListener("click", onStageClick);
   document.addEventListener("keydown", function(e){
     if(!overlay.classList.contains("open")) return;
@@ -169,8 +231,9 @@ function build(){
   window.addEventListener("resize", function(){
     clearTimeout(resizeT);
     resizeT = setTimeout(function(){
-      var cur = stage.querySelector(".mushaf-page.current");
-      if(cur && overlay.classList.contains("open")) layoutLayer(cur);
+      if(!overlay.classList.contains("open")) return;
+      if(flipping || drag){ drag = null; settlePage(currentLayer(), page); }
+      else { var cur = currentLayer(); if(cur) layoutLayer(cur); }
     }, 120);
   });
 }
@@ -299,25 +362,54 @@ function prepareLayer(svgText, p){
     inner.setAttribute("class", "mushaf-banner-inner");
     lineEl.insertBefore(inner, rect.nextSibling);
   });
-  /* Highlight band + generous tap area per ayah fragment. */
-  svg.querySelectorAll(".ayah-fragment").forEach(function(frag){
-    var lineEl = frag.closest(".line");
-    if(!lineEl) return;
-    var fb = frag.getBBox(), lb = lineEl.getBBox();
+  /* Highlight band + generous tap area per ayah fragment, and around
+     the ayah-number marker itself. Boxes are converted into the line's
+     own coordinate space through the CTMs — the fragment's raw getBBox
+     lives in the translated glyph space, which used to misplace the
+     band so only part of the ayah looked highlighted. Every fragment
+     of the ayah on this page gets a band, so the whole ayah (first
+     word to last word and its number marker) is highlighted. */
+  function boxInLine(node, lineEl){
+    try{
+      var m = lineEl.getCTM().inverse().multiply(node.getCTM());
+      var b = node.getBBox();
+      var pts = [[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]]
+        .map(function(pt){
+          return { x:m.a*pt[0] + m.c*pt[1] + m.e, y:m.b*pt[0] + m.d*pt[1] + m.f };
+        });
+      var xs = pts.map(function(q){return q.x;}), ys = pts.map(function(q){return q.y;});
+      var x0 = Math.min.apply(null,xs), x1 = Math.max.apply(null,xs);
+      var y0 = Math.min.apply(null,ys), y1 = Math.max.apply(null,ys);
+      return { x:x0, y:y0, width:x1-x0, height:y1-y0 };
+    }catch(e){ return null; }
+  }
+  function addBand(lineEl, box, key, padX){
+    if(!box || !(box.width > 0)) return;
+    var lb = lineEl.getBBox();
     var hl = document.createElementNS(NS, "rect");
-    hl.setAttribute("x", fb.x - 3/A); hl.setAttribute("width", fb.width + 6/A);
+    hl.setAttribute("x", box.x - padX); hl.setAttribute("width", box.width + padX*2);
     hl.setAttribute("y", lb.y); hl.setAttribute("height", lb.height);
     hl.setAttribute("rx", 4/Math.abs(D));
     hl.setAttribute("class", "mushaf-highlight");
-    hl.setAttribute("data-highlight-key", frag.getAttribute("data-ayah-key"));
+    hl.setAttribute("data-highlight-key", key);
     hl.style.display = "none";
     lineEl.insertBefore(hl, lineEl.firstChild);
     var hit = document.createElementNS(NS, "rect");
-    hit.setAttribute("x", fb.x - 4/A); hit.setAttribute("width", fb.width + 8/A);
+    hit.setAttribute("x", box.x - padX - 1/A); hit.setAttribute("width", box.width + (padX + 1/A)*2);
     hit.setAttribute("y", lb.y - 2/Math.abs(D)); hit.setAttribute("height", lb.height + 4/Math.abs(D));
     hit.setAttribute("class", "mushaf-hit");
-    hit.setAttribute("data-ayah-key", frag.getAttribute("data-ayah-key"));
+    hit.setAttribute("data-ayah-key", key);
     lineEl.appendChild(hit);
+  }
+  svg.querySelectorAll(".ayah-fragment").forEach(function(frag){
+    var lineEl = frag.closest(".line");
+    if(!lineEl) return;
+    addBand(lineEl, boxInLine(frag, lineEl), frag.getAttribute("data-ayah-key"), 3/A);
+  });
+  lines.forEach(function(L){
+    L.markers.forEach(function(mark){
+      addBand(L.el, boxInLine(mark, L.el), mark.getAttribute("data-ayah-key"), 2.5/A);
+    });
   });
   layer._mushaf = { svg:svg, lines:lines, A:A, D:D, gaps:[] };
   layoutLayer(layer);
@@ -384,121 +476,208 @@ function updateChrome(){
   overlay.querySelector('[data-act="prev"]').disabled = page <= 1;
   overlay.querySelector('[data-act="next"]').disabled = page >= 604;
 }
+/* ---------- page turning ----------
+   The incoming page sits flat underneath from the first moment and the
+   current page is revealed away behind a moving fold (clip + curl
+   strip), so the shape never squeezes into a crooked strip and the
+   other half of the screen is never blank. Every path — full swipe,
+   cancelled swipe, rapid buttons, slow load — ends in settlePage(),
+   which leaves one flat page filling the stage. */
+function currentLayer(){ return stage.querySelector(".mushaf-page.current"); }
+function clearLayerFx(layer){
+  if(!layer) return;
+  layer.style.clipPath = "";
+  layer.style.transform = "";
+  layer.style.zIndex = "";
+  var shade = layer.querySelector(".mushaf-shade");
+  if(shade) shade.style.opacity = 0;
+}
+function hideCurl(){ if(curlEl){ curlEl.style.display = "none"; curlEl.className = "mushaf-curl"; } }
+function applyProgress(dir, prog, current){
+  prog = Math.max(0, Math.min(1, prog));
+  if(current){
+    current.style.clipPath = dir > 0
+      ? "inset(0 0 0 " + (prog*100).toFixed(2) + "%)"
+      : "inset(0 " + (prog*100).toFixed(2) + "% 0 0)";
+    var shade = current.querySelector(".mushaf-shade");
+    if(shade) shade.style.opacity = (prog * .45).toFixed(3);
+  }
+  if(curlEl && prog > 0.003 && prog < 0.997){
+    curlEl.style.display = "block";
+    curlEl.className = "mushaf-curl " + (dir > 0 ? "next" : "prev");
+    if(dir > 0){ curlEl.style.left = (prog*100) + "%"; curlEl.style.right = ""; curlEl.style.transform = "translateX(-100%)"; }
+    else { curlEl.style.right = (prog*100) + "%"; curlEl.style.left = ""; curlEl.style.transform = "translateX(100%)"; }
+  } else hideCurl();
+}
+function settlePage(layer, newPage){
+  if(flipState){
+    if(flipState.raf) cancelAnimationFrame(flipState.raf);
+    if(flipState.timer) clearTimeout(flipState.timer);
+    flipState = null;
+  }
+  flipping = false;
+  hideCurl();
+  stage.querySelectorAll(".mushaf-page").forEach(function(l){
+    if(l !== layer) l.remove();
+  });
+  if(layer){
+    if(!layer.parentNode) stage.insertBefore(layer, statusBox);
+    layer.classList.add("current");
+    clearLayerFx(layer);
+    layoutLayer(layer);
+  }
+  if(newPage) page = newPage;
+  updateChrome();
+}
+function animateProgress(dir, from, to, current, done){
+  var finished = false;
+  var finish = function(){
+    if(finished) return; finished = true;
+    if(flipState){ if(flipState.raf) cancelAnimationFrame(flipState.raf);
+                   if(flipState.timer) clearTimeout(flipState.timer); }
+    done();
+  };
+  if(window.REDUCED_MOTION && window.REDUCED_MOTION.matches){ applyProgress(dir, to, current); finish(); return; }
+  var dur = Math.max(140, 480 * Math.abs(to - from));
+  var t0 = null;
+  flipState = { raf:null, timer:setTimeout(finish, dur + 450) };
+  var step = function(ts){
+    if(finished) return;
+    if(t0 === null) t0 = ts;
+    var k = Math.min(1, (ts - t0) / dur);
+    var e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+    applyProgress(dir, from + (to - from) * e, current);
+    if(k < 1) flipState.raf = requestAnimationFrame(step);
+    else finish();
+  };
+  flipState.raf = requestAnimationFrame(step);
+}
+function insertUnder(layer, current){
+  if(!layer.parentNode) stage.insertBefore(layer, statusBox);
+  layer.classList.remove("current");
+  clearLayerFx(layer);
+  layer.style.zIndex = 4;
+  if(current) current.style.zIndex = 5;
+  layoutLayer(layer);
+}
 function goToPage(p, selectKey){
   page = Math.max(1, Math.min(604, p));
   hideMenu(); closeSheet(); stopAudio();
   var slow = setTimeout(showLoading, 250);
   return loadLayer(page).then(function(layer){
     clearTimeout(slow); hideStatus();
-    stage.querySelectorAll(".mushaf-page").forEach(function(l){
-      if(l !== layer) l.remove();
-    });
-    if(!layer.parentNode) stage.insertBefore(layer, statusBox);
-    layer.classList.add("current");
-    layer.style.transform = "";
-    layoutLayer(layer);
-    updateChrome();
+    settlePage(layer, page);
     if(selectKey) selectAyah(selectKey, null, false);
     else clearSelection();
     prefetchNeighbours();
   }).catch(function(e){
     clearTimeout(slow); console.error("Mushaf page load failed", e);
+    settlePage(currentLayer(), page);
     showError(page);
-    updateChrome();
   });
 }
-function flip(dir){
+function flip(dir, startProg, underReady){
   if(flipping) return;
   var target = page + dir;
   if(target < 1 || target > 604) return;
   flipping = true;
   hideMenu(); closeSheet(); stopAudio();
-  var current = stage.querySelector(".mushaf-page.current");
-  var slow = setTimeout(showLoading, 350);
-  loadLayer(target).then(function(layer){
-    clearTimeout(slow); hideStatus();
-    if(!layer.parentNode) stage.insertBefore(layer, statusBox);
-    layoutLayer(layer);
-    var finish = function(){
-      if(current && current !== layer) current.remove();
-      layer.classList.add("current");
-      layer.style.transform = "";
-      page = target;
-      flipping = false;
+  var current = currentLayer();
+  var from = startProg || 0;
+  var slow = null;
+  var begin = function(layer){
+    if(slow) clearTimeout(slow);
+    hideStatus();
+    insertUnder(layer, current);
+    animateProgress(dir, from, 1, current, function(){
+      settlePage(layer, target);
       clearSelection();
-      updateChrome();
       prefetchNeighbours();
-    };
-    if(!current || window.REDUCED_MOTION.matches){ finish(); return; }
-    layer.classList.remove("current");
-    current.style.zIndex = 5; layer.style.zIndex = 4;
-    var shade = current.querySelector(".mushaf-shade");
-    var from = current.style.transform || "perspective(1500px) rotateY(0deg)";
-    current.style.transformOrigin = dir > 0 ? "right center" : "left center";
-    var anim = current.animate([
-      { transform: from, filter:"brightness(1)" },
-      { transform:"perspective(1500px) rotateY(" + (dir > 0 ? -74 : 74) + "deg) translateX(" + (dir > 0 ? 16 : -16) + "%)",
-        filter:"brightness(.86)" }
-    ], { duration:540, easing:"cubic-bezier(.22,.61,.36,1)", fill:"forwards" });
-    if(shade) shade.animate([{opacity:0},{opacity:.9},{opacity:.25}],
-      { duration:540, easing:"ease-in-out", fill:"forwards" });
-    anim.onfinish = function(){
-      current.style.zIndex = ""; layer.style.zIndex = "";
-      if(shade) shade.style.opacity = 0;
-      finish();
-    };
-    anim.oncancel = finish;
-  }).catch(function(e){
-    clearTimeout(slow); console.error("Mushaf flip failed", e);
-    flipping = false;
+    });
+  };
+  if(underReady){ begin(underReady); return; }
+  /* Not loaded yet: keep the current page flat and stable while it
+     loads — never leave it squeezed mid-turn. */
+  if(current) clearLayerFx(current);
+  hideCurl();
+  slow = setTimeout(showLoading, 300);
+  loadLayer(target).then(begin).catch(function(e){
+    if(slow) clearTimeout(slow);
+    console.error("Mushaf flip failed", e);
+    settlePage(current, page);
     showError(target);
+  });
+}
+function cancelDragFlip(dir, prog, current, under){
+  flipping = true;
+  animateProgress(dir, prog, 0, current, function(){
+    settlePage(current, page);
   });
 }
 
 /* ---------- pointer: swipe to turn, tap an ayah ---------- */
 function onPointerDown(e){
-  if(flipping || e.target.closest(".mushaf-nav") || e.target.closest(".mushaf-status")) return;
-  drag = { x:e.clientX, y:e.clientY, dx:0, active:false };
+  if(flipping || drag) return;
+  if(e.target.closest(".mushaf-nav") || e.target.closest(".mushaf-status")) return;
+  drag = { x:e.clientX, y:e.clientY, dx:0, active:false, dir:0, under:null, underLoading:false };
+  try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+}
+function dragUnderlay(){
+  if(!drag || drag.under || drag.underLoading) return;
+  var target = page + drag.dir;
+  if(target < 1 || target > 604) return;
+  if(layerCache.has(target)){
+    drag.under = layerCache.get(target);
+    insertUnder(drag.under, currentLayer());
+    return;
+  }
+  drag.underLoading = true;
+  loadLayer(target).then(function(layer){
+    if(drag && drag.active && page + drag.dir === target){
+      drag.under = layer;
+      insertUnder(layer, currentLayer());
+      var w = stage.getBoundingClientRect().width || 1;
+      applyProgress(drag.dir, Math.min(.92, Math.abs(drag.dx) / w), currentLayer());
+    }
+  }).catch(function(){ if(drag) drag.underLoading = false; });
 }
 function onPointerMove(e){
   if(!drag || flipping) return;
   var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if(!drag.active && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4){
-    drag.active = true; hideMenu();
+    drag.active = true; drag.dir = dx > 0 ? 1 : -1; hideMenu();
+    dragUnderlay();
   }
   if(drag.active){
+    if((dx > 0 ? 1 : -1) !== drag.dir) dx = 0;
     drag.dx = dx;
-    var current = stage.querySelector(".mushaf-page.current");
-    if(current){
-      var w = stage.getBoundingClientRect().width || 1;
-      var ratio = Math.max(-1, Math.min(1, dx / w));
-      current.style.transformOrigin = dx > 0 ? "right center" : "left center";
-      current.style.transform = "perspective(1500px) rotateY(" + (-ratio * 58) + "deg) translateX(" + (dx * .32) + "px)";
-      var shade = current.querySelector(".mushaf-shade");
-      if(shade) shade.style.opacity = Math.min(.85, Math.abs(ratio) * 1.5);
-    }
+    var w = stage.getBoundingClientRect().width || 1;
+    var prog = Math.min(.92, Math.abs(dx) / w);
+    drag.prog = prog;
+    if(drag.under) applyProgress(drag.dir, prog, currentLayer());
     e.preventDefault();
   }
 }
 function onPointerUp(){
   if(!drag) return;
-  var wasActive = drag.active, dx = drag.dx;
-  drag = null;
-  if(!wasActive) return;
+  var d = drag; drag = null;
+  if(!d.active) return;
   suppressClick = true;
   setTimeout(function(){ suppressClick = false; }, 350);
-  var current = stage.querySelector(".mushaf-page.current");
-  if(Math.abs(dx) > 58){
-    flip(dx > 0 ? 1 : -1);
-  } else if(current){
-    var shade = current.querySelector(".mushaf-shade");
-    var anim = current.animate(
-      [{ transform: current.style.transform }, { transform:"perspective(1500px) rotateY(0deg)" }],
-      { duration:260, easing:"ease-out", fill:"forwards" });
-    anim.onfinish = function(){
-      current.style.transform = "";
-      if(shade) shade.style.opacity = 0;
-    };
+  var current = currentLayer();
+  var prog = d.prog || 0;
+  if(Math.abs(d.dx) > 58 && d.under){
+    flip(d.dir, prog, d.under);
+  } else if(Math.abs(d.dx) > 58 && !d.under){
+    /* Target still loading: settle flat, then flip when it arrives. */
+    if(current) clearLayerFx(current);
+    hideCurl();
+    flip(d.dir, 0, null);
+  } else if(d.under){
+    cancelDragFlip(d.dir, prog, current, d.under);
+  } else {
+    if(current) clearLayerFx(current);
+    hideCurl();
   }
 }
 function onStageClick(e){
@@ -779,6 +958,8 @@ function openOverlay(){
 }
 function close(){
   stopAudio(); hideMenu(); closeSheet();
+  drag = null;
+  settlePage(currentLayer(), page);
   overlay.classList.remove("open");
   document.body.style.overflow = "";
   if(window.renderBookmark) window.renderBookmark();
