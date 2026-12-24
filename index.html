@@ -256,6 +256,9 @@ html[data-mode="dark"] .count-num{color:#f6dfae}
   -webkit-tap-highlight-color:transparent;
 }
 .dhikr-item:hover{border-color:var(--gold2)}
+.dua-item{cursor:default}
+.dua-item:hover{border-color:var(--line)}
+.dua-title{display:block;font-weight:900;color:var(--accent);font-size:16px;margin-bottom:6px}
 .dhikr-text{font-family:"Amiri",serif;font-size:22px;line-height:2.0}
 .dhikr-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .dhikr-count{
@@ -1177,7 +1180,7 @@ button,a,input,select,textarea,label,[tabindex]{-webkit-tap-highlight-color:tran
 button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .12s ease,filter .12s ease}
 button:active{filter:brightness(.97)}
 .settings-action:active,.theme-opt:active,.shape-opt:active,.theme-modes button:active,
-.chip:active,.btn:active,.tab:active,.dhikr-item:active,.surah-card:active{
+.chip:active,.btn:active,.tab:active,button.dhikr-item:active,.surah-card:active{
   background-color:var(--gold-soft);
   border-color:var(--gold2);
   box-shadow:inset 0 0 0 1px var(--gold2),0 4px 14px rgba(122,82,40,.14);
@@ -1774,11 +1777,12 @@ html[data-theme]{--sky-tint-pct:0%;--sky-tint-boost:0%;--cloud-mix:0%;
           <button class="chip" type="button" data-group="evening" aria-pressed="false">أذكار المساء</button>
           <button class="chip" type="button" data-group="prayer" aria-pressed="false">بعد الصلاة</button>
           <button class="chip" type="button" data-group="sleep" aria-pressed="false">قبل النوم</button>
+          <button class="chip" type="button" data-group="duas" aria-pressed="false">الأدعية</button>
         </div>
         <button class="btn" id="adhkarReset" type="button">إعادة المجموعة</button>
       </div>
       <p class="section-sub" id="adhkarProgressText" style="margin-bottom:8px"></p>
-      <div class="progress-line" aria-hidden="true"><i id="adhkarProgress"></i></div>
+      <div class="progress-line" id="adhkarProgressLine" aria-hidden="true"><i id="adhkarProgress"></i></div>
       <div id="adhkarList"></div>
     </div>
   </div>
@@ -3042,12 +3046,21 @@ function morningEvening(evening){
     {t:"سبحان الله وبحمده", n:100, note:"حطت خطاياه وإن كانت مثل زبد البحر"},
     {t:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير", n:10, note:"كانت له عدل أربع رقاب، وكتبت له مائة حسنة"},
     {t:"يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين", n:1, note:"رواه الحاكم"},
-    {t:"اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت. اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت", n:3, note:"رواه أبو داود"}
+    {t:"اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت. اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت", n:3, note:"رواه أبو داود"},
+    {t:"اللهم إني " + s + " أشهدك، وأشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمدا عبدك ورسولك", n:4, note:"من قالها أربع مرات أعتق الله ربعه من النار — رواه أبو داود"},
+    {t:"اللهم ما " + s2 + " بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر", n:1, note:"من قالها حين يصبح فقد أدى شكر يومه، وحين يمسي فقد أدى شكر ليلته — رواه أبو داود"},
+    {t:"اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يدي ومن خلفي وعن يميني وعن شمالي ومن فوقي، وأعوذ بعظمتك أن أغتال من تحتي", n:1, note:"رواه أبو داود"},
+    {t:"اللهم عالم الغيب والشهادة، فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي ومن شر الشيطان وشركه، وأن أقترف على نفسي سوءا أو أجره إلى مسلم", n:1, note:"رواه الترمذي"},
+    {t:s + " على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد صلى الله عليه وسلم، وعلى ملة أبينا إبراهيم حنيفا مسلما وما كان من المشركين", n:1, note:"رواه أحمد"},
+    {t:"أعوذ بكلمات الله التامات من شر ما خلق", n:3, note:"لم يضره شيء — رواه مسلم"},
+    {t:"أستغفر الله وأتوب إليه", n:100, note:"كان النبي صلى الله عليه وسلم يستغفر الله في اليوم مائة مرة — متفق عليه"}
   ];
   if(!evening){
     list.push({t:"اللهم إني أسألك علما نافعا، ورزقا طيبا، وعملا متقبلا", n:1, note:"يقال بعد صلاة الفجر"});
+    list.push({t:"سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته", n:3, note:"رواه مسلم"});
+    list.push({t:"أصبحنا وأصبح الملك لله رب العالمين، اللهم إني أسألك خير هذا اليوم: فتحه، ونصره، ونوره، وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده", n:1, note:"رواه أبو داود"});
   } else {
-    list.push({t:"أعوذ بكلمات الله التامات من شر ما خلق", n:3, note:"لم تضره حمة تلك الليلة"});
+    list.push({t:"أمسينا وأمسى الملك لله رب العالمين، اللهم إني أسألك خير هذه الليلة: فتحها، ونصرها، ونورها، وبركتها، وهداها، وأعوذ بك من شر ما فيها وشر ما بعدها", n:1, note:"رواه أبو داود"});
   }
   return list;
 }
@@ -3066,7 +3079,10 @@ var ADHKAR = {
     {t:IKHLAS, n:1, note:"سورة الإخلاص — وبعد الفجر والمغرب ثلاثا"},
     {t:FALAQ, n:1, note:"سورة الفلق — وبعد الفجر والمغرب ثلاثا"},
     {t:NAS, n:1, note:"سورة الناس — وبعد الفجر والمغرب ثلاثا"},
-    {t:"اللهم أعني على ذكرك وشكرك وحسن عبادتك", n:1, note:"وصية النبي صلى الله عليه وسلم لمعاذ"}
+    {t:"اللهم أعني على ذكرك وشكرك وحسن عبادتك", n:1, note:"وصية النبي صلى الله عليه وسلم لمعاذ"},
+    {t:"اللهم إني أعوذ بك من الجبن، وأعوذ بك أن أرد إلى أرذل العمر، وأعوذ بك من فتنة الدنيا، وأعوذ بك من عذاب القبر", n:1, note:"كان النبي صلى الله عليه وسلم يتعوذ بهن دبر كل صلاة — رواه البخاري"},
+    {t:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، يحيي ويميت وهو على كل شيء قدير", n:10, note:"بعد صلاة الفجر والمغرب — رواه الترمذي"},
+    {t:"اللهم أجرني من النار", n:7, note:"بعد صلاة الفجر والمغرب — رواه أبو داود"}
   ]},
   sleep: {title:"أذكار قبل النوم", items:[
     {t:"باسمك اللهم أموت وأحيا", n:1, note:"متفق عليه"},
@@ -3081,6 +3097,29 @@ var ADHKAR = {
     {t:"الله أكبر", n:34, note:""},
     {t:"اللهم أسلمت نفسي إليك، وفوضت أمري إليك، ووجهت وجهي إليك، وألجأت ظهري إليك، رغبة ورهبة إليك، لا ملجأ ولا منجا منك إلا إليك. آمنت بكتابك الذي أنزلت، وبنبيك الذي أرسلت", n:1, note:"من قالها ثم مات من ليلته مات على الفطرة"},
     {t:"باسمك ربي وضعت جنبي وبك أرفعه، فإن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين", n:1, note:"متفق عليه"}
+  ]},
+  duas: {title:"الأدعية", items:[
+    {t:"الله أكبر، الله أكبر، الله أكبر، سبحان الذي سخر لنا هذا وما كنا له مقرنين، وإنا إلى ربنا لمنقلبون. اللهم إنا نسألك في سفرنا هذا البر والتقوى، ومن العمل ما ترضى. اللهم هون علينا سفرنا هذا واطو عنا بعده. اللهم أنت الصاحب في السفر والخليفة في الأهل. اللهم إني أعوذ بك من وعثاء السفر وكآبة المنظر وسوء المنقلب في المال والأهل", n:1, note:"دعاء السفر — رواه مسلم"},
+    {t:"بسم الله، توكلت على الله، ولا حول ولا قوة إلا بالله", n:1, note:"دعاء الخروج من المنزل — رواه أبو داود والترمذي"},
+    {t:"اللهم إني أسألك خير المولج وخير المخرج، بسم الله ولجنا، وبسم الله خرجنا، وعلى الله ربنا توكلنا", n:1, note:"دعاء دخول المنزل — رواه أبو داود"},
+    {t:"أعوذ بالله العظيم وبوجهه الكريم وسلطانه القديم من الشيطان الرجيم. بسم الله والصلاة والسلام على رسول الله، اللهم افتح لي أبواب رحمتك", n:1, note:"دعاء دخول المسجد — رواه مسلم وأبو داود"},
+    {t:"بسم الله والصلاة والسلام على رسول الله، اللهم إني أسألك من فضلك، اللهم اعصمني من الشيطان الرجيم", n:1, note:"دعاء الخروج من المسجد — رواه مسلم وابن ماجه"},
+    {t:"بسم الله، فإن نسي في أوله فليقل: بسم الله في أوله وآخره", n:1, note:"دعاء قبل الأكل — رواه أبو داود والترمذي"},
+    {t:"الحمد لله الذي أطعمني هذا ورزقنيه من غير حول مني ولا قوة", n:1, note:"دعاء بعد الأكل — رواه أبو داود والترمذي"},
+    {t:"اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضلع الدين وغلبة الرجال", n:1, note:"دعاء الهم والحزن — رواه البخاري"},
+    {t:"لا إله إلا الله العظيم الحليم، لا إله إلا الله رب العرش العظيم، لا إله إلا الله رب السماوات ورب الأرض ورب العرش الكريم", n:1, note:"دعاء الكرب — متفق عليه"},
+    {t:"اللهم اكفني بحلالك عن حرامك، وأغنني بفضلك عمن سواك", n:1, note:"دعاء قضاء الدين — رواه الترمذي"},
+    {t:"اللهم رب الناس، أذهب الباس، اشف أنت الشافي، لا شفاء إلا شفاؤك، شفاء لا يغادر سقما", n:1, note:"دعاء الشفاء — متفق عليه"},
+    {t:"أسأل الله العظيم رب العرش العظيم أن يشفيك", n:7, note:"عند زيارة المريض — رواه أبو داود والترمذي"},
+    {t:"رب ارحمهما كما ربياني صغيرا", n:1, note:"الدعاء للوالدين — من سورة الإسراء"},
+    {t:"رب اغفر لي ولوالدي وللمؤمنين يوم يقوم الحساب", n:1, note:"الدعاء للوالدين — من سورة إبراهيم"},
+    {t:"أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمدا عبده ورسوله، اللهم اجعلني من التوابين واجعلني من المتطهرين", n:1, note:"بعد الوضوء — رواه مسلم والترمذي"},
+    {t:"إنا لله وإنا إليه راجعون، اللهم أجرني في مصيبتي واخلف لي خيرا منها", n:1, note:"دعاء المصيبة — رواه مسلم"},
+    {t:"اللهم إنك عفو تحب العفو فاعف عني", n:1, note:"دعاء ليلة القدر — رواه الترمذي"},
+    {t:"ذهب الظمأ وابتلت العروق وثبت الأجر إن شاء الله", n:1, note:"دعاء الإفطار — رواه أبو داود"},
+    {t:"اللهم صيبا نافعا", n:1, note:"عند نزول المطر — رواه البخاري"},
+    {t:"سبحان الذي يسبح الرعد بحمده والملائكة من خيفته", n:1, note:"عند سماع الرعد — رواه مالك في الموطأ"},
+    {t:"اللهم لك الحمد أنت كسوتنيه، أسألك من خيره وخير ما صنع له، وأعوذ بك من شره وشر ما صنع له", n:1, note:"عند لبس ثوب جديد — رواه أبو داود والترمذي"}
   ]}
 };
 var adhkarState = {};
@@ -3091,30 +3130,44 @@ var currentGroup = "morning";
 function renderAdhkar(){
   var group = ADHKAR[currentGroup];
   var done = adhkarState[currentGroup];
-  var totalTaps = 0, doneTaps = 0, finished = 0;
-  group.items.forEach(function(item, i){
-    totalTaps += item.n;
-    doneTaps += Math.min(done[i], item.n);
-    if(done[i] >= item.n) finished++;
-  });
-  var pct = totalTaps ? Math.round(doneTaps / totalTaps * 100) : 0;
-  $("adhkarProgress").style.width = pct + "%";
-  $("adhkarProgressText").textContent = group.title + ": أتممت " + arNum(finished) + " من " +
-    arNum(group.items.length) + " أذكار (" + arNum(pct) + "٪) — اضغط على الذكر مع كل مرة تردده.";
+  /* الأدعية للقراءة بس: مفيش عداد ولا تقدم ولا ضغط على الكارت */
+  var isDuas = currentGroup === "duas";
+  $("adhkarProgressText").style.display = isDuas ? "none" : "";
+  $("adhkarProgressLine").style.display = isDuas ? "none" : "";
+  $("adhkarReset").style.display = isDuas ? "none" : "";
   var html = "";
-  group.items.forEach(function(item, i){
-    var remaining = Math.max(0, item.n - done[i]);
-    var isDone = remaining === 0;
-    html += '<button class="dhikr-item' + (isDone ? " done" : "") + '" type="button" data-index="' + i + '" ' +
-      'aria-label="' + (isDone ? "تم إتمام هذا الذكر" : "اضغط لعد مرة من هذا الذكر") + '">' +
-      '<span class="dhikr-text">' + esc(item.t) + '</span>' +
-      '<span class="dhikr-meta">' +
-        '<span class="dhikr-count">' + (isDone ? "✓ تم" : "المتبقي " + arNum(remaining) + " من " + arNum(item.n)) + '</span>' +
-        (item.note ? '<span class="dhikr-note">' + esc(item.note) + '</span>' : '') +
-      '</span>' +
-      '<span class="dhikr-bar"><i style="width:' + Math.round(Math.min(done[i], item.n) / item.n * 100) + '%"></i></span>' +
-    '</button>';
-  });
+  if(isDuas){
+    group.items.forEach(function(item){
+      html += '<article class="dhikr-item dua-item">' +
+        (item.note ? '<span class="dua-title">' + esc(item.note) + '</span>' : '') +
+        '<span class="dhikr-text">' + esc(item.t) + '</span>' +
+      '</article>';
+    });
+  } else {
+    var totalTaps = 0, doneTaps = 0, finished = 0;
+    group.items.forEach(function(item, i){
+      totalTaps += item.n;
+      doneTaps += Math.min(done[i], item.n);
+      if(done[i] >= item.n) finished++;
+    });
+    var pct = totalTaps ? Math.round(doneTaps / totalTaps * 100) : 0;
+    $("adhkarProgress").style.width = pct + "%";
+    $("adhkarProgressText").textContent = group.title + ": أتممت " + arNum(finished) + " من " +
+      arNum(group.items.length) + " أذكار (" + arNum(pct) + "٪) — اضغط على الذكر مع كل مرة تردده.";
+    group.items.forEach(function(item, i){
+      var remaining = Math.max(0, item.n - done[i]);
+      var isDone = remaining === 0;
+      html += '<button class="dhikr-item' + (isDone ? " done" : "") + '" type="button" data-index="' + i + '" ' +
+        'aria-label="' + (isDone ? "تم إتمام هذا الذكر" : "اضغط لعد مرة من هذا الذكر") + '">' +
+        '<span class="dhikr-text">' + esc(item.t) + '</span>' +
+        '<span class="dhikr-meta">' +
+          '<span class="dhikr-count">' + (isDone ? "✓ تم" : "المتبقي " + arNum(remaining) + " من " + arNum(item.n)) + '</span>' +
+          (item.note ? '<span class="dhikr-note">' + esc(item.note) + '</span>' : '') +
+        '</span>' +
+        '<span class="dhikr-bar"><i style="width:' + Math.round(Math.min(done[i], item.n) / item.n * 100) + '%"></i></span>' +
+      '</button>';
+    });
+  }
   /* The list is rebuilt on every tap; swapping the focused button out of
      the DOM is what used to throw the page back to the top. Keep the exact
      scroll position and hand focus to the rebuilt item without scrolling. */
@@ -3126,7 +3179,7 @@ function renderAdhkar(){
     var rebuilt = $("adhkarList").querySelector('[data-index="' + activeIndex + '"]');
     if(rebuilt) rebuilt.focus({preventScroll: true});
   }
-  $("adhkarList").querySelectorAll(".dhikr-item").forEach(function(el){
+  $("adhkarList").querySelectorAll("button.dhikr-item").forEach(function(el){
     el.addEventListener("click", function(){
       var i = +el.getAttribute("data-index");
       var item = ADHKAR[currentGroup].items[i];
