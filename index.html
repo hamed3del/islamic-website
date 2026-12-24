@@ -1792,7 +1792,7 @@ html[data-theme]{--sky-tint-pct:0%;--sky-tint-boost:0%;--cloud-mix:0%;
 <section class="panel" id="panel-quran" role="tabpanel" aria-labelledby="tab-quran">
   <div id="surahBrowser">
     <h2 class="section-title">المصحف والتلاوة</h2>
-    <p class="section-sub">اضغط أي سورة لتفتح لك كصفحة مصحف واقعية تقلبها بالسحب، واضغط أي آية للتفسير أو الاستماع أو المشاركة. والقراءة العادية بالتفسير الميسر والتلاوة موجودة من داخل صفحة المصحف.</p>
+    <p class="section-sub">اقرأ سور القرآن الكريم الـ١١٤ بخط واضح، مع التفسير الميسر وتلاوة صوتية بصوت قارئك المفضل، وابحث في الآيات.</p>
 
     <button class="bookmark-card" id="bookmarkCard" type="button">
       <span>
@@ -2001,7 +2001,6 @@ html[data-theme]{--sky-tint-pct:0%;--sky-tint-boost:0%;--cloud-mix:0%;
 <footer>
   <p class="amiri">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
   <p>تحسب مواقيت الصلاة فلكيا داخل الصفحة حسب مدينتك وطريقة الحساب المختارة، وقد تختلف دقيقة عن التقويم الرسمي لمدينتك. تقبل الله منا ومنكم صالح الأعمال.</p>
-  <p style="font-size:12px;opacity:.75">صفحات المصحف من مجمع الملك فهد لطباعة المصحف الشريف، وتفكيكها إلى آيات وكلمات من Quran.ws برخصة CC BY 4.0.</p>
   <p class="copyright">جميع الحقوق محفوظة لـ <span class="hamed">HAMED</span> ©</p>
 </footer>
 
@@ -3338,7 +3337,7 @@ function renderSurahGrid(filter){
   html += "</div>";
   preservingScroll(function(){ $("surahArea").innerHTML = html; });
   $("surahArea").querySelectorAll(".surah-card").forEach(function(card){
-    card.addEventListener("click", function(){ var n=+card.getAttribute("data-surah"); if(window.MataabMushaf) MataabMushaf.openSurah(n); else openSurah(n); });
+    card.addEventListener("click", function(){ openSurah(+card.getAttribute("data-surah")); });
   });
 }
 $("surahFilter").addEventListener("input", function(){ renderSurahGrid(this.value); });
@@ -3356,7 +3355,7 @@ function renderBookmark(){
 }
 $("bookmarkCard").addEventListener("click", function(){
   var bm = store("bookmark");
-  if(bm){ if(window.MataabMushaf) MataabMushaf.openAyah(bm.surah, bm.ayah); else openSurah(bm.surah, bm.ayah); }
+  if(bm){ openSurah(bm.surah, bm.ayah); }
 });
 
 /* Search in ayahs */
@@ -4919,6 +4918,5 @@ if(openedDedication){
   },{passive:true});
 })();
 </script>
-<script src="assets/mushaf.js?v=20261224c" defer></script>
 </body>
 </html>
