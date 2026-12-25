@@ -691,6 +691,19 @@ if(surahBrowser){
     return true;
   }
   function pageAyahs(idx){ return MD.pages[idx] || []; }
+  /* Bookmark glow centre on the printed ayah-number marker itself.
+     Measured from the page images across the whole mushaf: the
+     marker centre sits right of the last segment's left edge by an
+     amount that grows with that edge, and lower in its line band
+     the further down the page the line is. The old fixed
+     (left+2%, band centre) put the glow below/right of the number
+     near the top of a page and at a line end (An-Nisa 163). */
+  function bookmarkGlowPos(left, top, height){
+    return {
+      x: left + Math.min(2.8, 0.21 + left * 0.04),
+      y: top + height * (0.206 + top * 0.00528)
+    };
+  }
   function findAyahPage(n, ayah){
     var r = mushafRange(n);
     for(var idx = r[0]; idx <= r[1]; idx++){
@@ -1016,8 +1029,9 @@ if(surahBrowser){
         var glow = document.createElement("div");
         glow.className = "bookmark-glow";
         glow.setAttribute("aria-hidden", "true");
-        glow.style.left = (lr[0] + 2.0) + "%";
-        glow.style.top = (lr[1] + lr[3] / 2) + "%";
+        var gp = bookmarkGlowPos(lr[0], lr[1], lr[3]);
+        glow.style.left = gp.x + "%";
+        glow.style.top = gp.y + "%";
         host.appendChild(glow);
       }
     }
@@ -1788,11 +1802,10 @@ function openAyahMenu(s, ayah, btn){
         var glow2 = document.createElement("div");
         glow2.className = "bookmark-glow";
         glow2.setAttribute("aria-hidden", "true");
-        /* printed marker centre sits ~2% right of the segment's
-           left edge (split point between marker and next word) */
-        glow2.style.left = (parseFloat(lastSeg.style.left) + 2.0) + "%";
-        glow2.style.top = (parseFloat(lastSeg.style.top) +
-          parseFloat(lastSeg.style.height) / 2) + "%";
+        var gp2 = bookmarkGlowPos(parseFloat(lastSeg.style.left),
+          parseFloat(lastSeg.style.top), parseFloat(lastSeg.style.height));
+        glow2.style.left = gp2.x + "%";
+        glow2.style.top = gp2.y + "%";
         host2.appendChild(glow2);
       }
     }
@@ -2122,32 +2135,75 @@ function drawShareImage(s, ayah){
       var cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
       var ctx = cv.getContext("2d");
-      /* calm cream ground, one refined outer frame only — the
-         ornamented ayah itself is the hero, no inner box around it */
-      var grad = ctx.createRadialGradient(W/2, H*0.38, 120, W/2, H/2, W*0.72);
-      grad.addColorStop(0, "#fffaf0"); grad.addColorStop(1, "#f6e7c8");
-      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "#c9973f"; ctx.lineWidth = 3;
-      ctx.strokeRect(34, 34, W - 68, H - 68);
-      ctx.strokeStyle = "rgba(122,155,110,.75)"; ctx.lineWidth = 1.6;
-      ctx.strokeRect(48, 48, W - 96, H - 96);
-      [[34,34],[W-34,34],[34,H-34],[W-34,H-34]].forEach(function(p){
-        ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = "#c9973f"; ctx.fillRect(-9, -9, 18, 18);
-        ctx.fillStyle = "#fffaf0"; ctx.beginPath();
-        ctx.arc(0, 0, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      });
+      /* Hamed's reference design: flat cream ground, an ornate
+         band across the top carrying the surah name, the basmala
+         under it, then the ayah large with its printed marker.
+         The surah name lives in the band only (he objected to it
+         appearing twice); the bottom carries the ayah number. */
+      ctx.fillStyle = "#f7ecd9"; ctx.fillRect(0, 0, W, H);
       ctx.textAlign = "center"; ctx.direction = "rtl";
-      ctx.fillStyle = "#8a5a16";
-      ctx.font = "64px 'AlQalam', Amiri, serif";
-      ctx.fillText(cleanSurahName(s.name), W / 2, 132);
-      /* small eight-point divider under the surah name */
-      ctx.save(); ctx.translate(W/2, 168); ctx.strokeStyle = "#c9973f"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-150, 0); ctx.lineTo(-26, 0);
-      ctx.moveTo(26, 0); ctx.lineTo(150, 0); ctx.stroke();
-      ctx.rotate(Math.PI/4); ctx.strokeRect(-10, -10, 20, 20);
-      ctx.rotate(Math.PI/4); ctx.strokeRect(-10, -10, 20, 20);
+      var bandX = 64, bandY = 52, bandW = W - 128, bandH = 148;
+      var ink = "#8a5f2c";
+      ctx.strokeStyle = ink; ctx.lineWidth = 3;
+      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(bandX, bandY, bandW, bandH, 16); ctx.stroke(); }
+      else ctx.strokeRect(bandX, bandY, bandW, bandH);
+      ctx.lineWidth = 1.4;
+      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(bandX + 9, bandY + 9, bandW - 18, bandH - 18, 11); ctx.stroke(); }
+      else ctx.strokeRect(bandX + 9, bandY + 9, bandW - 18, bandH - 18);
+      /* ornate side panels: eye motif + rosette, mirrored */
+      function bandPanel(cx){
+        var cy = bandY + bandH / 2;
+        ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
+        /* eye outline */
+        ctx.beginPath();
+        ctx.moveTo(cx - 118, cy);
+        ctx.quadraticCurveTo(cx - 58, cy - 52, cx, cy);
+        ctx.quadraticCurveTo(cx - 58, cy + 52, cx - 118, cy);
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx - 58, cy, 17, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx - 58, cy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = ink; ctx.fill();
+        /* rosette */
+        ctx.beginPath(); ctx.arc(cx + 52, cy, 46, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + 52, cy, 38, 0, Math.PI * 2);
+        ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineWidth = 2;
+        for(var i = 0; i < 8; i++){
+          var a = i * Math.PI / 4;
+          ctx.beginPath();
+          ctx.ellipse(cx + 52 + Math.cos(a) * 20, cy + Math.sin(a) * 20,
+            13, 7, a, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(cx + 52, cy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = ink; ctx.fill();
+        /* small dots + corner triangles */
+        [[-118,-46],[-118,46],[118,-46],[118,46]].forEach(function(p){
+          ctx.beginPath(); ctx.arc(cx + p[0], cy + p[1], 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = ink; ctx.fill();
+        });
+        ctx.restore();
+      }
+      bandPanel(bandX + 190);
+      ctx.save();
+      ctx.translate(W, 0); ctx.scale(-1, 1);
+      bandPanel(bandX + 190);
       ctx.restore();
+      /* dividers between panels and the name */
+      ctx.strokeStyle = ink; ctx.lineWidth = 2;
+      [bandX + 348, W - bandX - 348].forEach(function(x){
+        ctx.beginPath(); ctx.moveTo(x, bandY + 14); ctx.lineTo(x, bandY + bandH - 14); ctx.stroke();
+      });
+      ctx.fillStyle = "#241a10";
+      ctx.font = "76px 'AlQalam', Amiri, serif";
+      ctx.fillText(cleanSurahName(s.name), W / 2, bandY + bandH / 2 + 30);
+      /* basmala under the band (not for At-Tawba; in the Douri
+         numbering Al-Fatiha 1 is «الحمد لله» so it shows there too) */
+      var showBasmala = s.n !== 9;
+      if(showBasmala){
+        ctx.fillStyle = "#a07a45";
+        ctx.font = "66px 'Amiri Quran', Amiri, serif";
+        ctx.fillText("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", W / 2, bandY + bandH + 118);
+      }
 
       var pieces = [];
       crops.forEach(function(c, i){
@@ -2174,10 +2230,11 @@ function drawShareImage(s, ayah){
            cream ground (multiply) so no crop edges show */
         var blockL = Math.min.apply(null, pieces.map(function(p){ return p.relX; }));
         var blockR = Math.max.apply(null, pieces.map(function(p){ return p.relX + p.relW; }));
-        var maxW = W - 220, maxH = H - 355, gap = 10;
+        var ayahTop = showBasmala ? 372 : 262;
+        var maxW = W - 180, maxH = H - ayahTop - 132, gap = 10;
         /* cap the upscale so short ayat stay sharp instead of
            blowing a small crop up into a pixelated giant */
-        var scale = Math.min(3.4,
+        var scale = Math.min(4.2,
           maxW / ((blockR - blockL) / 100 * pieces[0].img.naturalWidth));
         var sumH = pieces.reduce(function(a, p){ return a + p.sh; }, 0);
         if(sumH * scale + gap * (pieces.length - 1) > maxH){
@@ -2186,7 +2243,7 @@ function drawShareImage(s, ayah){
         var totalH = sumH * scale + gap * (pieces.length - 1);
         var blockW = (blockR - blockL) / 100 * pieces[0].img.naturalWidth * scale;
         var originX = (W - blockW) / 2;
-        var y = Math.max(200, (H - totalH) / 2 + 22);
+        var y = ayahTop + Math.max(0, (H - 132 - ayahTop - totalH) / 2);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         pieces.forEach(function(p){
@@ -2235,21 +2292,28 @@ function drawShareImage(s, ayah){
         });
         if(line) lines.push(line);
         var lh = size * 1.95;
-        var ty = H / 2 - (lines.length - 1) * lh / 2 + size * 0.35;
+        var ty = (showBasmala ? 372 : 262) +
+          Math.max(60, (H - 132 - (showBasmala ? 372 : 262) - lines.length * lh) / 2) +
+          size * 0.35;
         lines.forEach(function(l){ ctx.fillText(l, W / 2, ty); ty += lh; });
       }
 
+      /* bottom: ayah number only (surah name is in the band) */
       ctx.fillStyle = "#5c7a54";
       ctx.font = "52px 'AlQalam', Amiri, serif";
-      ctx.fillText(ayahRef(s, ayah), W / 2, H - 78);
+      ctx.fillText("الآية " + arN(ayah), W / 2, H - 72);
       if(logo){
-        var w2 = 78;
+        /* Mataab logo, bottom corner on a soft white tile so it
+           reads against the cream ground */
+        var w2 = 104, lx = 58, ly = H - 52 - w2;
         ctx.save();
         ctx.beginPath();
-        if(ctx.roundRect) ctx.roundRect(66, H - 66 - w2, w2, w2, 20);
-        else ctx.rect(66, H - 66 - w2, w2, w2);
+        if(ctx.roundRect) ctx.roundRect(lx, ly, w2, w2, 24);
+        else ctx.rect(lx, ly, w2, w2);
+        ctx.fillStyle = "rgba(255,252,244,.92)"; ctx.fill();
+        ctx.strokeStyle = "rgba(138,95,44,.45)"; ctx.lineWidth = 2; ctx.stroke();
         ctx.clip();
-        ctx.drawImage(logo, 66, H - 66 - w2, w2, w2);
+        ctx.drawImage(logo, lx, ly, w2, w2);
         ctx.restore();
       }
       return cv;
