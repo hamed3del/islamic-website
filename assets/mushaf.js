@@ -1105,7 +1105,9 @@ if(surahBrowser){
       return idx >= 3 && idx <= 523;
     }
     function clampPan(){
-      var w = pageEl.clientWidth || 1, h = pageEl.clientHeight || 1;
+      var f = frame();
+      var w = (f && f.clientWidth) || pageEl.clientWidth || 1;
+      var h = (f && f.clientHeight) || pageEl.clientHeight || 1;
       zoom.tx = Math.min(0, Math.max(w - w * zoom.s, zoom.tx));
       zoom.ty = Math.min(0, Math.max(h - h * zoom.s, zoom.ty));
       if(zoom.s <= 1){ zoom.s = 1; zoom.tx = 0; zoom.ty = 0; }
@@ -1252,7 +1254,7 @@ if(surahBrowser){
       }else if(ids.length === 1){
         mode = null;
         start = {x:cx, y:cy, t0:Date.now(),
-                 tx:zoom.tx, ty:zoom.ty, w:pageEl.clientWidth || 1};
+                 tx:zoom.tx, ty:zoom.ty, w:(frame() && frame().clientWidth) || pageEl.clientWidth || 1};
       }
     }
     function gestureMove(id, cx, cy, prevent){
@@ -1263,7 +1265,7 @@ if(surahBrowser){
         var a = pointers[ids[0]], b = pointers[ids[1]];
         var dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
         var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-        var rect = pageEl.getBoundingClientRect();
+        var rect = (frame() || pageEl).getBoundingClientRect();
         var s = Math.min(4, Math.max(1, start.s * dist / start.dist));
         /* keep the page point that was under the fingers' midpoint
            under the midpoint as it moves */
@@ -1322,7 +1324,7 @@ if(surahBrowser){
           var id = Object.keys(pointers)[0];
           mode = zoom.s > 1.01 ? "pan" : null;
           start = {x:pointers[id].x, y:pointers[id].y, t0:Date.now(),
-                   tx:zoom.tx, ty:zoom.ty, w:pageEl.clientWidth || 1};
+                   tx:zoom.tx, ty:zoom.ty, w:(frame() && frame().clientWidth) || pageEl.clientWidth || 1};
           suppressClickUntil = Date.now() + 500;
         }
         return;
@@ -1358,6 +1360,39 @@ if(surahBrowser){
     });
     pageEl.addEventListener("pointercancel", function(e){
       if(e.pointerType !== "touch") gestureUp(e.pointerId, e.clientX, true);
+    });
+    /* desktop/laptop: mouse wheel zooms around the cursor,
+       double-click toggles zoom, arrow keys turn pages
+       (RTL: left = next, right = previous), Escape closes */
+    function zoomAt(cx, cy, s){
+      var rect = (frame() || pageEl).getBoundingClientRect();
+      s = Math.min(4, Math.max(1, s));
+      var px = (cx - rect.left - zoom.tx) / zoom.s;
+      var py = (cy - rect.top - zoom.ty) / zoom.s;
+      zoom.s = s;
+      zoom.tx = cx - rect.left - px * s;
+      zoom.ty = cy - rect.top - py * s;
+      applyZoom();
+    }
+    pageEl.addEventListener("wheel", function(e){
+      if(!mushaf.surah || animating) return;
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, zoom.s * Math.exp(-e.deltaY * 0.0016));
+      if(zoom.s <= 1.01) animateZoom(1, 0, 0);
+    }, {passive:false});
+    pageEl.addEventListener("dblclick", function(e){
+      if(!mushaf.surah || animating) return;
+      e.preventDefault();
+      if(zoom.s > 1.01) animateZoom(1, 0, 0);
+      else zoomAt(e.clientX, e.clientY, 2);
+    });
+    document.addEventListener("keydown", function(e){
+      if(!mushafView.classList.contains("show")) return;
+      var t = e.target;
+      if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+      if(e.key === "ArrowLeft"){ e.preventDefault(); mushafGo(1); }
+      else if(e.key === "ArrowRight"){ e.preventDefault(); mushafGo(-1); }
+      else if(e.key === "Escape"){ closeMushaf(); }
     });
     pageEl.addEventListener("touchstart", function(e){
       for(var i = 0; i < e.changedTouches.length; i++){

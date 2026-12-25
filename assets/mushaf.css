@@ -1369,3 +1369,35 @@ body.pv-mushaf-full .mushaf-view.show{left:0;right:0;width:100%;margin:0}
 .pv-popup-bg{background:transparent;pointer-events:none}
 .pv-popup{pointer-events:auto}
 .pv-grab-wrap{touch-action:none;user-select:none;-webkit-user-select:none}
+
+/* website desktop/laptop: the mushaf page keeps its true printed
+   proportions (690x984) centred on wide screens instead of being
+   stretched across the whole window (Hamed, laptop screenshot).
+   Page height = viewport minus top bar (49px) and bottom bar (53px).
+   Mobile widths are untouched. */
+@media (min-width:701px){
+  .mushaf-view.show{
+    --mpw:min(100vw, calc((100dvh - 102px) * 0.70122));
+    background:linear-gradient(180deg,#f3ecd9,#ece0c4);
+  }
+  .mushaf-page.real{background:transparent}
+  .mushaf-real-frame{
+    width:var(--mpw);height:100%;margin-inline:auto;
+    box-shadow:0 0 70px rgba(90,70,50,.35);
+  }
+  .mushaf-topbar{padding-inline:max(12px, calc((100vw - var(--mpw)) / 2 + 12px))}
+  .mushaf-tools{width:var(--mpw);margin-inline:auto}
+  .mushaf-tafsir{inset-inline:max(10px, calc((100vw - var(--mpw)) / 2 + 10px))}
+  .mushaf-zoom-reset{inset-inline-end:max(14px, calc((100vw - var(--mpw)) / 2 + 14px))}
+  /* sheets: centred column instead of full window width */
+  .pv-sheet{
+    left:50%;right:auto;width:min(640px,100vw);
+    transform:translateX(-50%);animation:none;
+    border-radius:28px 28px 0 0;
+  }
+}
+/* the background-shapes layer copied from the beta has no styling
+   on the website, so it sat as an invisible block after the footer
+   and left a huge empty band under it (Hamed, laptop screenshot).
+   The website body pattern already serves the sections. */
+.pv-shape-layer{display:none!important}
