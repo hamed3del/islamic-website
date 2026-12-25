@@ -2060,6 +2060,11 @@ function cleanSharePiece(img, c){
     if(edgeB && frac < 0.75 && st.by0 > zy1 - 16) return;
     if((edgeL || edgeR) && frac < 0.75 && !ml && (st.bx1 < zx0 + 14 || st.bx0 > zx1 - 14)) return;
     if(st.by1 < zy0 + 2 || st.by0 > zy1 - 2) return;
+    /* small dots/fragments touching the expanded crop's top or
+       bottom edge are the neighbouring lines' diacritics/tops
+       (At-Tawba 129 showed dots under the ayah) — never keep them */
+    if(edgeB && area <= 60 && st.by0 > oy1 - 6 && !ml) return;
+    if(edgeT && area <= 60 && st.by1 < oy0 + 6 && !ml) return;
     if(st.by0 < oy0 && st.by1 - oy0 <= 14 && frac < 0.85 && !ml) return;
     if(st.by1 > oy1 && oy1 - st.by0 <= 14 && frac < 0.85 && !ml) return;
     var smallNear = area <= 45 && st.bx0 >= zx0 - 2 && st.bx1 <= zx1 + 2 &&
@@ -2105,9 +2110,12 @@ function drawShareImage(s, ayah){
   var pageLoads = crops.map(function(c){
     return window.__mushafPageData(c.page).then(loadImg);
   });
-  return Promise.all(pageLoads.concat([loadImg(window.PV_LOGO || "assets/mataab-logo.png")]))
+  var fontReady = (document.fonts && document.fonts.load)
+    ? document.fonts.load("64px 'AlQalam'").catch(function(){})
+    : Promise.resolve();
+  return Promise.all(pageLoads.concat([loadImg(window.PV_LOGO || "assets/mataab-logo.png"), fontReady]))
     .then(function(imgs){
-      var logo = imgs[imgs.length - 1];
+      var logo = imgs[crops.length];
       /* long ayat get a taller card so the text stays large
          and clear instead of shrinking into the 900px frame */
       var W = 1350, H = crops.length > 6 ? 1500 : crops.length > 4 ? 1150 : 900;
@@ -2131,7 +2139,7 @@ function drawShareImage(s, ayah){
       });
       ctx.textAlign = "center"; ctx.direction = "rtl";
       ctx.fillStyle = "#8a5a16";
-      ctx.font = "700 58px 'Aref Ruqaa', Amiri, serif";
+      ctx.font = "64px 'AlQalam', Amiri, serif";
       ctx.fillText(cleanSurahName(s.name), W / 2, 132);
       /* small eight-point divider under the surah name */
       ctx.save(); ctx.translate(W/2, 168); ctx.strokeStyle = "#c9973f"; ctx.lineWidth = 2;
@@ -2232,7 +2240,7 @@ function drawShareImage(s, ayah){
       }
 
       ctx.fillStyle = "#5c7a54";
-      ctx.font = "700 44px 'Aref Ruqaa', Tajawal, sans-serif";
+      ctx.font = "52px 'AlQalam', Amiri, serif";
       ctx.fillText(ayahRef(s, ayah), W / 2, H - 78);
       if(logo){
         var w2 = 78;
@@ -2252,8 +2260,8 @@ window.__pvDrawShareImage = drawShareImage;
 window.__pvAyahPageCrops = ayahPageCrops;
 function openShareSheet(s, ayah, hafsAyah){
   openSheet(
-    '<h3>مشاركة الآية</h3>' +
-    '<div class="sheet-ref">' + esc(ayahRef(s, ayah)) + '</div>' +
+    '<h3 class="share-title">مشاركة الآية</h3>' +
+    '<div class="sheet-ref share-ref">' + esc(ayahRef(s, ayah)) + '</div>' +
     '<div class="share-img-wrap"><img id="shareImg" alt="صورة الآية للمشاركة" /></div>' +
     '<div class="share-actions">' +
       '<button type="button" id="shareSave">حفظ الصورة</button>' +
