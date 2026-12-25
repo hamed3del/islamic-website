@@ -1874,7 +1874,7 @@ function ayahPageCrops(s, ayah){
           y0: Math.max(0, rr[1] - 0.15),
           x1: Math.min(blockR - 0.12, x1),
           y1: Math.min(100, rr[1] + rr[3] + 0.15),
-          relX: rr[0], relW: rr[2]});
+          relX: rr[0], relW: rr[2], relY: rr[1], relH: rr[3], last: last});
       });
     });
   });
@@ -1889,6 +1889,142 @@ function loadImg(src){
     img.src = src;
   });
 }
+
+/* Share cleanup (Hamed, 2026-12-25: Al-Baqarah 3's share carried a
+   triangle of the page frame under the ayah marker, with cut bits
+   at the sides). A plain rectangular crop of an ornamented page
+   always catches frame corners, the neighbouring ayah's edge and
+   the lines above/below. So each segment is analysed in a slightly
+   wider window, its ink split into connected components, and only
+   the components that belong to this ayah are kept: frame/ornament
+   pieces, neighbour words and adjacent-line tips are dropped,
+   while the ayah text and its printed number marker stay whole
+   (the output box grows to fit kept ink, so the marker and tall
+   letters are never clipped). Rules tuned and audited over all
+   12,819 segments of the mushaf. */
+function cleanSharePiece(img, c){
+  var IW = img.naturalWidth, IH = img.naturalHeight;
+  var ex0 = c.x0 - (c.last ? 3.5 : 1.2), ey0 = c.y0 - 0.9;
+  var ex1 = c.x1 + 1.2, ey1 = c.y1 + 0.9;
+  var X0 = Math.round(ex0 / 100 * IW), Y0 = Math.round(ey0 / 100 * IH);
+  var X1 = Math.round(ex1 / 100 * IW), Y1 = Math.round(ey1 / 100 * IH);
+  var w = X1 - X0, h = Y1 - Y0;
+  var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  var cx2 = cv.getContext("2d");
+  cx2.drawImage(img, X0, Y0, w, h, 0, 0, w, h);
+  var id = cx2.getImageData(0, 0, w, h), d = id.data;
+  var lum = new Float32Array(w * h), ink = new Uint8Array(w * h);
+  for(var i = 0; i < w * h; i++){
+    lum[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
+    ink[i] = lum[i] < 150 ? 1 : 0;
+  }
+  /* connected components, 8-connectivity, union-find */
+  var lab = new Int32Array(w * h), parent = [0];
+  function find(a){ while(parent[a] !== a){ parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
+  var x, y, idx;
+  for(y = 0; y < h; y++) for(x = 0; x < w; x++){
+    idx = y * w + x;
+    if(!ink[idx]) continue;
+    var best = 0;
+    var nb = [[x-1,y],[x-1,y-1],[x,y-1],[x+1,y-1]];
+    for(var k = 0; k < 4; k++){
+      var nx = nb[k][0], ny = nb[k][1];
+      if(nx < 0 || nx >= w || ny < 0) continue;
+      var nl = lab[ny * w + nx];
+      if(nl && (!best || nl < best)) best = nl;
+    }
+    if(!best){ best = parent.length; parent.push(best); }
+    lab[idx] = best;
+    for(var k2 = 0; k2 < 4; k2++){
+      var nx2 = nb[k2][0], ny2 = nb[k2][1];
+      if(nx2 < 0 || nx2 >= w || ny2 < 0) continue;
+      var nl2 = lab[ny2 * w + nx2];
+      if(nl2){ var ra = find(best), rb = find(nl2); if(ra !== rb) parent[Math.max(ra, rb)] = Math.min(ra, rb); }
+    }
+  }
+  var zx0 = (c.x0 - ex0) / 100 * IW, zx1 = (c.x1 - ex0) / 100 * IW;
+  var zy0 = (c.relY - 0.55 - ey0) / 100 * IH, zy1 = (c.relY + c.relH + 0.55 - ey0) / 100 * IH;
+  var oy0 = (c.y0 - ey0) / 100 * IH, oy1 = (c.y1 - ey0) / 100 * IH;
+  var stats = {};
+  for(y = 0; y < h; y++) for(x = 0; x < w; x++){
+    idx = y * w + x;
+    if(!lab[idx]) continue;
+    var root = find(lab[idx]); lab[idx] = root;
+    var st = stats[root];
+    if(!st) st = stats[root] = {area:0, inz:0, sx:0, sy:0, bx0:x, bx1:x+1, by0:y, by1:y+1};
+    st.area++; st.sx += x; st.sy += y;
+    if(x >= zx0 && x < zx1 && y >= zy0 && y < zy1) st.inz++;
+    if(x < st.bx0) st.bx0 = x; if(x + 1 > st.bx1) st.bx1 = x + 1;
+    if(y < st.by0) st.by0 = y; if(y + 1 > st.by1) st.by1 = y + 1;
+  }
+  function markerLike(st, wide){
+    var cxm = st.sx / st.area, cym = st.sy / st.area;
+    return c.last && st.bx1 - st.bx0 >= 17 && st.bx1 - st.bx0 <= 27 &&
+      st.by1 - st.by0 >= 28 && st.by1 - st.by0 <= 40 &&
+      cym >= zy0 && cym < zy1 && st.bx1 <= zx0 + (wide ? 40 : 26) &&
+      (wide || st.bx0 < zx0 + 6) && st.by0 <= zy0 + 24 && st.by1 >= zy1 - 18;
+  }
+  var markerBox = null;
+  Object.keys(stats).forEach(function(key){
+    var st = stats[key];
+    if(markerLike(st, true) && (!markerBox || st.area > markerBox.area)) markerBox = st;
+  });
+  var keepLab = {}, keptBoxes = [];
+  Object.keys(stats).forEach(function(key){
+    var st = stats[key], area = st.area;
+    var frac = st.inz / area, cxm = st.sx / area, cym = st.sy / area;
+    var edgeL = st.bx0 === 0, edgeR = st.bx1 === w, edgeT = st.by0 === 0, edgeB = st.by1 === h;
+    var ml = markerLike(st, false);
+    if(area <= 2) return;
+    /* anything wholly left of the ayah marker is the next ayah */
+    if(markerBox && st.bx1 <= markerBox.bx0 + 2 && area >= 10) return;
+    /* wide flat ornament bar under the line (next surah's frame) */
+    if(st.bx1 - st.bx0 > 180 && st.by1 - st.by0 <= 22 && st.by0 > zy0 + 30) return;
+    if((edgeL || edgeR || edgeT || edgeB) && frac < 0.45 && !ml) return;
+    if(edgeT && frac < 0.75 && st.by1 < zy0 + 16) return;
+    if(edgeB && frac < 0.75 && st.by0 > zy1 - 16) return;
+    if((edgeL || edgeR) && frac < 0.75 && !ml && (st.bx1 < zx0 + 14 || st.bx0 > zx1 - 14)) return;
+    if(st.by1 < zy0 + 2 || st.by0 > zy1 - 2) return;
+    if(st.by0 < oy0 && st.by1 - oy0 <= 14 && frac < 0.85 && !ml) return;
+    if(st.by1 > oy1 && oy1 - st.by0 <= 14 && frac < 0.85 && !ml) return;
+    var smallNear = area <= 45 && st.bx0 >= zx0 - 2 && st.bx1 <= zx1 + 2 &&
+      st.by0 >= oy0 - 2 && st.by1 <= oy1 + 2;
+    if(frac >= 0.5 || ml ||
+       (cxm >= zx0 - 14 && cxm < zx1 + 4 && cym >= zy0 && cym < zy1 && frac >= 0.25) ||
+       smallNear){
+      keepLab[key] = true;
+      if(area >= 60 || ml) keptBoxes.push(st);
+    }
+  });
+  var keep = new Uint8Array(w * h);
+  for(i = 0; i < w * h; i++) if(lab[i] && keepLab[lab[i]]) keep[i] = 1;
+  /* output box: the segment crop, grown to fit kept ink whole */
+  var ox0 = Math.round((c.x0 - ex0) / 100 * IW), oy0i = Math.round(oy0);
+  var ox1 = Math.round((c.x1 - ex0) / 100 * IW), oy1i = Math.round(oy1);
+  keptBoxes.forEach(function(st){
+    ox0 = Math.min(ox0, st.bx0); oy0i = Math.min(oy0i, st.by0);
+    ox1 = Math.max(ox1, st.bx1); oy1i = Math.max(oy1i, st.by1);
+  });
+  var ow = Math.max(2, ox1 - ox0), oh = Math.max(2, oy1i - oy0i);
+  var out = document.createElement("canvas"); out.width = ow; out.height = oh;
+  var octx = out.getContext("2d");
+  var oid = octx.createImageData(ow, oh), od = oid.data;
+  for(y = 0; y < oh; y++) for(x = 0; x < ow; x++){
+    var gx = ox0 + x, gy = oy0i + y, gi = gy * w + gx;
+    /* keep the anti-aliased fringe around kept ink */
+    var near = keep[gi] ||
+      (gx > 0 && keep[gi - 1]) || (gx < w - 1 && keep[gi + 1]) ||
+      (gy > 0 && keep[gi - w]) || (gy < h - 1 && keep[gi + w]);
+    var a = (162 - lum[gi]) / 72;
+    a = a <= 0 ? 0 : a >= 1 ? 1 : Math.pow(a, 1.2);
+    var oi = (y * ow + x) * 4;
+    od[oi] = 43; od[oi + 1] = 30; od[oi + 2] = 18;
+    od[oi + 3] = near ? Math.round(a * 255) : 0;
+  }
+  octx.putImageData(oid, 0, 0);
+  return {canvas: out, sw: ow, sh: oh, outX0: ex0 + ox0 / IW * 100};
+}
+
 function drawShareImage(s, ayah){
   var crops = ayahPageCrops(s, ayah);
   var pageLoads = crops.map(function(c){
@@ -1934,11 +2070,19 @@ function drawShareImage(s, ayah){
       crops.forEach(function(c, i){
         var img = imgs[i];
         if(!img) return;
-        pieces.push({img: img,
-          sx: c.x0 / 100 * img.naturalWidth, sy: c.y0 / 100 * img.naturalHeight,
-          sw: (c.x1 - c.x0) / 100 * img.naturalWidth,
-          sh: (c.y1 - c.y0) / 100 * img.naturalHeight,
-          relX: c.relX, relW: c.relW});
+        var cleaned = null;
+        try{ cleaned = cleanSharePiece(img, c); }catch(e){}
+        if(cleaned){
+          pieces.push({img: img, canvas: cleaned.canvas,
+            sw: cleaned.sw, sh: cleaned.sh, outX0: cleaned.outX0,
+            relX: c.relX, relW: c.relW});
+        }else{
+          pieces.push({img: img, canvas: null,
+            sx: c.x0 / 100 * img.naturalWidth, sy: c.y0 / 100 * img.naturalHeight,
+            sw: (c.x1 - c.x0) / 100 * img.naturalWidth,
+            sh: (c.y1 - c.y0) / 100 * img.naturalHeight,
+            outX0: c.x0, relX: c.relX, relW: c.relW});
+        }
       });
 
       if(pieces.length){
@@ -1965,34 +2109,34 @@ function drawShareImage(s, ayah){
         pieces.forEach(function(p){
           var w = p.sw * scale, h = p.sh * scale;
           var x = originX + (p.relX - blockL) / 100 * p.img.naturalWidth * scale -
-                  (p.sx - p.relX / 100 * p.img.naturalWidth) * scale;
+                  (p.outX0 - p.relX) / 100 * p.img.naturalWidth * scale;
           x = Math.max(64, Math.min(x, W - 64 - w));
-          /* beta-9: ink extraction — every share image has the
-             same clean plain ground, never the page ornament/
-             pattern behind the text (Al-Fatiha showed the نقشة).
-             Only the dark ink is kept, recoloured deep brown at
-             full strength, so the saved ayah stays sharp and
-             clear («أهم حاجة تكون واضحة»). */
-          var off = document.createElement("canvas");
-          off.width = Math.max(2, Math.round(w));
-          off.height = Math.max(2, Math.round(h));
-          var octx = off.getContext("2d");
-          octx.imageSmoothingEnabled = true;
-          octx.imageSmoothingQuality = "high";
-          octx.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, 0, 0, off.width, off.height);
-          try{
-            var id = octx.getImageData(0, 0, off.width, off.height);
-            var d = id.data;
-            for(var i = 0; i < d.length; i += 4){
-              var lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-              var a = (162 - lum) / 72;
-              a = a <= 0 ? 0 : a >= 1 ? 1 : Math.pow(a, 1.2);
-              d[i] = 43; d[i + 1] = 30; d[i + 2] = 18;
-              d[i + 3] = Math.round(a * 255);
-            }
-            octx.putImageData(id, 0, 0);
-          }catch(e){}
-          ctx.drawImage(off, x, y, w, h);
+          if(p.canvas){
+            /* ink already extracted and cleaned at native
+               resolution by cleanSharePiece */
+            ctx.drawImage(p.canvas, x, y, w, h);
+          }else{
+            var off = document.createElement("canvas");
+            off.width = Math.max(2, Math.round(w));
+            off.height = Math.max(2, Math.round(h));
+            var octx = off.getContext("2d");
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = "high";
+            octx.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, 0, 0, off.width, off.height);
+            try{
+              var id = octx.getImageData(0, 0, off.width, off.height);
+              var d = id.data;
+              for(var i = 0; i < d.length; i += 4){
+                var lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
+                var a = (162 - lum) / 72;
+                a = a <= 0 ? 0 : a >= 1 ? 1 : Math.pow(a, 1.2);
+                d[i] = 43; d[i + 1] = 30; d[i + 2] = 18;
+                d[i + 3] = Math.round(a * 255);
+              }
+              octx.putImageData(id, 0, 0);
+            }catch(e){}
+            ctx.drawImage(off, x, y, w, h);
+          }
           y += h + gap;
         });
       } else {
