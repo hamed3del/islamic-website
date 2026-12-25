@@ -869,13 +869,12 @@ html[data-mode="dark"] .md-head h3{color:#f6dfae}
 
 /* ===== beta-5 fixes ===== */
 
-/* 1) Bookmark: glowing ring on the printed ayah number only */
+/* 1) Bookmark: the printed ayah number lit only, no ring */
 .mushaf-real .ayah-rect.bookmarked{box-shadow:none}
 .bookmark-glow{
   position:absolute;z-index:65;pointer-events:none;
   width:26px;height:26px;transform:translate(-50%,-50%);
   border-radius:50%;
-  border:2px solid rgba(217,164,65,.95);
   background:radial-gradient(circle,rgba(255,214,120,.55) 0%,rgba(255,214,120,.28) 55%,rgba(255,214,120,0) 78%);
   box-shadow:0 0 10px 3px rgba(240,194,100,.75),0 0 22px 7px rgba(240,194,100,.4),
     inset 0 0 8px rgba(255,225,150,.8);
@@ -1100,10 +1099,9 @@ body.pv-scrolling .ramadan-card .rc-lantern svg{animation-play-state:paused}
   box-shadow:0 1px 7px rgba(8,14,34,.5),0 0 8px rgba(240,194,100,.55);
 }
 
-/* 5) Bookmark: the number itself lit, no big halo circle around it */
+/* 5) Bookmark: the number itself lit only, no circle/ring around it */
 .bookmark-glow{
   width:17px;height:17px;
-  border:1.5px solid rgba(240,194,100,.95);
   background:radial-gradient(circle,rgba(255,220,140,.75) 0%,rgba(255,214,120,.38) 62%,rgba(255,214,120,0) 100%);
   box-shadow:0 0 5px 1px rgba(240,194,100,.65);
   animation:bmGlowSoft 2.2s ease-in-out infinite;
