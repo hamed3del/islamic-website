@@ -3370,6 +3370,9 @@ $("surahFilter").addEventListener("input", function(){ renderSurahGrid(this.valu
 
 /* Bookmark */
 function renderBookmark(){
+  /* mushaf bookmark (pv_bookmark) owns the card when present */
+  try{ if(localStorage.getItem("pv_bookmark") && window.__mataabBookmarkCard){
+    window.__mataabBookmarkCard(); return; } }catch(e){}
   var bm = store("bookmark");
   if(bm && surahList){
     var s = surahList[bm.surah - 1];
@@ -5052,6 +5055,6 @@ if(openedDedication){
 <script src="assets/mushaf-logo.js"></script>
 <script src="assets/mushaf-tafsir-sample.js"></script>
 <script src="assets/mushaf-douri-data.js"></script>
-<script src="assets/mushaf.js?v=20261226a"></script>
+<script src="assets/mushaf.js?v=20261226b"></script>
 </body>
 </html>

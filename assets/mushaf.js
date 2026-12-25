@@ -1062,7 +1062,18 @@ if(surahBrowser){
     mushafView.classList.remove("show");
     document.body.classList.remove("pv-mushaf-full");
     surahBrowser.style.display = "";
+    if(window.__mataabBookmarkCard) window.__mataabBookmarkCard();
   }
+  /* return-to-bookmark: the «أكمل من حيث توقفت» card opens the
+     mushaf page of the saved ayah, highlighted */
+  window.__mataabOpenBookmark = function(){
+    var bm = null;
+    try{ bm = JSON.parse(localStorage.getItem("pv_bookmark") || "null"); }catch(e){}
+    if(!bm) return false;
+    var hafs = bm.printed ? window.__printedToHafs(bm.surah, bm.ayah) : bm.ayah;
+    openMushaf(bm.surah, hafs, true);
+    return true;
+  };
   $("mushafBack").addEventListener("click", closeMushaf);
   var mtClose = document.createElement("button");
   mtClose.className = "mt-btn"; mtClose.type = "button"; mtClose.id = "mtClose";
@@ -1620,6 +1631,34 @@ $("pvSheetBg").addEventListener("click", closeSheet);
 function loadBookmark(){
   try{ return JSON.parse(localStorage.getItem("pv_bookmark") || "null"); }catch(e){ return null; }
 }
+/* The bookmark card in the Quran section follows the mushaf
+   bookmark (pv_bookmark), so returning is one visible tap:
+   «أكمل من حيث توقفت — سورة كذا، الآية كذا». */
+window.__mataabBookmarkCard = function(){
+  var card = document.getElementById("bookmarkCard");
+  if(!card) return;
+  var bm = loadBookmark();
+  if(bm && window.QURAN_DATA && window.QURAN_DATA[bm.surah - 1]){
+    var where = document.getElementById("bookmarkWhere");
+    var name = window.QURAN_DATA[bm.surah - 1].name.replace(/^سورة\s+/, "");
+    if(where) where.textContent = "سورة " + name + " — الآية " +
+      String(bm.ayah).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; });
+    card.classList.add("show");
+  } else if(bm){
+    card.classList.add("show");
+  }
+};
+document.addEventListener("click", function(e){
+  var card = e.target.closest ? e.target.closest("#bookmarkCard") : null;
+  if(!card) return;
+  if(loadBookmark() && window.__mataabOpenBookmark){
+    e.stopPropagation(); e.preventDefault();
+    window.__mataabOpenBookmark();
+  }
+}, true);
+if(document.readyState === "loading")
+  document.addEventListener("DOMContentLoaded", window.__mataabBookmarkCard);
+else window.__mataabBookmarkCard();
 
 var TAFSIRS = [
   {id:"muyassar", name:"التفسير الميسر"},
@@ -1734,6 +1773,7 @@ function openAyahMenu(s, ayah, btn){
       else localStorage.setItem("pv_bookmark", JSON.stringify(
         {surah:s.n, ayah:ayah, printed:!!printed, at:Date.now()}));
     }catch(e){}
+    if(window.__mataabBookmarkCard) window.__mataabBookmarkCard();
     closePopup();
     document.querySelectorAll(".ayah-mark.bookmarked").forEach(function(b){
       b.classList.remove("bookmarked");
