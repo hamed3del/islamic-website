@@ -26,8 +26,14 @@ function __mpLoad(idx){
     return (window.MUSHAF_PAGES && window.MUSHAF_PAGES[idx]) || "";
   });
 }
+/* Ayah-rect data pages are numbered 3..523 (the Douri book's own
+   numbering: Al-Fatiha is page 3) while the shipped page images are
+   numbered 0..520 — every image lookup must shift by 3, otherwise
+   tapping Al-Fatiha opens a page of Al-Baqarah (Hamed, 2026-12-25). */
+function __mpImgIdx(idx){ return Math.max(0, Math.min(520, idx - 3)); }
 window.__mushafSetImg = function(img, idx){
   if(!img) return;
+  idx = __mpImgIdx(idx);
   var have = window.MUSHAF_PAGES && window.MUSHAF_PAGES[idx];
   if(have){ img.src = have; return; }
   __mpLoad(idx).then(function(src){ if(src && img.isConnected) img.src = src; });
@@ -35,7 +41,7 @@ window.__mushafSetImg = function(img, idx){
   if(idx % 10 >= 8) __mpLoad(Math.min(520, idx + 10));
   if(idx % 10 <= 1 && idx >= 10) __mpLoad(idx - 10);
 };
-window.__mushafPageData = function(idx){ return __mpLoad(idx); };
+window.__mushafPageData = function(idx){ return __mpLoad(__mpImgIdx(idx)); };
 
 /* ---------- 2) Ramadan countdown card under the next prayer ---------- */
 function ramadanTarget(){
@@ -451,6 +457,125 @@ if(heroInner){
   tick();
   setInterval(tick, 1000);
 }
+/* ---------- 3) Duas search + favourites ---------- */
+var FAV_KEY = "pv_fav_duas";
+function loadFavs(){
+  try{ return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); }catch(e){ return []; }
+}
+function saveFavs(f){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(f)); }catch(e){} }
+var favs = loadFavs();
+var duasQuery = "";
+
+var adhkarTabs = $("adhkarTabs");
+var duasChip = adhkarTabs ? adhkarTabs.querySelector('[data-group="duas"]') : null;
+var favChip = null;
+if(adhkarTabs && duasChip){
+  favChip = document.createElement("button");
+  favChip.className = "chip"; favChip.type = "button";
+  favChip.setAttribute("data-group", "favorites");
+  favChip.setAttribute("aria-pressed", "false");
+  favChip.innerHTML = '<svg class="chip-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg>المفضلة';
+  duasChip.after(favChip);
+  favChip.addEventListener("click", function(){
+    window.currentGroup = "favorites";
+    adhkarTabs.querySelectorAll(".chip").forEach(function(x){
+      x.setAttribute("aria-pressed", x === favChip ? "true" : "false");
+    });
+    renderAdhkar();
+  });
+  /* original chip handler only knows its own chips; clear favourites state */
+  adhkarTabs.querySelectorAll(".chip").forEach(function(c){
+    if(c === favChip) return;
+    c.addEventListener("click", function(){
+      if(favChip) favChip.setAttribute("aria-pressed", "false");
+    });
+  });
+}
+
+/* search box above the duas list */
+var duasTools = document.createElement("div");
+duasTools.className = "duas-tools"; duasTools.id = "duasTools";
+duasTools.innerHTML =
+  '<div class="duas-search" id="duasSearchWrap">' +
+    '<span class="ds-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>' +
+    '<input type="search" id="duasSearch" placeholder="ابحث عن دعاء… مثال: الهم" aria-label="بحث في الأدعية" />' +
+    '<button class="ds-clear" id="duasSearchClear" type="button" aria-label="مسح البحث">✕</button>' +
+  '</div>';
+var adhkarListEl = $("adhkarList");
+if(adhkarListEl) adhkarListEl.before(duasTools);
+var duasSearchInput = $("duasSearch");
+if(duasSearchInput){
+  duasSearchInput.addEventListener("input", function(){
+    duasQuery = this.value.trim();
+    $("duasSearchWrap").classList.toggle("has-text", !!duasQuery);
+    renderDuasList();
+  });
+  $("duasSearchClear").addEventListener("click", function(){
+    duasSearchInput.value = ""; duasQuery = "";
+    $("duasSearchWrap").classList.remove("has-text");
+    renderDuasList(); duasSearchInput.focus();
+  });
+}
+
+function normalizeAr(s){
+  return String(s).replace(/[\u064B-\u0652\u0640]/g, "")
+    .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+}
+function renderDuasList(){
+  var isFav = window.currentGroup === "favorites";
+  var items = window.ADHKAR.duas.items;
+  var q = normalizeAr(duasQuery);
+  var html = "";
+  var shown = 0;
+  items.forEach(function(item, i){
+    if(isFav && favs.indexOf(i) === -1) return;
+    if(q && normalizeAr(item.t + " " + (item.note || "")).indexOf(q) === -1) return;
+    shown++;
+    var isF = favs.indexOf(i) !== -1;
+    html += '<article class="dhikr-item dua-item">' +
+      '<button class="dua-fav" type="button" data-fav="' + i + '" aria-pressed="' + isF + '" ' +
+        'aria-label="' + (isF ? "إزالة من المفضلة" : "إضافة إلى المفضلة") + '">' + STAR + '</button>' +
+      (item.note ? '<span class="dua-title">' + esc(item.note) + '</span>' : '') +
+      '<span class="dhikr-text">' + esc(item.t) + '</span>' +
+    '</article>';
+  });
+  if(!shown){
+    html = '<div class="duas-empty">' + (isFav && !duasQuery
+      ? 'لسه ما فيش أدعية في المفضلة، دوس على النجمة جنب أي دعاء عشان يظهر هنا.'
+      : 'لا يوجد دعاء مطابق لبحثك.') + '</div>';
+  }
+  adhkarListEl.innerHTML = html;
+  adhkarListEl.querySelectorAll(".dua-fav").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = +btn.getAttribute("data-fav");
+      var at = favs.indexOf(i);
+      if(at === -1) favs.push(i); else favs.splice(at, 1);
+      saveFavs(favs);
+      renderDuasList();
+    });
+  });
+}
+
+/* wrap the app's own renderer: duas/favourites get search + stars,
+   every other group keeps the original behaviour untouched */
+var originalRenderAdhkar = window.renderAdhkar;
+window.renderAdhkar = function(){
+  var g = window.currentGroup;
+  if(g === "duas" || g === "favorites"){
+    $("adhkarProgressText").style.display = "none";
+    $("adhkarProgressLine").style.display = "none";
+    $("adhkarReset").style.display = "none";
+    duasTools.classList.add("show");
+    renderDuasList();
+  } else {
+    duasTools.classList.remove("show");
+    originalRenderAdhkar();
+  }
+};
+
+/* ---------- 4) Quran: reading / listening choice + mushaf page ---------- */
+var quranMode = null; /* null = choice, "read", "listen" */
+
 /* ---------- 4) Quran: reading / listening choice + mushaf page ---------- */
 var quranMode = null; /* null = choice, "read", "listen" */
 var surahBrowser = $("surahBrowser");
@@ -791,6 +916,23 @@ if(surahBrowser){
     });
   });
 
+  /* Thumn (ثمن) margin marks: Hamed had them removed from the whole
+     mushaf in the beta; the larger beta-16 page scans brought them
+     back on 274 pages. Cover each detected mark with page-white so
+     the page reads clean and centred (rects in % of the page). */
+  var THUMN_COVERS = {"7": [[92.46, 19.82, 7.54, 11.89]], "8": [[0.0, 30.49, 7.54, 14.84]], "9": [[92.46, 34.76, 7.54, 15.04]], "10": [[0.0, 20.33, 7.54, 11.69]], "12": [[0.0, 9.25, 7.54, 11.99]], "14": [[0.0, 14.84, 7.54, 11.69]], "15": [[92.46, 25.0, 7.54, 11.99]], "16": [[0.0, 19.92, 7.54, 11.79]], "17": [[92.46, 8.84, 7.54, 11.99]], "18": [[0.0, 9.55, 7.54, 11.69]], "20": [[0.0, 15.24, 7.54, 11.69]], "21": [[92.46, 24.8, 7.54, 20.12]], "22": [[0.0, 25.61, 7.54, 11.89]], "23": [[92.46, 25.1, 7.54, 15.14]], "24": [[0.0, 19.72, 7.54, 11.79]], "26": [[0.0, 35.37, 7.54, 14.74]], "28": [[0.0, 35.47, 7.54, 14.63]], "30": [[0.0, 19.82, 7.54, 11.79]], "32": [[0.0, 39.43, 7.54, 14.63]], "34": [[0.0, 52.44, 7.54, 11.59]], "36": [[0.0, 19.11, 7.54, 11.79]], "38": [[0.0, 8.54, 7.54, 11.89], [0.0, 68.5, 7.54, 14.43]], "40": [[0.0, 39.43, 7.54, 14.63]], "42": [[0.0, 63.41, 7.54, 14.74]], "44": [[0.0, 14.33, 7.54, 11.69]], "46": [[0.0, 19.72, 7.54, 11.89]], "50": [[0.0, 14.02, 7.54, 11.69]], "52": [[0.0, 29.98, 7.54, 14.53]], "54": [[0.0, 24.9, 7.54, 11.89]], "56": [[0.0, 39.43, 7.54, 14.53]], "58": [[0.0, 29.98, 7.54, 14.53]], "60": [[0.0, 68.19, 7.54, 11.99]], "62": [[0.0, 44.41, 7.54, 14.43]], "64": [[0.0, 44.41, 7.54, 14.63]], "65": [[92.46, 41.06, 7.54, 13.31]], "66": [[0.0, 29.88, 7.54, 11.99]], "68": [[0.0, 19.41, 7.54, 11.79]], "70": [[0.0, 25.0, 7.54, 11.89]], "72": [[0.0, 52.54, 7.54, 11.69]], "74": [[0.0, 44.41, 7.54, 14.63]], "76": [[0.0, 29.98, 7.54, 14.53]], "78": [[0.0, 34.65, 7.54, 14.74]], "80": [[0.0, 34.65, 7.54, 14.74]], "82": [[0.0, 19.51, 7.54, 11.79]], "84": [[0.0, 8.74, 7.54, 11.79]], "86": [[0.0, 18.9, 7.54, 11.69]], "90": [[0.0, 14.33, 7.54, 11.69]], "92": [[0.0, 19.31, 7.54, 11.69]], "94": [[0.0, 68.19, 7.54, 11.89]], "96": [[0.0, 68.19, 7.54, 11.89]], "98": [[0.0, 77.74, 7.54, 17.28]], "100": [[0.0, 73.07, 7.54, 21.95]], "102": [[0.0, 63.11, 7.54, 11.69]], "104": [[0.0, 68.29, 7.54, 14.63]], "106": [[0.0, 18.39, 7.54, 11.89]], "108": [[0.0, 47.15, 7.54, 11.89]], "110": [[0.0, 57.32, 7.54, 11.69]], "112": [[0.0, 63.01, 7.54, 11.59]], "114": [[0.0, 68.5, 7.54, 14.43]], "116": [[0.0, 63.01, 7.54, 11.89]], "118": [[0.0, 57.83, 7.54, 11.79]], "120": [[0.0, 34.65, 7.54, 14.74]], "122": [[0.0, 57.93, 7.54, 11.79]], "124": [[0.0, 73.17, 7.54, 17.28]], "128": [[0.0, 34.65, 7.54, 14.74]], "130": [[0.0, 34.65, 7.54, 14.74]], "132": [[0.0, 39.43, 7.54, 14.63]], "134": [[0.0, 73.07, 7.54, 14.84]], "138": [[0.0, 14.23, 7.54, 11.69]], "140": [[0.0, 19.61, 7.54, 11.79]], "142": [[0.0, 39.43, 7.54, 19.61]], "144": [[0.0, 29.78, 7.54, 14.74]], "145": [[92.46, 21.65, 7.54, 13.82], [92.46, 71.54, 7.54, 11.48]], "146": [[0.0, 34.65, 7.54, 14.74]], "148": [[0.0, 14.23, 7.54, 11.69], [0.0, 77.85, 7.54, 17.17]], "150": [[0.0, 73.07, 7.54, 14.84]], "154": [[0.0, 19.21, 7.54, 11.89]], "156": [[0.0, 19.92, 7.54, 11.69]], "158": [[0.0, 13.72, 7.54, 16.67]], "160": [[0.0, 62.7, 7.54, 11.69]], "162": [[0.0, 57.72, 7.54, 11.69]], "164": [[0.0, 52.13, 7.54, 11.59]], "166": [[0.0, 57.01, 7.54, 11.69]], "168": [[0.0, 62.7, 7.54, 11.59]], "174": [[0.0, 47.15, 7.54, 16.67]], "176": [[0.0, 52.03, 7.54, 11.69]], "178": [[0.0, 24.49, 7.54, 11.59]], "180": [[0.0, 34.65, 7.54, 14.63]], "182": [[0.0, 62.6, 7.54, 18.09]], "184": [[0.0, 67.99, 7.54, 11.89]], "186": [[0.0, 44.41, 7.54, 14.63]], "188": [[0.0, 52.24, 7.54, 11.59]], "190": [[0.0, 52.44, 7.54, 16.67]], "192": [[0.0, 67.99, 7.54, 11.99]], "196": [[0.0, 19.31, 7.54, 11.79]], "198": [[0.0, 57.42, 7.54, 11.79]], "202": [[0.0, 29.98, 7.54, 14.53]], "204": [[0.0, 63.41, 7.54, 11.89]], "205": [[92.46, 57.83, 7.54, 11.59]], "206": [[0.0, 67.78, 7.54, 11.89]], "208": [[0.0, 52.34, 7.54, 17.07]], "210": [[0.0, 35.57, 7.54, 11.79]], "211": [[92.46, 57.52, 7.54, 11.59]], "212": [[0.0, 68.29, 7.54, 11.89]], "214": [[0.0, 77.74, 7.54, 17.28]], "217": [[92.46, 29.98, 7.54, 17.78]], "218": [[0.0, 57.42, 7.54, 11.79]], "219": [[92.46, 68.7, 7.54, 12.09]], "222": [[0.0, 17.99, 7.54, 11.89]], "226": [[0.0, 39.33, 7.54, 21.95]], "228": [[0.0, 63.01, 7.54, 11.69]], "230": [[0.0, 39.43, 7.54, 14.63]], "232": [[0.0, 52.13, 7.54, 11.89]], "234": [[0.0, 34.65, 7.54, 18.8]], "236": [[0.0, 39.43, 7.54, 14.53]], "238": [[0.0, 68.09, 7.54, 11.89]], "240": [[0.0, 68.09, 7.54, 11.99]], "242": [[0.0, 24.9, 7.54, 11.79]], "244": [[0.0, 19.82, 7.54, 9.55], [0.0, 57.52, 7.54, 11.89]], "246": [[0.0, 74.29, 7.54, 11.79]], "249": [[92.46, 68.7, 7.54, 12.2]], "250": [[0.0, 63.01, 7.54, 11.48]], "253": [[92.46, 77.74, 7.54, 17.28]], "256": [[0.0, 46.34, 7.54, 11.89]], "258": [[0.0, 52.85, 7.54, 10.87], [0.0, 77.74, 7.54, 17.28]], "261": [[92.46, 25.2, 7.54, 16.67]], "262": [[0.0, 51.83, 7.54, 11.89]], "264": [[0.0, 79.67, 7.54, 11.89]], "266": [[0.0, 74.39, 7.54, 11.89]], "268": [[0.0, 63.52, 7.54, 11.99]], "270": [[0.0, 68.5, 7.54, 12.09]], "272": [[0.0, 68.5, 7.54, 12.09]], "274": [[0.0, 41.26, 7.54, 11.79]], "276": [[0.0, 52.03, 7.54, 11.89]], "277": [[92.46, 73.37, 7.54, 21.65]], "278": [[0.0, 79.67, 7.54, 11.89]], "280": [[0.0, 74.19, 7.54, 11.79]], "282": [[0.0, 68.39, 7.54, 14.53]], "284": [[0.0, 52.13, 7.54, 11.59]], "285": [[92.46, 31.91, 7.54, 9.35], [92.46, 74.09, 7.54, 17.58]], "286": [[0.0, 68.5, 7.54, 15.04]], "288": [[0.0, 79.98, 7.54, 11.89]], "290": [[0.0, 24.9, 7.54, 11.89]], "292": [[0.0, 35.67, 7.54, 11.89]], "294": [[0.0, 56.91, 7.54, 17.07]], "296": [[0.0, 73.07, 7.54, 14.84]], "298": [[0.0, 80.89, 7.54, 14.13]], "300": [[0.0, 9.25, 7.54, 11.79], [0.0, 79.98, 7.54, 11.89]], "302": [[0.0, 25.0, 7.54, 11.89]], "304": [[0.0, 39.43, 7.54, 14.63]], "306": [[0.0, 9.15, 7.54, 11.38], [0.0, 39.33, 7.54, 14.74]], "307": [[92.46, 74.49, 7.54, 11.59]], "308": [[0.0, 77.74, 7.54, 17.28]], "310": [[0.0, 68.5, 7.54, 14.43]], "314": [[0.0, 34.65, 7.54, 14.74]], "315": [[92.46, 47.56, 7.54, 12.09]], "316": [[0.0, 58.03, 7.54, 11.79]], "318": [[0.0, 58.33, 7.54, 21.54]], "322": [[0.0, 8.33, 7.54, 11.79], [0.0, 78.46, 7.54, 11.79]], "324": [[0.0, 19.21, 7.54, 11.79]], "326": [[0.0, 13.72, 7.54, 11.59], [0.0, 77.74, 7.54, 17.28]], "328": [[0.0, 14.02, 7.54, 11.69]], "330": [[0.0, 41.77, 7.54, 11.89]], "332": [[0.0, 34.65, 7.54, 14.74]], "333": [[92.46, 52.13, 7.54, 11.89]], "334": [[0.0, 39.33, 7.54, 14.74]], "336": [[0.0, 34.65, 7.54, 14.74]], "338": [[0.0, 44.31, 7.54, 14.53]], "340": [[0.0, 14.02, 7.54, 11.89]], "342": [[0.0, 14.23, 7.54, 11.69]], "344": [[0.0, 19.51, 7.54, 11.89]], "346": [[0.0, 77.64, 7.54, 17.38]], "349": [[92.46, 25.1, 7.54, 15.14], [92.46, 59.04, 7.54, 10.26]], "352": [[0.0, 73.07, 7.54, 14.84]], "354": [[0.0, 34.65, 7.54, 19.41]], "356": [[0.0, 29.78, 7.54, 14.74]], "358": [[0.0, 24.9, 7.54, 11.89]], "359": [[92.46, 14.33, 7.54, 11.59]], "360": [[0.0, 29.98, 7.54, 14.53]], "362": [[0.0, 10.77, 7.54, 19.31]], "364": [[0.0, 29.57, 7.54, 11.79]], "365": [[92.46, 72.97, 7.54, 11.69]], "368": [[0.0, 14.02, 7.54, 11.59]], "370": [[0.0, 63.21, 7.54, 11.89]], "371": [[92.46, 49.19, 7.54, 20.43]], "372": [[0.0, 63.21, 7.54, 11.89]], "374": [[0.0, 51.52, 7.54, 11.89]], "375": [[92.46, 77.95, 7.54, 11.89]], "376": [[0.0, 73.07, 7.54, 14.74]], "380": [[0.0, 13.41, 7.54, 17.07]], "381": [[92.46, 44.82, 7.54, 13.01]], "382": [[0.0, 52.03, 7.54, 11.79]], "384": [[0.0, 62.8, 7.54, 11.69]], "386": [[0.0, 13.52, 7.54, 11.79]], "388": [[0.0, 68.5, 7.54, 14.43]], "390": [[0.0, 68.5, 7.54, 14.43]], "392": [[0.0, 47.05, 7.54, 11.89]], "393": [[92.46, 73.37, 7.54, 12.4]], "394": [[0.0, 62.4, 7.54, 11.79]], "396": [[0.0, 57.52, 7.54, 11.69]], "398": [[0.0, 51.83, 7.54, 11.79]], "400": [[0.0, 68.5, 7.54, 14.43]], "402": [[0.0, 8.23, 7.54, 12.3]], "403": [[92.46, 58.13, 7.54, 11.89]], "404": [[0.0, 63.41, 7.54, 11.99], [0.0, 80.18, 7.54, 9.55]], "408": [[0.0, 73.07, 7.54, 14.84]], "410": [[0.0, 19.61, 7.54, 11.79]], "411": [[92.46, 73.68, 7.54, 15.14]], "413": [[92.46, 73.78, 7.54, 17.28]], "416": [[0.0, 62.8, 7.54, 11.79]], "418": [[0.0, 17.78, 7.54, 11.79]], "420": [[0.0, 68.29, 7.54, 11.99]], "424": [[0.0, 7.62, 7.54, 17.99]], "426": [[0.0, 25.0, 7.54, 14.84]], "428": [[0.0, 77.54, 7.54, 11.89]], "430": [[0.0, 14.02, 7.54, 11.59]], "431": [[92.46, 14.84, 7.54, 11.59]], "432": [[0.0, 47.05, 7.54, 11.99]], "434": [[0.0, 68.39, 7.54, 11.99]], "435": [[92.46, 73.37, 7.54, 12.5]], "436": [[0.0, 57.62, 7.54, 11.79]], "438": [[0.0, 63.11, 7.54, 11.89]], "440": [[0.0, 73.88, 7.54, 11.79]], "443": [[92.46, 47.56, 7.54, 11.38]], "444": [[0.0, 52.24, 7.54, 11.59]], "445": [[92.46, 73.37, 7.54, 12.4]], "446": [[0.0, 52.54, 7.54, 11.69]], "448": [[0.0, 15.35, 7.54, 9.55], [0.0, 63.21, 7.54, 11.89]], "450": [[0.0, 78.56, 7.54, 17.07]], "452": [[0.0, 25.0, 7.54, 14.84]], "453": [[92.46, 25.71, 7.54, 11.99]], "454": [[0.0, 63.41, 7.54, 14.84]], "458": [[0.0, 47.05, 7.54, 11.99]], "460": [[0.0, 62.7, 7.54, 18.29]], "462": [[0.0, 47.46, 7.54, 11.59]], "464": [[0.0, 35.77, 7.54, 11.89]], "466": [[0.0, 8.64, 7.54, 11.79]], "469": [[92.46, 19.41, 7.54, 11.48]], "470": [[0.0, 68.5, 7.54, 17.28]], "472": [[0.0, 8.94, 7.54, 11.79], [0.0, 79.37, 7.54, 11.89]], "474": [[0.0, 57.62, 7.54, 11.79]], "475": [[92.46, 73.37, 7.54, 12.4]], "476": [[0.0, 39.33, 7.54, 14.74]], "477": [[92.46, 68.7, 7.54, 14.33]], "479": [[92.46, 19.0, 7.54, 17.38]], "480": [[0.0, 19.72, 7.54, 11.79]], "481": [[92.46, 47.66, 7.54, 11.59]], "482": [[0.0, 57.72, 7.54, 11.79]], "484": [[0.0, 29.98, 7.54, 14.53]], "485": [[92.46, 73.37, 7.54, 12.2]], "487": [[92.46, 9.55, 7.54, 11.48]], "488": [[0.0, 14.33, 7.54, 11.69]], "489": [[92.46, 25.51, 7.54, 16.67]], "490": [[0.0, 24.9, 7.54, 11.89]], "491": [[92.46, 51.73, 7.54, 12.3]], "494": [[0.0, 57.62, 7.54, 11.79]], "496": [[0.0, 8.54, 7.54, 11.89]], "498": [[0.0, 35.57, 7.54, 11.79]], "499": [[92.46, 57.52, 7.54, 17.48]], "502": [[0.0, 19.41, 7.54, 11.89]], "503": [[92.46, 42.38, 7.54, 11.99]], "504": [[0.0, 68.29, 7.54, 12.09]], "506": [[0.0, 8.94, 7.54, 11.79]], "507": [[92.46, 31.1, 7.54, 13.92], [92.46, 48.68, 7.54, 9.45]], "508": [[0.0, 35.77, 7.54, 11.79]], "509": [[92.46, 52.03, 7.54, 16.77]], "511": [[92.46, 19.11, 7.54, 11.38]], "512": [[0.0, 36.18, 7.54, 11.79]], "513": [[92.46, 67.38, 7.54, 11.69]], "515": [[92.46, 41.57, 7.54, 11.69]], "516": [[0.0, 38.92, 7.54, 8.94]], "517": [[92.46, 9.55, 7.54, 11.48]], "518": [[0.0, 47.26, 7.54, 11.79]], "521": [[92.46, 37.5, 7.54, 11.69]]};
+  function addThumnCovers(host, pageIdx){
+    (THUMN_COVERS[pageIdx] || []).forEach(function(r){
+      var d = document.createElement("div");
+      d.className = "thumn-cover";
+      d.setAttribute("aria-hidden", "true");
+      /* pad a little so no sliver of the mark survives */
+      d.style.left = (r[0] > 50 ? 91.6 : 0) + "%";
+      d.style.top = Math.max(0, r[1] - 1.4) + "%";
+      d.style.width = "8.4%"; d.style.height = (r[3] + 2.8) + "%";
+      host.appendChild(d);
+    });
+  }
   function renderMushafPage(highlightAyah){
     var s = mushaf.surah, idx = mushaf.pageIdx;
     var range = mushafRange(s.n);
@@ -801,6 +943,7 @@ if(surahBrowser){
       '<img alt="صفحة من مصحف الدوري"></div></div>';
     window.__mushafSetImg(page.querySelector("img"), idx);
     var host = $("mushafReal");
+    addThumnCovers(host, idx);
     var bm = loadBookmark();
     pageAyahs(idx).forEach(function(entry, entryIdx){
       var sn = entry[0], ayah = entry[1], rects = entry[2];
@@ -1007,11 +1150,13 @@ if(surahBrowser){
         window.__mushafSetImg(under, mushaf.pageIdx + 1);
         under.alt = "";
         f.insertBefore(under, r);
+        addThumnCovers(f, mushaf.pageIdx + 1);
         var clone = r.cloneNode(true);
         clone.removeAttribute("id");
         clone.style.transform = "";
         front.appendChild(clone);
         window.__mushafSetImg(backImg, mushaf.pageIdx);
+        addThumnCovers(back, mushaf.pageIdx);
         r.style.visibility = "hidden";
       }else{
         /* previous: the previous page turns in from the right over
@@ -1020,7 +1165,9 @@ if(surahBrowser){
         window.__mushafSetImg(img, mushaf.pageIdx - 1);
         img.alt = "";
         front.appendChild(img);
+        addThumnCovers(front, mushaf.pageIdx - 1);
         window.__mushafSetImg(backImg, mushaf.pageIdx - 1);
+        addThumnCovers(back, mushaf.pageIdx - 1);
       }
       [front, back].forEach(function(face){
         var shade = document.createElement("div");
@@ -1076,11 +1223,10 @@ if(surahBrowser){
     pageEl.addEventListener("dragstart", function(e){ e.preventDefault(); });
     pageEl.addEventListener("gesturestart", function(e){ e.preventDefault(); });
 
-    pageEl.addEventListener("pointerdown", function(e){
+    function gestureDown(id, cx, cy){
       if(animating || !mushaf.surah) return;
       if(drawerWrap.classList.contains("show")) return;
-      if(e.pointerType === "mouse" && e.button !== 0) return;
-      pointers[e.pointerId] = {x:e.clientX, y:e.clientY};
+      pointers[id] = {x:cx, y:cy};
       var ids = Object.keys(pointers);
       if(ids.length === 2){
         /* second finger: pinch takes over from pan/flip */
@@ -1095,14 +1241,13 @@ if(surahBrowser){
         suppressClickUntil = Date.now() + 500;
       }else if(ids.length === 1){
         mode = null;
-        start = {x:e.clientX, y:e.clientY, t0:Date.now(),
+        start = {x:cx, y:cy, t0:Date.now(),
                  tx:zoom.tx, ty:zoom.ty, w:pageEl.clientWidth || 1};
       }
-    });
-
-    pageEl.addEventListener("pointermove", function(e){
-      if(!pointers[e.pointerId] || !start) return;
-      pointers[e.pointerId] = {x:e.clientX, y:e.clientY};
+    }
+    function gestureMove(id, cx, cy, prevent){
+      if(!pointers[id] || !start) return;
+      pointers[id] = {x:cx, y:cy};
       var ids = Object.keys(pointers);
       if(mode === "pinch" && ids.length >= 2){
         var a = pointers[ids[0]], b = pointers[ids[1]];
@@ -1118,16 +1263,19 @@ if(surahBrowser){
         zoom.tx = mx - rect.left - cx * s;
         zoom.ty = my - rect.top - cy * s;
         applyZoom();
-        if(e.cancelable) e.preventDefault();
+        prevent();
         return;
       }
       if(ids.length !== 1) return;
-      var dx = e.clientX - start.x, dy = e.clientY - start.y;
+      var dx = cx - start.x, dy = cy - start.y;
+      /* claim horizontal intent early so Safari does not scroll or
+         start its own back-swipe instead of the page turn */
+      if(Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) prevent();
       if(!mode){
         if(zoom.s > 1.01){
           if(Math.hypot(dx, dy) < 6) return;
           mode = "pan";
-          try{ pageEl.setPointerCapture(e.pointerId); }catch(err){}
+          try{ pageEl.setPointerCapture(id); }catch(err){}
         }else{
           if(Math.abs(dy) > 14 && Math.abs(dy) >= Math.abs(dx)){
             start = null; return; /* vertical: not a page turn */
@@ -1138,7 +1286,7 @@ if(surahBrowser){
           mode = "flip";
           flip = buildFlip(delta);
           if(!flip){ mode = null; start = null; return; }
-          try{ pageEl.setPointerCapture(e.pointerId); }catch(err){}
+          try{ pageEl.setPointerCapture(id); }catch(err){}
         }
       }
       if(mode === "pan"){
@@ -1152,12 +1300,12 @@ if(surahBrowser){
         paintFlip();
         suppressClickUntil = Date.now() + 400;
       }
-      if(e.cancelable) e.preventDefault();
-    });
+      prevent();
+    }
 
-    function endPointer(e, cancelled){
+    function gestureUp(id, cx, cancelled){
       var wasPinch = mode === "pinch";
-      delete pointers[e.pointerId];
+      delete pointers[id];
       if(Object.keys(pointers).length > 0){
         /* one finger left after pinch: re-anchor pan from here */
         if(wasPinch){
@@ -1170,7 +1318,7 @@ if(surahBrowser){
         return;
       }
       if(mode === "flip" && flip && start){
-        var dx = e.clientX - start.x;
+        var dx = cx - start.x;
         var velocity = Math.abs(dx) / Math.max(1, Date.now() - start.t0);
         var p = Math.min(1, Math.abs(dx) / (start.w * 0.92));
         var commit = !cancelled && (p > 0.3 || (velocity > 0.5 && p > 0.12));
@@ -1182,8 +1330,48 @@ if(surahBrowser){
       }
       mode = null; start = null;
     }
-    pageEl.addEventListener("pointerup", function(e){ endPointer(e, false); });
-    pageEl.addEventListener("pointercancel", function(e){ endPointer(e, true); });
+    /* mouse/pen through pointer events; touch through touch events
+       (iOS Safari intercepts pointer-based pinch/swipe) */
+    pageEl.addEventListener("pointerdown", function(e){
+      if(e.pointerType === "touch") return;
+      if(e.pointerType === "mouse" && e.button !== 0) return;
+      gestureDown(e.pointerId, e.clientX, e.clientY);
+    });
+    pageEl.addEventListener("pointermove", function(e){
+      if(e.pointerType === "touch") return;
+      gestureMove(e.pointerId, e.clientX, e.clientY, function(){
+        if(e.cancelable) e.preventDefault();
+      });
+    });
+    pageEl.addEventListener("pointerup", function(e){
+      if(e.pointerType !== "touch") gestureUp(e.pointerId, e.clientX, false);
+    });
+    pageEl.addEventListener("pointercancel", function(e){
+      if(e.pointerType !== "touch") gestureUp(e.pointerId, e.clientX, true);
+    });
+    pageEl.addEventListener("touchstart", function(e){
+      for(var i = 0; i < e.changedTouches.length; i++){
+        var t = e.changedTouches[i];
+        gestureDown("t" + t.identifier, t.clientX, t.clientY);
+      }
+      if(Object.keys(pointers).length >= 2 && e.cancelable) e.preventDefault();
+    }, {passive:false});
+    pageEl.addEventListener("touchmove", function(e){
+      for(var i = 0; i < e.changedTouches.length; i++){
+        var t = e.changedTouches[i];
+        gestureMove("t" + t.identifier, t.clientX, t.clientY, function(){
+          if(e.cancelable) e.preventDefault();
+        });
+      }
+    }, {passive:false});
+    function touchEnd(e, cancelled){
+      for(var i = 0; i < e.changedTouches.length; i++){
+        var t = e.changedTouches[i];
+        gestureUp("t" + t.identifier, t.clientX, cancelled);
+      }
+    }
+    pageEl.addEventListener("touchend", function(e){ touchEnd(e, false); });
+    pageEl.addEventListener("touchcancel", function(e){ touchEnd(e, true); });
   })();
   $("mushafTafsirBtn").addEventListener("click", function(){
     var t = $("mushafTafsir");
@@ -1867,18 +2055,23 @@ if(surahBrowser){
      (sum of all 114 Content-Lengths, 2026-12-25) and each
      source's bitrate; Abdul Basit's source is already 32kbps,
      so his files are stored as they are. */
+  /* website: the download is the original mp3 files as they are
+     (no on-device compression in a browser), so the size shown is
+     the measured source total of all 114 surahs (2026-12-25) */
   var RECITER_BYTES = {
-    "ar.alafasy":536881748, "ar.abdurrahmaansudais":382075344,
-    "ar.saoodshuraym":329013862, "ar.mahermuaiqly":443162366,
-    "ea.yasser":450029221, "ea.ghamdi":446342716,
-    "ea.qatami":491892931, "ar.abdulbasitmurattal":448977404,
-    "ar.husary":771981211, "ar.minshawi":521978750,
-    "ar.ahmedajamy":461548772
+    "ar.alafasy":1720000000, "ar.abdurrahmaansudais":1220000000,
+    "ar.saoodshuraym":1050000000, "ar.mahermuaiqly":709000000,
+    "ea.yasser":1440000000, "ea.ghamdi":1070000000,
+    "ea.qatami":1180000000, "ar.abdulbasitmurattal":449000000,
+    "ar.husary":2470000000, "ar.minshawi":1670000000,
+    "ar.ahmedajamy":1850000000
   };
   function reciterSizeTxt(id){
     var b = RECITER_BYTES[id];
     if(!b) return "";
-    return "حوالي " + arN(Math.round(b / 1e6)) + " ميجابايت";
+    return b >= 1e9
+      ? "حوالي " + arN((b / 1e9).toFixed(2).replace(/0$/, "")) + " جيجابايت"
+      : "حوالي " + arN(Math.round(b / 1e6)) + " ميجابايت";
   }
   function nativeRec(){
     return (window.Capacitor && window.Capacitor.Plugins &&
@@ -1966,6 +2159,234 @@ if(surahBrowser){
     }, 500);
     return a;
   }
+  /* ---------- website: download the whole Quran in a reciter's voice ----------
+     Hamed asked for the download mark beside every reciter on the
+     website too, with a stop button and a moving progress bar like
+     the beta. Browsers cannot compress/store like the app, so:
+     - Chrome/Edge (desktop): stream all 114 mp3s into ONE .zip file
+       the user picks (File System Access), written chunk by chunk —
+       memory stays flat even for a 2.5GB reciter.
+     - Other browsers: download the 114 mp3 files one after another.
+     Either way the page must stay open until it finishes; the stop
+     button aborts at once. One download at a time. */
+  var webDlActive = null;
+  var CRC_TABLE = null;
+  function crc32Update(crc, chunk){
+    if(!CRC_TABLE){
+      CRC_TABLE = [];
+      for(var n = 0; n < 256; n++){
+        var c = n;
+        for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    crc = crc ^ 0xFFFFFFFF;
+    for(var i = 0; i < chunk.length; i++)
+      crc = CRC_TABLE[(crc ^ chunk[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function surahFileName(n){
+    var name = "";
+    if(window.QURAN_DATA && window.QURAN_DATA[n - 1])
+      name = cleanSurahName(window.QURAN_DATA[n - 1].name)
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0640\u06D6-\u06ED]/g, "")
+        .replace(/^سورة\s*/, "").trim();
+    return ("00" + n).slice(-3) + (name ? " - " + name : "") + ".mp3";
+  }
+  function webDlPaint(active){
+    var ui = active.ui;
+    if(!ui || !ui.row || !document.body.contains(ui.row)) return;
+    ui.bar.style.width = Math.max(1, Math.min(100, active.pct)) + "%";
+    ui.state.textContent = active.text;
+  }
+  function webDlFinish(active, ok, stopped){
+    var ui = active.ui;
+    if(active.wakeLock){ try{ active.wakeLock.release(); }catch(e){} }
+    if(webDlActive === active) webDlActive = null;
+    if(ui && ui.row && document.body.contains(ui.row)){
+      ui.row.classList.remove("downloading");
+      ui.btn.innerHTML = ok ? CHECK_ICON : DL_ICON;
+      if(ok) ui.btn.classList.add("done");
+      ui.btn.setAttribute("aria-label", "تحميل القرآن كله بصوت " + active.reciter.name);
+      ui.state.className = "rr-state" + (ok ? " done" : "");
+      ui.state.textContent = ok
+        ? "خلص تحميل القرآن كله بصوته"
+        : stopped
+          ? "التحميل وقف عند سورة " + arN(active.surah) + " من ١١٤ — دوس التحميل لو عايز تبدأ من الأول"
+          : "حصلت مشكلة في التحميل عند سورة " + arN(active.surah) + " — دوس التحميل تجرب تاني";
+      if(!ok) ui.bar.style.width = "0%";
+    }
+    showToast(ok ? "خلص تحميل القرآن كله بصوت " + active.reciter.name
+      : stopped ? "وقفنا التحميل" : "حصلت مشكلة في التحميل، جرّب تاني");
+  }
+  function startWebDownload(r, row, state, bar, btn){
+    if(webDlActive){
+      showToast("في تحميل شغال دلوقتي، استناه يخلص أو وقّفه الأول");
+      return;
+    }
+    var total = RECITER_BYTES[r.id] || 0;
+    var zipMode = typeof window.showSaveFilePicker === "function";
+    var msg = "تحميل القرآن كله (١١٤ سورة) بصوت " + r.name + " — " +
+      reciterSizeTxt(r.id) + ".\n" +
+      (zipMode
+        ? "هينزل في ملف مضغوط واحد تختار مكانه.\n"
+        : "هينزل ١١٤ ملف صوت ورا بعض، والمتصفح ممكن يطلب منك السماح بالتحميلات المتعددة.\n") +
+      "خلي الصفحة دي مفتوحة لحد ما يخلص، وتقدر توقفه في أي وقت من زرار الإيقاف.\n\nنبدأ التحميل؟";
+    if(!window.confirm(msg)) return;
+    var active = {reciter:r, controller:new AbortController(), surah:0,
+      bytes:0, pct:0, text:"جارٍ التحميل… ٠٪", wakeLock:null,
+      ui:{row:row, state:state, bar:bar, btn:btn}};
+    webDlActive = active;
+    row.classList.add("downloading");
+    btn.innerHTML = STOP_ICON;
+    btn.setAttribute("aria-label", "إيقاف تحميل القرآن بصوت " + r.name);
+    bar.style.width = "1%";
+    state.className = "rr-state";
+    state.textContent = active.text;
+    if(navigator.wakeLock && navigator.wakeLock.request)
+      navigator.wakeLock.request("screen").then(function(w){ active.wakeLock = w; }).catch(function(){});
+    var lastPaint = 0;
+    function progress(surah, bytes){
+      active.surah = surah; active.bytes = bytes;
+      active.pct = total ? Math.min(99, bytes / total * 100) : surah / 114 * 100;
+      active.text = "جارٍ التحميل… " + arN(Math.floor(active.pct)) + "٪ — سورة " +
+        arN(surah) + " من ١١٤ (" + arN(Math.round(bytes / 1e6)) + " ميجابايت)";
+      var now = Date.now();
+      if(now - lastPaint > 250){ lastPaint = now; webDlPaint(active); }
+    }
+    function fetchSurah(n){
+      return fetch(surahAudioUrl(r, n), {signal:active.controller.signal})
+        .then(function(res){
+          if(!res.ok) throw new Error("http " + res.status);
+          return res;
+        });
+    }
+    var run;
+    if(zipMode){
+      run = window.showSaveFilePicker({
+        suggestedName: "القرآن كامل - " + r.name + ".zip",
+        types: [{description:"ملف مضغوط", accept:{"application/zip":[".zip"]}}]
+      }).then(function(handle){ return handle.createWritable(); })
+      .then(function(writer){
+        var written = 0, central = [], enc = new TextEncoder();
+        var now = new Date();
+        var dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+        var dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+        function write(chunk){
+          written += chunk.length || chunk.byteLength || 0;
+          return writer.write(chunk);
+        }
+        var chain = Promise.resolve();
+        for(var n = 1; n <= 114; n++)(function(n){
+          chain = chain.then(function(){
+            var nameBytes = enc.encode(surahFileName(n));
+            var offset = written, crc = 0, size = 0;
+            var hb = new ArrayBuffer(30), hd = new DataView(hb);
+            hd.setUint32(0, 0x04034b50, true);
+            hd.setUint16(4, 20, true); hd.setUint16(6, 0x0808, true);
+            hd.setUint16(8, 0, true);
+            hd.setUint16(10, dosTime, true); hd.setUint16(12, dosDate, true);
+            hd.setUint16(26, nameBytes.length, true);
+            return write(new Uint8Array(hb)).then(function(){ return write(nameBytes); })
+            .then(function(){ return fetchSurah(n); })
+            .then(function(res){
+              if(!res.body || !res.body.getReader)
+                return res.arrayBuffer().then(function(ab){
+                  var u8 = new Uint8Array(ab);
+                  crc = crc32Update(crc, u8); size += u8.length;
+                  progress(n, active.bytes + u8.length);
+                  return write(u8);
+                });
+              var reader = res.body.getReader();
+              function pump(){
+                return reader.read().then(function(part){
+                  if(part.done) return null;
+                  crc = crc32Update(crc, part.value);
+                  size += part.value.length;
+                  progress(n, active.bytes + part.value.length);
+                  return write(part.value).then(pump);
+                });
+              }
+              return pump();
+            })
+            .then(function(){
+              var db = new ArrayBuffer(16), dd = new DataView(db);
+              dd.setUint32(0, 0x08074b50, true);
+              dd.setUint32(4, crc, true);
+              dd.setUint32(8, size, true);
+              dd.setUint32(12, size, true);
+              central.push({nameBytes:nameBytes, crc:crc, size:size, offset:offset});
+              return write(new Uint8Array(db));
+            });
+          });
+        })(n);
+        return chain.then(function(){
+          var cdStart = written, cd = Promise.resolve();
+          central.forEach(function(e){
+            cd = cd.then(function(){
+              var cb = new ArrayBuffer(46), cv = new DataView(cb);
+              cv.setUint32(0, 0x02014b50, true);
+              cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+              cv.setUint16(8, 0x0808, true); cv.setUint16(10, 0, true);
+              cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+              cv.setUint32(16, e.crc, true);
+              cv.setUint32(20, e.size, true); cv.setUint32(24, e.size, true);
+              cv.setUint16(28, e.nameBytes.length, true);
+              cv.setUint32(42, e.offset, true);
+              return write(new Uint8Array(cb)).then(function(){ return write(e.nameBytes); });
+            });
+          });
+          return cd.then(function(){
+            var eb = new ArrayBuffer(22), ev = new DataView(eb);
+            ev.setUint32(0, 0x06054b50, true);
+            ev.setUint16(8, central.length, true);
+            ev.setUint16(10, central.length, true);
+            ev.setUint32(12, written - cdStart, true);
+            ev.setUint32(16, cdStart, true);
+            return write(new Uint8Array(eb));
+          });
+        }).then(function(){ return writer.close(); })
+        .catch(function(err){
+          return writer.abort().catch(function(){}).then(function(){ throw err; });
+        });
+      });
+    } else {
+      var chain2 = Promise.resolve();
+      for(var m = 1; m <= 114; m++)(function(n){
+        chain2 = chain2.then(function(){
+          return fetchSurah(n).then(function(res){ return res.blob(); })
+          .then(function(blob){
+            progress(n, active.bytes + blob.size);
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = surahFileName(n);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+            return new Promise(function(res){ setTimeout(res, 500); });
+          });
+        });
+      })(m);
+      run = chain2;
+    }
+    run.then(function(){
+      active.pct = 100; webDlPaint(active);
+      webDlFinish(active, true, false);
+    }).catch(function(err){
+      var stopped = err && (err.name === "AbortError" || active.controller.signal.aborted);
+      /* user closed the save-file picker before choosing */
+      if(err && err.name === "AbortError" && active.surah === 0 && !active.bytes){
+        if(webDlActive === active) webDlActive = null;
+        row.classList.remove("downloading");
+        btn.innerHTML = DL_ICON;
+        state.textContent = "اسمع السورة بصوته، أو حمّل القرآن كله بصوته من علامة التحميل";
+        bar.style.width = "0%";
+        return;
+      }
+      webDlFinish(active, false, stopped);
+    });
+  }
   function openListen(number){
     ensureQuranData(function(ok){
       if(!ok) return;
@@ -2003,12 +2424,24 @@ if(surahBrowser){
             '<div class="rr-main"><div class="rr-name">' + esc(r.name) +
             '<span class="rr-size">' + reciterSizeTxt(r.id) + '</span></div>' +
             '<div class="rr-state' + (done ? " done" : "") + '">' +
-            "اسمع السورة بصوته" + '</div>' +
+            "اسمع السورة بصوته، أو حمّل القرآن كله بصوته من علامة التحميل" + '</div>' +
             '<div class="rr-prog"><i></i></div></div>' +
             '<button class="rr-dl' + (done ? " done" : "") + '" type="button" data-dl="' + r.id +
             '" aria-label="تحميل صوت ' + esc(r.name) + '">' + (done ? CHECK_ICON : DL_ICON) + '</button></div>';
         }).join("") + '<div class="reciter-empty" id="reciterEmpty">مفيش شيخ بالاسم ده</div></div>';
 
+      if(webDlActive){
+        var dlRow = listenView.querySelector('[data-reciter="' + webDlActive.reciter.id + '"]');
+        if(dlRow){
+          dlRow.classList.add("downloading");
+          var dlBtn = dlRow.querySelector(".rr-dl");
+          dlBtn.innerHTML = STOP_ICON;
+          dlBtn.setAttribute("aria-label", "إيقاف تحميل القرآن بصوت " + webDlActive.reciter.name);
+          webDlActive.ui = {row:dlRow, state:dlRow.querySelector(".rr-state"),
+            bar:dlRow.querySelector(".rr-prog i"), btn:dlBtn};
+          webDlPaint(webDlActive);
+        }
+      }
       if(listenAudio && listenAudio._poll) clearInterval(listenAudio._poll);
       if(listenAudio && !nativeRec()){ listenAudio.pause(); }
       listenAudio = nativeRec() ? makeNativeAudio() : new Audio();
@@ -2156,7 +2589,12 @@ if(surahBrowser){
           var bar = row.querySelector(".rr-prog i");
           var r = reciters.filter(function(x){ return x.id === id; })[0];
           if(!nativeRec()){
-            showToast("تحميل صوت الشيخ متاح في تطبيق متاب");
+            if(webDlActive && webDlActive.reciter.id === id){
+              state.textContent = "جارٍ إيقاف التحميل…";
+              webDlActive.controller.abort();
+              return;
+            }
+            startWebDownload(r, row, state, bar, btn);
             return;
           }
           var st = nativeStatus[id];
