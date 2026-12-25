@@ -2167,25 +2167,34 @@ if(surahBrowser){
     "ar.husary":772000000, "ar.minshawi":522000000,
     "ar.ahmedajamy":462000000
   };
-  var webCompressMode = null; /* null=unknown, "opus"|"aac"|"none" */
+  var webCompressMode = null; /* null=unknown, "opus"|"aac"|"mp3wasm"|"none" */
   var webCompressDetect = null;
   function detectWebCompress(){
     if(webCompressMode) return Promise.resolve(webCompressMode);
     if(webCompressDetect) return webCompressDetect;
-    if(nativeRec() || typeof AudioEncoder === "undefined"){
+    if(nativeRec()){
       webCompressMode = "none";
       return Promise.resolve(webCompressMode);
     }
-    function tryCodec(codec, mode){
-      return AudioEncoder.isConfigSupported({codec:codec, sampleRate:48000,
+    function tryCodec(codec, mode, sr){
+      if(typeof AudioEncoder === "undefined") return Promise.resolve(null);
+      return AudioEncoder.isConfigSupported({codec:codec, sampleRate:sr,
         numberOfChannels:1, bitrate:40000})
         .then(function(r){ return r && r.supported ? mode : null; })
         .catch(function(){ return null; });
     }
-    webCompressDetect = tryCodec("opus", "opus").then(function(m){
-      return m || tryCodec("mp4a.40.2", "aac");
-    }).then(function(m){
-      webCompressMode = m || "none";
+    /* Safari on iPhone has no usable AudioEncoder (Hamed's phone
+       showed the original 1.72GB sizes), so when WebCodecs
+       encoding is missing we fall back to the embedded LAME MP3
+       encoder (WebAssembly, self-hosted) at the same 40kbps mono,
+       and the sizes shown stay the compressed ones. */
+    webCompressDetect = tryCodec("opus", "opus", 48000)
+    .then(function(m){ return m || tryCodec("mp4a.40.2", "aac", 44100); })
+    .then(function(m){ return m || tryCodec("mp4a.40.2", "aac", 48000); })
+    .then(function(m){ return m || tryCodec("mp4a.40.5", "aac", 44100); })
+    .then(function(m){
+      webCompressMode = m ||
+        (typeof WebAssembly !== "undefined" ? "mp3wasm" : "none");
       document.querySelectorAll(".rr-size[data-reciter]").forEach(function(el){
         el.textContent = reciterSizeTxt(el.getAttribute("data-reciter"));
       });
@@ -2479,7 +2488,36 @@ if(surahBrowser){
   /* Compress one surah response stream; emit(Uint8Array) writes
      file bytes in order; onBytes(n) reports source bytes read.
      Resolves with the compressed size. */
+  var wasmMp3Encoder = null, wasmMp3Loading = null;
+  function loadWasmMp3(){
+    if(wasmMp3Encoder) return Promise.resolve(wasmMp3Encoder);
+    if(wasmMp3Loading) return wasmMp3Loading;
+    wasmMp3Loading = new Promise(function(resolve, reject){
+      function loadScript(src){
+        return new Promise(function(res, rej){
+          var sc = document.createElement("script");
+          sc.src = src; sc.onload = res; sc.onerror = rej;
+          document.head.appendChild(sc);
+        });
+      }
+      loadScript("assets/mp3-encoder-v1.js")
+      .then(function(){ return loadScript("assets/mp3-wasm-v1.js"); })
+      .then(function(){
+        var bin = atob(window.__MP3_WASM_B64);
+        var bytes = new Uint8Array(bin.length);
+        for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return window.WasmMediaEncoder.createEncoder("audio/mpeg", bytes);
+      })
+      .then(function(enc){ wasmMp3Encoder = enc; resolve(enc); })
+      .catch(reject);
+    });
+    return wasmMp3Loading;
+  }
   function compressSurahStream(res, mode, emit, onBytes, signal){
+    if(mode === "mp3wasm" && !wasmMp3Encoder)
+      return loadWasmMp3().then(function(){
+        return compressSurahStream(res, mode, emit, onBytes, signal);
+      });
     var emitChain = Promise.resolve(), emitted = 0, emitErr = null;
     function emitQ(bytes){
       emitted += bytes.length;
@@ -2488,9 +2526,16 @@ if(surahBrowser){
       return emitChain;
     }
     var encoder = null, muxer = null, encSr = 0, tsUs = 0, encErr = null;
+    var wasmEnc = null;
     function ensureEncoder(sr){
-      if(encoder) return;
+      if(encoder || wasmEnc) return;
       encSr = sr;
+      if(mode === "mp3wasm"){
+        wasmEnc = wasmMp3Encoder;
+        wasmEnc.configure({sampleRate:sr, channels:1, bitrate:40,
+          outputSampleRate:22050});
+        return;
+      }
       encoder = new AudioEncoder({
         output: function(chunk, meta){
           var buf = new Uint8Array(chunk.byteLength);
@@ -2510,6 +2555,11 @@ if(surahBrowser){
     }
     function feedPcm(mono, sr){
       ensureEncoder(sr);
+      if(wasmEnc){
+        var out = wasmEnc.encode([mono]);
+        if(out.length) emitQ(new Uint8Array(out));
+        return;
+      }
       var data = new AudioData({format:"f32-planar", sampleRate:sr,
         numberOfFrames:mono.length, numberOfChannels:1,
         timestamp:tsUs, data:mono});
@@ -2615,7 +2665,8 @@ if(surahBrowser){
               {type:"key", timestamp:ts, data:frame}));
           } else {
             segParts.push(frame); segBytes += frame.length;
-            if(segBytes >= 524288) return decodeSegment();
+            if(segBytes >= (mode === "mp3wasm" ? 131072 : 524288))
+              return decodeSegment();
           }
         }).then(function(){
           var waits = [];
@@ -2651,6 +2702,11 @@ if(surahBrowser){
       return useDecoder ? decoder.flush() : decodeSegment();
     }).then(function(){
       if(decErr) throw decErr;
+      if(wasmEnc){
+        var tail = wasmEnc.finalize();
+        if(tail.length) emitQ(new Uint8Array(tail));
+        return null;
+      }
       if(!encoder) throw new Error("no audio decoded");
       return encoder.flush();
     }).then(function(){
@@ -2678,9 +2734,10 @@ if(surahBrowser){
     }
     detectWebCompress().then(function(mode){
     /* Abdul Basit's source is already 32kbps: stored as it is */
-    var compress = (mode === "opus" || mode === "aac") &&
+    var compress = (mode === "opus" || mode === "aac" || mode === "mp3wasm") &&
       r.id !== "ar.abdulbasitmurattal";
-    var ext = compress ? (mode === "opus" ? "opus" : "aac") : "mp3";
+    var ext = compress && mode !== "mp3wasm"
+      ? (mode === "opus" ? "opus" : "aac") : "mp3";
     var total = RECITER_BYTES[r.id] || 0;
     var zipMode = typeof window.showSaveFilePicker === "function";
     var msg = "تحميل القرآن كله (١١٤ سورة) بصوت " + r.name + " — " +
@@ -2842,7 +2899,8 @@ if(surahBrowser){
               progress(n, active.bytes + srcBytes);
             }, active.controller.signal).then(function(){
               active.bytes += srcBytes;
-              return new Blob(parts, {type: mode === "opus" ? "audio/ogg" : "audio/aac"});
+              return new Blob(parts, {type: mode === "opus" ? "audio/ogg"
+                : mode === "aac" ? "audio/aac" : "audio/mpeg"});
             });
           })
           .then(function(blob){
