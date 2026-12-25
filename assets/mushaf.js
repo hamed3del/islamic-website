@@ -5,6 +5,11 @@
 "use strict";
 function $(id){ return document.getElementById(id); }
 function arN(n){ return window.arNum ? arNum(n) : String(n); }
+function reciterPhoto(r){
+  if(!r || !r.photo) return "";
+  var key = r.photo.split("/").pop().replace(/\.jpg$/, "");
+  return (window.RECITER_PHOTOS && window.RECITER_PHOTOS[key]) || r.photo;
+}
 var STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg>';
 /* Website: mushaf pages ship as base64 chunks of 10 pages
    (assets/mushaf-pages/pNN.js), loaded on demand and cached. */
@@ -400,6 +405,33 @@ if(heroInner){
     if(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4)
       goSlide(slide + (dx < 0 ? 1 : -1));
   }, {passive:true});
+  /* desktop: drag the cards with the mouse, following the pointer,
+     then settle on the next/previous card (dots still work) */
+  var dragX = null, dragDx = 0;
+  wrap.addEventListener("pointerdown", function(e){
+    if(e.pointerType !== "mouse" || e.button !== 0) return;
+    dragX = e.clientX; dragDx = 0;
+    wrap.classList.add("dragging");
+    track.style.transition = "none";
+    try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  wrap.addEventListener("pointermove", function(e){
+    if(dragX === null) return;
+    dragDx = e.clientX - dragX;
+    track.style.transform =
+      "translateX(calc(" + (-(slide + 1) * 100) + "% + " + dragDx + "px))";
+  });
+  function endDrag(){
+    if(dragX === null) return;
+    var dx = dragDx;
+    dragX = null; dragDx = 0;
+    wrap.classList.remove("dragging");
+    if(Math.abs(dx) > 48) goSlide(slide + (dx < 0 ? 1 : -1));
+    else paintSlide(true);
+  }
+  wrap.addEventListener("pointerup", endDrag);
+  wrap.addEventListener("pointercancel", endDrag);
   /* live countdowns: glowing boxes ticking every second, text-only
      updates, paused while home/app is hidden */
   var pad = function(n){ return (n < 10 ? "٠" : "") + arN(n); };
@@ -1867,9 +1899,11 @@ function openListenSheet(s, ayah, printed){
     '<div class="sheet-ayah">' + esc(ayahText(s, ayah)) + '</div>' +
     '<div class="sheet-ref">اختر الشيخ وهتتقرأ الآية بصوته على طول</div>' +
     '<div class="sheet-chips" id="reciterChips">' +
-      RECITERS.map(function(r){
-        return '<button class="chip" type="button" data-reciter="' + r.id +
-          '" aria-pressed="false">' + esc(r.name) + '</button>';
+      RECITERS.filter(function(r){ return !r.surahOnly; }).map(function(r){
+        return '<button class="chip chip-reciter" type="button" data-reciter="' + r.id +
+          '" aria-pressed="false">' +
+          (r.photo ? '<img class="chip-photo" src="' + reciterPhoto(r) + '" alt="" loading="lazy">' : '') +
+          esc(r.name) + '</button>';
       }).join("") +
     '</div>' +
     '<div class="listen-status" id="listenStatus"></div>');
@@ -2419,7 +2453,11 @@ if(surahBrowser){
       "ar.abdulbasitmurattal": "abdulbasit-abdulsamad/r3",
       "ar.husary": "mahmoud-husary/r1",
       "ar.minshawi": "muhammad-minshawi/r1",
-      "ar.ahmedajamy": "ahmad-ajmi/r1"
+      "ar.ahmedajamy": "ahmad-ajmi/r1",
+      "ea.basitmujawwad": "abdulbasit-abdulsamad/r1",
+      "ea.minshawimujawwad": "muhammad-minshawi/r2",
+      "ea.fares": "fares-abbad/r1",
+      "mp.islamsobhi": "islam-sobhi/r1"
     };
     var base = bases[r.id] || "mishary-alafasy/r1";
     return "https://cdn.mp3quran.net/audio/" + base + "/" +
@@ -2448,7 +2486,9 @@ if(surahBrowser){
     "ea.yasser":1440000000, "ea.ghamdi":1070000000,
     "ea.qatami":1180000000, "ar.abdulbasitmurattal":449000000,
     "ar.husary":2470000000, "ar.minshawi":1670000000,
-    "ar.ahmedajamy":1850000000
+    "ar.ahmedajamy":1850000000,
+    "ea.basitmujawwad":3493000000, "ea.minshawimujawwad":4801000000,
+    "ea.fares":1669000000, "mp.islamsobhi":1709000000
   };
   var RECITER_BYTES_COMPRESSED = {
     "ar.alafasy":537000000, "ar.abdurrahmaansudais":382000000,
@@ -2456,7 +2496,9 @@ if(surahBrowser){
     "ea.yasser":450000000, "ea.ghamdi":446000000,
     "ea.qatami":492000000, "ar.abdulbasitmurattal":449000000,
     "ar.husary":772000000, "ar.minshawi":522000000,
-    "ar.ahmedajamy":462000000
+    "ar.ahmedajamy":462000000,
+    "ea.basitmujawwad":1091000000, "ea.minshawimujawwad":1500000000,
+    "ea.fares":522000000, "mp.islamsobhi":534000000
   };
   var webCompressMode = null; /* null=unknown, "opus"|"aac"|"mp3wasm"|"none" */
   var webCompressDetect = null;
@@ -3261,6 +3303,7 @@ if(surahBrowser){
           var done = downloaded.indexOf(r.id) !== -1;
           return '<div class="reciter-row" role="button" tabindex="0" data-reciter="' + r.id + '" aria-pressed="' +
             (listenReciter && r.id === listenReciter.id) + '">' +
+            (r.photo ? '<img class="rr-photo" src="' + reciterPhoto(r) + '" alt="" loading="lazy">' : '') +
             '<div class="rr-main"><div class="rr-name">' + esc(r.name) +
             '<span class="rr-size" data-reciter="' + r.id + '">' + reciterSizeTxt(r.id) + '</span></div>' +
             '<div class="rr-state' + (done ? " done" : "") + '">' +

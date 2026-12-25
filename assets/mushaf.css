@@ -1007,7 +1007,8 @@ body.pv-scrolling .ramadan-card .rc-lantern svg{animation-play-state:paused}
 .ramadan-card .rc-dua{width:100%;margin-top:7px}
 
 /* Occasion carousel: Ramadan / Eid al-Fitr / Eid al-Adha + dots */
-.occasion-wrap{max-width:560px;margin:14px auto 0;overflow:hidden}
+.occasion-wrap{max-width:560px;margin:14px auto 0;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none}
+.occasion-wrap.dragging{cursor:grabbing}
 .occasion-track{display:flex;direction:ltr;transition:transform .45s cubic-bezier(.22,.8,.3,1)}
 .occasion-track .ramadan-card{flex:0 0 100%;margin:0;direction:rtl;box-sizing:border-box}
 .occasion-dots{display:flex;justify-content:center;gap:8px;padding:9px 0 2px}
@@ -1403,3 +1404,21 @@ body.pv-mushaf-full .mushaf-view.show{left:0;right:0;width:100%;margin:0}
    and left a huge empty band under it (Hamed, laptop screenshot).
    The website body pattern already serves the sections. */
 .pv-shape-layer{display:none!important}
+
+/* Reciter photo circles, before the name (right side in Arabic) */
+.reciter-row .rr-photo{
+  flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;
+  border:2px solid var(--gold2);background:var(--gold-soft);
+}
+.chip-reciter{display:inline-flex;align-items:center;gap:8px}
+.chip-reciter .chip-photo{
+  width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;
+  border:1.5px solid var(--gold2);background:var(--gold-soft);
+}
+/* Surah/juz numbers in the mushaf drawer: same Islamic eight-point
+   star as the surah list, filled with the theme colour. */
+.md-item .md-num{
+  width:42px;height:42px;border:none;border-radius:0;color:#fff;font-size:14px;
+  background:linear-gradient(160deg,var(--heart,#e8890c),var(--heart-deep,#b45f06));
+  clip-path:polygon(50% 0,63.8% 16.7%,85.4% 14.6%,83.3% 36.2%,100% 50%,83.3% 63.8%,85.4% 85.4%,63.8% 83.3%,50% 100%,36.2% 83.3%,14.6% 85.4%,16.7% 63.8%,0 50%,16.7% 36.2%,14.6% 14.6%,36.2% 16.7%);
+}
