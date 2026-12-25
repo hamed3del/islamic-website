@@ -2141,9 +2141,16 @@ if(surahBrowser){
      (sum of all 114 Content-Lengths, 2026-12-25) and each
      source's bitrate; Abdul Basit's source is already 32kbps,
      so his files are stored as they are. */
-  /* website: the download is the original mp3 files as they are
-     (no on-device compression in a browser), so the size shown is
-     the measured source total of all 114 surahs (2026-12-25) */
+  /* website: Hamed asked why the sheikh downloads were not
+     compressed like the beta (449MB-2.47GB was far too big).
+     The browser now compresses while downloading, like the beta:
+     MP3 frames are decoded streaming and re-encoded mono at
+     40kbps (Opus where the browser encodes it, AAC otherwise),
+     so the stored size is the beta's compressed size below.
+     Abdul Basit's source is already 32kbps, stored as it is.
+     Browsers with no audio encoder fall back to the original
+     mp3 files and the size shown switches back to the source
+     total (measured sum of all 114 surahs, 2026-12-25). */
   var RECITER_BYTES = {
     "ar.alafasy":1720000000, "ar.abdurrahmaansudais":1220000000,
     "ar.saoodshuraym":1050000000, "ar.mahermuaiqly":709000000,
@@ -2152,12 +2159,51 @@ if(surahBrowser){
     "ar.husary":2470000000, "ar.minshawi":1670000000,
     "ar.ahmedajamy":1850000000
   };
-  function reciterSizeTxt(id){
-    var b = RECITER_BYTES[id];
-    if(!b) return "";
+  var RECITER_BYTES_COMPRESSED = {
+    "ar.alafasy":537000000, "ar.abdurrahmaansudais":382000000,
+    "ar.saoodshuraym":329000000, "ar.mahermuaiqly":443000000,
+    "ea.yasser":450000000, "ea.ghamdi":446000000,
+    "ea.qatami":492000000, "ar.abdulbasitmurattal":449000000,
+    "ar.husary":772000000, "ar.minshawi":522000000,
+    "ar.ahmedajamy":462000000
+  };
+  var webCompressMode = null; /* null=unknown, "opus"|"aac"|"none" */
+  var webCompressDetect = null;
+  function detectWebCompress(){
+    if(webCompressMode) return Promise.resolve(webCompressMode);
+    if(webCompressDetect) return webCompressDetect;
+    if(nativeRec() || typeof AudioEncoder === "undefined"){
+      webCompressMode = "none";
+      return Promise.resolve(webCompressMode);
+    }
+    function tryCodec(codec, mode){
+      return AudioEncoder.isConfigSupported({codec:codec, sampleRate:48000,
+        numberOfChannels:1, bitrate:40000})
+        .then(function(r){ return r && r.supported ? mode : null; })
+        .catch(function(){ return null; });
+    }
+    webCompressDetect = tryCodec("opus", "opus").then(function(m){
+      return m || tryCodec("mp4a.40.2", "aac");
+    }).then(function(m){
+      webCompressMode = m || "none";
+      document.querySelectorAll(".rr-size[data-reciter]").forEach(function(el){
+        el.textContent = reciterSizeTxt(el.getAttribute("data-reciter"));
+      });
+      return webCompressMode;
+    });
+    return webCompressDetect;
+  }
+  function fmtBytesTxt(b){
     return b >= 1e9
       ? "حوالي " + arN((b / 1e9).toFixed(2).replace(/0$/, "")) + " جيجابايت"
       : "حوالي " + arN(Math.round(b / 1e6)) + " ميجابايت";
+  }
+  function reciterSizeTxt(id){
+    var src = RECITER_BYTES[id];
+    if(!src) return "";
+    if(nativeRec()) return fmtBytesTxt(RECITER_BYTES_COMPRESSED[id] || src);
+    if(webCompressMode === "none") return fmtBytesTxt(src);
+    return fmtBytesTxt(RECITER_BYTES_COMPRESSED[id] || src) + " بعد الضغط";
   }
   function nativeRec(){
     return (window.Capacitor && window.Capacitor.Plugins &&
@@ -2271,13 +2317,13 @@ if(surahBrowser){
       crc = CRC_TABLE[(crc ^ chunk[i]) & 0xFF] ^ (crc >>> 8);
     return (crc ^ 0xFFFFFFFF) >>> 0;
   }
-  function surahFileName(n){
+  function surahFileName(n, ext){
     var name = "";
     if(window.QURAN_DATA && window.QURAN_DATA[n - 1])
       name = cleanSurahName(window.QURAN_DATA[n - 1].name)
         .replace(/[\u0610-\u061A\u064B-\u065F\u0640\u06D6-\u06ED]/g, "")
         .replace(/^سورة\s*/, "").trim();
-    return ("00" + n).slice(-3) + (name ? " - " + name : "") + ".mp3";
+    return ("00" + n).slice(-3) + (name ? " - " + name : "") + "." + (ext || "mp3");
   }
   function webDlPaint(active){
     var ui = active.ui;
@@ -2305,15 +2351,345 @@ if(surahBrowser){
     showToast(ok ? "خلص تحميل القرآن كله بصوت " + active.reciter.name
       : stopped ? "وقفنا التحميل" : "حصلت مشكلة في التحميل، جرّب تاني");
   }
+  /* ---------- in-browser compression, like the beta ----------
+     MP3 frames are parsed streaming from the download, decoded
+     (WebCodecs AudioDecoder where available, chunked
+     decodeAudioData otherwise) and re-encoded mono 40kbps —
+     Opus in an .opus (Ogg) file, or AAC in an .aac (ADTS) file.
+     Memory stays flat: frames in, packets out, backpressure on
+     both queues, so the page does not hang. */
+  var MP3_BR_V1 = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320];
+  var MP3_BR_V2 = [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+  var MP3_SR = {3:[44100,48000,32000], 2:[22050,24000,16000], 0:[11025,12000,8000]};
+  function mp3FrameInfo(b, off){
+    if(off + 4 > b.length) return null;
+    var h0 = b[off], h1 = b[off + 1], h2 = b[off + 2], h3 = b[off + 3];
+    if(h0 !== 0xFF || (h1 & 0xE0) !== 0xE0) return null;
+    var ver = (h1 >> 3) & 3, layer = (h1 >> 1) & 3;
+    if(ver === 1 || layer !== 1) return null; /* Layer III only */
+    var brIdx = (h2 >> 4) & 15, srIdx = (h2 >> 2) & 3;
+    if(brIdx === 0 || brIdx === 15 || srIdx === 3) return null;
+    var br = (ver === 3 ? MP3_BR_V1 : MP3_BR_V2)[brIdx] * 1000;
+    var sr = MP3_SR[ver][srIdx];
+    var pad = (h2 >> 1) & 1;
+    var len = Math.floor((ver === 3 ? 144 : 72) * br / sr) + pad;
+    if(len < 24) return null;
+    return {len:len, sr:sr, channels:((h3 >> 6) & 3) === 3 ? 1 : 2,
+      samples: ver === 3 ? 1152 : 576};
+  }
+  var OGG_CRC = null;
+  function oggCrc(bytes){
+    if(!OGG_CRC){
+      OGG_CRC = [];
+      for(var n = 0; n < 256; n++){
+        var r = n << 24;
+        for(var k = 0; k < 8; k++) r = (r & 0x80000000) ? ((r << 1) ^ 0x04c11db7) : (r << 1);
+        OGG_CRC[n] = r >>> 0;
+      }
+    }
+    var crc = 0;
+    for(var i = 0; i < bytes.length; i++)
+      crc = (((crc << 8) >>> 0) ^ OGG_CRC[((crc >>> 24) ^ bytes[i]) & 0xFF]) >>> 0;
+    return crc;
+  }
+  function oggPage(serial, seq, granule, packets, bos, eos){
+    var segs = [], bodyLen = 0;
+    packets.forEach(function(p){
+      bodyLen += p.length;
+      var l = p.length;
+      while(l >= 255){ segs.push(255); l -= 255; }
+      segs.push(l);
+    });
+    var out = new Uint8Array(27 + segs.length + bodyLen);
+    var dv = new DataView(out.buffer);
+    out.set([0x4F,0x67,0x67,0x53,0], 0); /* OggS, version 0 */
+    out[5] = (bos ? 2 : 0) | (eos ? 4 : 0);
+    dv.setUint32(6, granule >>> 0, true);
+    dv.setUint32(10, Math.floor(granule / 4294967296), true);
+    dv.setUint32(14, serial, true);
+    dv.setUint32(18, seq, true);
+    out[26] = segs.length;
+    out.set(segs, 27);
+    var off = 27 + segs.length;
+    packets.forEach(function(p){ out.set(p, off); off += p.length; });
+    dv.setUint32(22, oggCrc(out), true);
+    return out;
+  }
+  /* Muxer: turns encoded packets into file bytes via emit() */
+  function makeMuxer(mode, sr, description, emit){
+    if(mode === "aac"){
+      var srIdx = [96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350].indexOf(sr);
+      if(srIdx < 0) srIdx = 4;
+      return {
+        packet: function(p){
+          var len = p.length + 7, h = new Uint8Array(7);
+          h[0] = 0xFF; h[1] = 0xF1;
+          h[2] = (1 << 6) | (srIdx << 2); /* AAC LC, mono below */
+          h[3] = (1 << 6) | (len >> 11);
+          h[4] = (len >> 3) & 0xFF;
+          h[5] = ((len & 7) << 5) | 0x1F;
+          h[6] = 0xFC;
+          var out = new Uint8Array(len);
+          out.set(h, 0); out.set(p, 7);
+          return emit(out);
+        },
+        finish: function(){ return Promise.resolve(); }
+      };
+    }
+    /* Opus in Ogg */
+    var serial = (Math.random() * 0xFFFFFFFF) >>> 0, seq = 0;
+    var preskip = 0;
+    if(description && description.length >= 12)
+      preskip = description[10] | (description[11] << 8);
+    var head = new Uint8Array(19);
+    head.set([0x4F,0x70,0x75,0x73,0x48,0x65,0x61,0x64,1,1], 0); /* OpusHead v1 mono */
+    head[10] = preskip & 0xFF; head[11] = preskip >> 8;
+    new DataView(head.buffer).setUint32(12, sr, true);
+    var vendor = new TextEncoder().encode("Mataab");
+    var tags = new Uint8Array(8 + 4 + vendor.length + 4);
+    tags.set([0x4F,0x70,0x75,0x73,0x54,0x61,0x67,0x73], 0); /* OpusTags */
+    new DataView(tags.buffer).setUint32(8, vendor.length, true);
+    tags.set(vendor, 12);
+    var pending = [], pendingSamples = 0, granule = 0, started = false;
+    function flush(eos){
+      if(!started){
+        started = true;
+        return emit(oggPage(serial, seq++, 0, [head], true, false))
+          .then(function(){ return emit(oggPage(serial, seq++, 0, [tags], false, false)); })
+          .then(function(){ return flush(eos); });
+      }
+      if(!pending.length && !eos) return Promise.resolve();
+      var pk = pending, g = granule;
+      pending = []; pendingSamples = 0;
+      return emit(oggPage(serial, seq++, g, pk, false, eos));
+    }
+    return {
+      packet: function(p, samples){
+        pending.push(p);
+        pendingSamples += samples;
+        granule += Math.round(samples * 48000 / sr);
+        if(pending.length >= 50 || pendingSamples >= sr)
+          return flush(false);
+        return Promise.resolve();
+      },
+      finish: function(){ return flush(true); }
+    };
+  }
+  function sleepMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  /* Compress one surah response stream; emit(Uint8Array) writes
+     file bytes in order; onBytes(n) reports source bytes read.
+     Resolves with the compressed size. */
+  function compressSurahStream(res, mode, emit, onBytes, signal){
+    var emitChain = Promise.resolve(), emitted = 0, emitErr = null;
+    function emitQ(bytes){
+      emitted += bytes.length;
+      emitChain = emitChain.then(function(){ return emit(bytes); })
+        .catch(function(e){ emitErr = e; });
+      return emitChain;
+    }
+    var encoder = null, muxer = null, encSr = 0, tsUs = 0, encErr = null;
+    function ensureEncoder(sr){
+      if(encoder) return;
+      encSr = sr;
+      encoder = new AudioEncoder({
+        output: function(chunk, meta){
+          var buf = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(buf);
+          if(!muxer){
+            var desc = meta && meta.decoderConfig && meta.decoderConfig.description;
+            muxer = makeMuxer(mode, encSr,
+              desc ? new Uint8Array(desc) : null, emitQ);
+          }
+          var samples = Math.round((chunk.duration || 20000) * encSr / 1e6);
+          muxer.packet(buf, samples);
+        },
+        error: function(e){ encErr = e; }
+      });
+      encoder.configure({codec: mode === "opus" ? "opus" : "mp4a.40.2",
+        sampleRate: sr, numberOfChannels: 1, bitrate: 40000});
+    }
+    function feedPcm(mono, sr){
+      ensureEncoder(sr);
+      var data = new AudioData({format:"f32-planar", sampleRate:sr,
+        numberOfFrames:mono.length, numberOfChannels:1,
+        timestamp:tsUs, data:mono});
+      tsUs += Math.round(mono.length * 1e6 / sr);
+      encoder.encode(data);
+      data.close();
+    }
+    function feedDecoded(audioData){
+      var sr = audioData.sampleRate, frames = audioData.numberOfFrames;
+      var mono = new Float32Array(frames);
+      for(var ch = 0; ch < audioData.numberOfChannels; ch++){
+        var buf = new Float32Array(frames);
+        audioData.copyTo(buf, {planeIndex:ch, format:"f32-planar"});
+        for(var i = 0; i < frames; i++) mono[i] += buf[i] / audioData.numberOfChannels;
+      }
+      audioData.close();
+      feedPcm(mono, sr);
+    }
+    var decoder = null, decErr = null, decChecked = false, useDecoder = false;
+    function ensureDecoder(info){
+      if(decChecked) return Promise.resolve(useDecoder);
+      decChecked = true;
+      if(typeof AudioDecoder === "undefined") return Promise.resolve(false);
+      return AudioDecoder.isConfigSupported({codec:"mp3",
+        sampleRate:info.sr, numberOfChannels:info.channels})
+      .then(function(r){
+        if(!r || !r.supported) return false;
+        decoder = new AudioDecoder({
+          output: feedDecoded,
+          error: function(e){ decErr = e; }
+        });
+        decoder.configure({codec:"mp3", sampleRate:info.sr,
+          numberOfChannels:info.channels});
+        useDecoder = true;
+        return true;
+      }).catch(function(){ return false; });
+    }
+    var actx = null, segParts = [], segBytes = 0;
+    function decodeSegment(){
+      if(!segBytes) return Promise.resolve();
+      var seg = new Uint8Array(segBytes), off = 0;
+      segParts.forEach(function(p){ seg.set(p, off); off += p.length; });
+      segParts = []; segBytes = 0;
+      if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      return actx.decodeAudioData(seg.buffer).then(function(ab){
+        var mono = new Float32Array(ab.length);
+        for(var ch = 0; ch < ab.numberOfChannels; ch++){
+          var d = ab.getChannelData(ch);
+          for(var i = 0; i < ab.length; i++) mono[i] += d[i] / ab.numberOfChannels;
+        }
+        feedPcm(mono, ab.sampleRate);
+      }).catch(function(){ /* a broken segment is skipped, not fatal */ });
+    }
+    var buf = new Uint8Array(0), id3Skipped = false, frameTs = 0;
+    function append(chunk){
+      var nb = new Uint8Array(buf.length + chunk.length);
+      nb.set(buf, 0); nb.set(chunk, buf.length);
+      buf = nb;
+    }
+    function processFrames(final){
+      var chain = Promise.resolve();
+      function step(){
+        if(signal.aborted) throw new DOMException("aborted", "AbortError");
+        if(encErr) throw encErr;
+        if(decErr) throw decErr;
+        if(emitErr) throw emitErr;
+        if(!id3Skipped){
+          if(buf.length < 10 && !final) return Promise.resolve();
+          if(buf.length >= 10 && buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33){
+            var sz = ((buf[6] & 0x7F) << 21) | ((buf[7] & 0x7F) << 14) |
+                     ((buf[8] & 0x7F) << 7) | (buf[9] & 0x7F);
+            var total = 10 + sz + ((buf[5] & 0x10) ? 10 : 0);
+            if(buf.length < total && !final) return Promise.resolve();
+            buf = buf.slice(Math.min(total, buf.length));
+          }
+          id3Skipped = true;
+        }
+        var info = mp3FrameInfo(buf, 0);
+        if(!info){
+          /* resync: drop bytes until the next frame sync */
+          var idx = -1;
+          for(var i = 1; i + 1 < buf.length; i++)
+            if(buf[i] === 0xFF && (buf[i + 1] & 0xE0) === 0xE0){ idx = i; break; }
+          if(idx < 0){
+            if(final){ buf = new Uint8Array(0); return Promise.resolve(); }
+            if(buf.length > 65536) buf = buf.slice(buf.length - 3);
+            return Promise.resolve();
+          }
+          buf = buf.slice(idx);
+          return step();
+        }
+        if(buf.length < info.len){
+          if(final){ buf = new Uint8Array(0); return Promise.resolve(); }
+          return Promise.resolve();
+        }
+        var frame = buf.slice(0, info.len);
+        buf = buf.slice(info.len);
+        var ts = Math.round(frameTs * 1e6 / info.sr);
+        frameTs += info.samples;
+        return ensureDecoder(info).then(function(ok){
+          if(ok){
+            decoder.decode(new EncodedAudioChunk(
+              {type:"key", timestamp:ts, data:frame}));
+          } else {
+            segParts.push(frame); segBytes += frame.length;
+            if(segBytes >= 524288) return decodeSegment();
+          }
+        }).then(function(){
+          var waits = [];
+          if(decoder && decoder.decodeQueueSize > 60)
+            waits.push(sleepMs(20));
+          if(encoder && encoder.encodeQueueSize > 60)
+            waits.push(sleepMs(20));
+          return Promise.all(waits);
+        }).then(step);
+      }
+      chain = step();
+      return chain;
+    }
+    var reader = res.body && res.body.getReader ? res.body.getReader() : null;
+    var readAll;
+    if(reader){
+      readAll = (function pump(){
+        return reader.read().then(function(part){
+          if(part.done) return processFrames(true);
+          onBytes(part.value.length);
+          append(part.value);
+          return processFrames(false).then(pump);
+        });
+      })();
+    } else {
+      readAll = res.arrayBuffer().then(function(ab){
+        onBytes(ab.byteLength);
+        append(new Uint8Array(ab));
+        return processFrames(true);
+      });
+    }
+    return readAll.then(function(){
+      return useDecoder ? decoder.flush() : decodeSegment();
+    }).then(function(){
+      if(decErr) throw decErr;
+      if(!encoder) throw new Error("no audio decoded");
+      return encoder.flush();
+    }).then(function(){
+      if(encErr) throw encErr;
+      return muxer ? muxer.finish() : null;
+    }).then(function(){
+      return emitChain;
+    }).then(function(){
+      if(emitErr) throw emitErr;
+      if(decoder){ try{ decoder.close(); }catch(e){} }
+      if(encoder){ try{ encoder.close(); }catch(e){} }
+      if(actx){ try{ actx.close(); }catch(e){} }
+      return emitted;
+    }).catch(function(err){
+      if(decoder){ try{ decoder.close(); }catch(e){} }
+      if(encoder){ try{ encoder.close(); }catch(e){} }
+      if(actx){ try{ actx.close(); }catch(e){} }
+      throw err;
+    });
+  }
   function startWebDownload(r, row, state, bar, btn){
     if(webDlActive){
       showToast("في تحميل شغال دلوقتي، استناه يخلص أو وقّفه الأول");
       return;
     }
+    detectWebCompress().then(function(mode){
+    /* Abdul Basit's source is already 32kbps: stored as it is */
+    var compress = (mode === "opus" || mode === "aac") &&
+      r.id !== "ar.abdulbasitmurattal";
+    var ext = compress ? (mode === "opus" ? "opus" : "aac") : "mp3";
     var total = RECITER_BYTES[r.id] || 0;
     var zipMode = typeof window.showSaveFilePicker === "function";
     var msg = "تحميل القرآن كله (١١٤ سورة) بصوت " + r.name + " — " +
       reciterSizeTxt(r.id) + ".\n" +
+      (compress
+        ? "الصوت هيتضغط أثناء التحميل زي التطبيق عشان المساحة تبقى أصغر، والجودة أقل حاجة بسيطة وهياخد وقت أطول شوية.\n"
+        : mode === "none" && r.id !== "ar.abdulbasitmurattal"
+          ? "متصفحك مش بيدعم ضغط الصوت، فهينزل بالحجم الأصلي الكبير.\n"
+          : "") +
       (zipMode
         ? "هينزل في ملف مضغوط واحد تختار مكانه.\n"
         : "هينزل ١١٤ ملف صوت ورا بعض، والمتصفح ممكن يطلب منك السماح بالتحميلات المتعددة.\n") +
@@ -2335,7 +2711,7 @@ if(surahBrowser){
     function progress(surah, bytes){
       active.surah = surah; active.bytes = bytes;
       active.pct = total ? Math.min(99, bytes / total * 100) : surah / 114 * 100;
-      active.text = "جارٍ التحميل… " + arN(Math.floor(active.pct)) + "٪ — سورة " +
+      active.text = (compress ? "جارٍ التحميل والضغط… " : "جارٍ التحميل… ") + arN(Math.floor(active.pct)) + "٪ — سورة " +
         arN(surah) + " من ١١٤ (" + arN(Math.round(bytes / 1e6)) + " ميجابايت)";
       var now = Date.now();
       if(now - lastPaint > 250){ lastPaint = now; webDlPaint(active); }
@@ -2365,7 +2741,7 @@ if(surahBrowser){
         var chain = Promise.resolve();
         for(var n = 1; n <= 114; n++)(function(n){
           chain = chain.then(function(){
-            var nameBytes = enc.encode(surahFileName(n));
+            var nameBytes = enc.encode(surahFileName(n, ext));
             var offset = written, crc = 0, size = 0;
             var hb = new ArrayBuffer(30), hd = new DataView(hb);
             hd.setUint32(0, 0x04034b50, true);
@@ -2376,6 +2752,18 @@ if(surahBrowser){
             return write(new Uint8Array(hb)).then(function(){ return write(nameBytes); })
             .then(function(){ return fetchSurah(n); })
             .then(function(res){
+              if(compress){
+                var srcBytes = 0;
+                return compressSurahStream(res, mode, function(bytes){
+                  crc = crc32Update(crc, bytes); size += bytes.length;
+                  return write(bytes);
+                }, function(nb){
+                  srcBytes += nb;
+                  progress(n, active.bytes + srcBytes);
+                }, active.controller.signal).then(function(){
+                  active.bytes += srcBytes;
+                });
+              }
               if(!res.body || !res.body.getReader)
                 return res.arrayBuffer().then(function(ab){
                   var u8 = new Uint8Array(ab);
@@ -2440,12 +2828,27 @@ if(surahBrowser){
       var chain2 = Promise.resolve();
       for(var m = 1; m <= 114; m++)(function(n){
         chain2 = chain2.then(function(){
-          return fetchSurah(n).then(function(res){ return res.blob(); })
+          return fetchSurah(n).then(function(res){
+            if(!compress) return res.blob().then(function(blob){
+              progress(n, active.bytes + blob.size);
+              return blob;
+            });
+            var parts = [], srcBytes = 0;
+            return compressSurahStream(res, mode, function(bytes){
+              parts.push(bytes);
+              return Promise.resolve();
+            }, function(nb){
+              srcBytes += nb;
+              progress(n, active.bytes + srcBytes);
+            }, active.controller.signal).then(function(){
+              active.bytes += srcBytes;
+              return new Blob(parts, {type: mode === "opus" ? "audio/ogg" : "audio/aac"});
+            });
+          })
           .then(function(blob){
-            progress(n, active.bytes + blob.size);
             var a = document.createElement("a");
             a.href = URL.createObjectURL(blob);
-            a.download = surahFileName(n);
+            a.download = surahFileName(n, ext);
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -2472,8 +2875,10 @@ if(surahBrowser){
       }
       webDlFinish(active, false, stopped);
     });
+    });
   }
   function openListen(number){
+    detectWebCompress();
     ensureQuranData(function(ok){
       if(!ok) return;
       listenSurah = window.QURAN_DATA[number - 1];
@@ -2508,7 +2913,7 @@ if(surahBrowser){
           return '<div class="reciter-row" role="button" tabindex="0" data-reciter="' + r.id + '" aria-pressed="' +
             (listenReciter && r.id === listenReciter.id) + '">' +
             '<div class="rr-main"><div class="rr-name">' + esc(r.name) +
-            '<span class="rr-size">' + reciterSizeTxt(r.id) + '</span></div>' +
+            '<span class="rr-size" data-reciter="' + r.id + '">' + reciterSizeTxt(r.id) + '</span></div>' +
             '<div class="rr-state' + (done ? " done" : "") + '">' +
             "اسمع السورة بصوته، أو حمّل القرآن كله بصوته من علامة التحميل" + '</div>' +
             '<div class="rr-prog"><i></i></div></div>' +
