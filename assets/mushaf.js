@@ -1372,6 +1372,9 @@ if(surahBrowser){
     }
     pageEl.addEventListener("touchend", function(e){ touchEnd(e, false); });
     pageEl.addEventListener("touchcancel", function(e){ touchEnd(e, true); });
+    /* let the ayah menu forward touches too, so a pan/pinch that
+       starts on the menu still moves/zooms the page */
+    window.__mushafGesture = {down:gestureDown, move:gestureMove, up:gestureUp};
   })();
   $("mushafTafsirBtn").addEventListener("click", function(){
     var t = $("mushafTafsir");
@@ -1422,6 +1425,62 @@ function closePopup(){
   });
 }
 popupWrap.querySelector("#pvPopupBg").addEventListener("click", closePopup);
+(function(){
+  var moved = false, sx = 0, sy = 0;
+  popupWrap.addEventListener("touchstart", function(e){
+    if(!window.__mushafGesture) return;
+    var t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; moved = false;
+    for(var i = 0; i < e.changedTouches.length; i++){
+      var c = e.changedTouches[i];
+      window.__mushafGesture.down("t" + c.identifier, c.clientX, c.clientY);
+    }
+  }, {passive:true});
+  popupWrap.addEventListener("touchmove", function(e){
+    if(!window.__mushafGesture) return;
+    var t = e.changedTouches[0];
+    if(e.touches.length > 1 ||
+       Math.hypot(t.clientX - sx, t.clientY - sy) > 10) moved = true;
+    for(var i = 0; i < e.changedTouches.length; i++){
+      var c = e.changedTouches[i];
+      window.__mushafGesture.move("t" + c.identifier, c.clientX, c.clientY,
+        function(){ if(e.cancelable) e.preventDefault(); });
+    }
+    if(moved && e.cancelable) e.preventDefault();
+  }, {passive:false});
+  function end(e, cancelled){
+    if(!window.__mushafGesture) return;
+    for(var i = 0; i < e.changedTouches.length; i++){
+      var c = e.changedTouches[i];
+      window.__mushafGesture.up("t" + c.identifier, c.clientX, cancelled);
+    }
+  }
+  popupWrap.addEventListener("touchend", function(e){
+    end(e, false);
+    setTimeout(function(){ moved = false; }, 400);
+  });
+  popupWrap.addEventListener("touchcancel", function(e){ end(e, true); });
+  popupWrap.addEventListener("click", function(e){
+    if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; }
+  }, true);
+})();
+var popupTapStart = null;
+document.addEventListener("touchstart", function(e){
+  var t = e.changedTouches[0];
+  popupTapStart = {x:t.clientX, y:t.clientY, n:e.touches.length};
+}, true);
+document.addEventListener("touchmove", function(e){
+  if(!popupTapStart) return;
+  var t = e.changedTouches[0];
+  if(e.touches.length > 1 ||
+     Math.hypot(t.clientX - popupTapStart.x, t.clientY - popupTapStart.y) > 10)
+    popupTapStart = null; /* pan/pinch: menu stays open */
+}, true);
+document.addEventListener("click", function(e){
+  if(!popupWrap.classList.contains("show")) return;
+  if(e.target.closest("#pvPopup") || e.target.closest(".ayah-rect,.ayah-mark")) return;
+  if(e.detail && popupTapStart === null && "ontouchstart" in window) return;
+  closePopup();
+}, true);
 var toast = document.createElement("div");
 toast.className = "pv-toast"; toast.id = "pvToast";
 document.body.appendChild(toast);
@@ -1494,6 +1553,23 @@ $("pvSheetBg").addEventListener("click", closeSheet);
   grab.addEventListener("pointermove", move);
   grab.addEventListener("pointerup", up);
   grab.addEventListener("pointercancel", up);
+  /* iOS Safari: direct touch handling too — pointer capture on the
+     grab strip is unreliable there, which left the sheet stuck */
+  grab.addEventListener("touchstart", function(e){
+    var t = e.changedTouches[0];
+    down({clientY:t.clientY});
+    if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+  grab.addEventListener("touchmove", function(e){
+    var t = e.changedTouches[0];
+    move({clientY:t.clientY, cancelable:e.cancelable,
+          preventDefault:function(){ if(e.cancelable) e.preventDefault(); }});
+    if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+  grab.addEventListener("touchend", function(e){
+    up(); if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+  grab.addEventListener("touchcancel", up);
 })();
 
 function loadBookmark(){

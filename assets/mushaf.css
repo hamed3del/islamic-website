@@ -1362,3 +1362,10 @@ body.pv-mushaf-full .mushaf-view.show{left:0;right:0;width:100%;margin:0}
 .mushaf-page{width:100%}
 .mushaf-real-frame{margin-inline:auto}
 .mushaf-real img{margin-inline:auto}
+
+/* ayah menu must not block mushaf pan/pinch while zoomed:
+   only the menu itself takes touches, the page stays movable */
+.pv-popup-wrap{pointer-events:none}
+.pv-popup-bg{background:transparent;pointer-events:none}
+.pv-popup{pointer-events:auto}
+.pv-grab-wrap{touch-action:none;user-select:none;-webkit-user-select:none}
