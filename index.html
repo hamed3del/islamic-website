@@ -29,6 +29,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
+<link rel="stylesheet" href="assets/mushaf.css" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -1686,10 +1687,15 @@ html[data-theme]{--sky-tint-pct:0%;--sky-tint-boost:0%;--cloud-mix:0%;
     <button class="btn" id="adhanTest" type="button">سماع الأذان الآن</button>
     <div class="chip-row adhan-voice" role="group" aria-label="اختيار صوت الأذان">
       <span class="adhan-voice-label">صوت الأذان:</span>
-      <button class="chip" type="button" data-adhan-voice="haram" aria-pressed="true">أذان الحرم</button>
-      <button class="chip" type="button" data-adhan-voice="egyptian" aria-pressed="false">الأذان المصري</button>
+      <select id="adhanVoiceSelect" aria-label="اختيار المؤذن">
+        <option value="haram">أذان الحرم — الشيخ علي أحمد ملا</option>
+        <option value="egyptian">الأذان المصري</option>
+        <option value="alafasy">الشيخ مشاري راشد العفاسي</option>
+        <option value="abdulbasit">الشيخ عبد الباسط عبد الصمد</option>
+        <option value="tarabulsi">الشيخ أحمد الطرابلسي</option>
+      </select>
     </div>
-    <p class="hint">اختر صوت الأذان المفضل لديك، وسيتم حفظه تلقائيًا — و«الصلاة خير من النوم» تُقال في أذان الفجر فقط.</p>
+    <p class="hint">اختر المؤذن المفضل لديك، وسيتم حفظه تلقائيًا، ثم اضغط «سماع الأذان الآن» لتسمع صوته — و«الصلاة خير من النوم» تُقال في أذان الفجر فقط.</p>
   </div>
 
   <div class="card daily">
@@ -2016,6 +2022,12 @@ html[data-theme]{--sky-tint-pct:0%;--sky-tint-boost:0%;--cloud-mix:0%;
 <audio id="adhanRegularAudio" preload="auto"></audio>
 <audio id="adhanEgyptianFajrAudio" preload="auto"></audio>
 <audio id="adhanEgyptianRegularAudio" preload="auto"></audio>
+<audio id="adhanAlafasyFajrAudio" preload="auto"></audio>
+<audio id="adhanAlafasyRegularAudio" preload="auto"></audio>
+<audio id="adhanAbdulbasitFajrAudio" preload="auto"></audio>
+<audio id="adhanAbdulbasitRegularAudio" preload="auto"></audio>
+<audio id="adhanTarabulsiFajrAudio" preload="auto"></audio>
+<audio id="adhanTarabulsiRegularAudio" preload="auto"></audio>
 <!-- Adhan recordings (assets/adhan-*.js, ~6.3MB) start loading immediately
      when the site opens, in the background without blocking first paint;
      see primeAdhan(). -->
@@ -2634,32 +2646,46 @@ var adhanFajrAudio = $("adhanFajrAudio");
 var adhanRegularAudio = $("adhanRegularAudio");
 var adhanEgyptianFajrAudio = $("adhanEgyptianFajrAudio");
 var adhanEgyptianRegularAudio = $("adhanEgyptianRegularAudio");
-var adhanAudios = [adhanFajrAudio, adhanRegularAudio,
-                   adhanEgyptianFajrAudio, adhanEgyptianRegularAudio].filter(Boolean);
+var ADHAN_VOICES = {
+  haram: "أذان الحرم — الشيخ علي أحمد ملا",
+  egyptian: "الأذان المصري",
+  alafasy: "الشيخ مشاري راشد العفاسي",
+  abdulbasit: "الشيخ عبد الباسط عبد الصمد",
+  tarabulsi: "الشيخ أحمد الطرابلسي"
+};
+var adhanVoiceAudios = {
+  haram: [adhanFajrAudio, adhanRegularAudio],
+  egyptian: [adhanEgyptianFajrAudio, adhanEgyptianRegularAudio],
+  alafasy: [$("adhanAlafasyFajrAudio"), $("adhanAlafasyRegularAudio")],
+  abdulbasit: [$("adhanAbdulbasitFajrAudio"), $("adhanAbdulbasitRegularAudio")],
+  tarabulsi: [$("adhanTarabulsiFajrAudio"), $("adhanTarabulsiRegularAudio")]
+};
+var adhanAudios = [].concat.apply([], Object.keys(adhanVoiceAudios).map(function(k){ return adhanVoiceAudios[k]; })).filter(Boolean);
 var adhanAudio = adhanRegularAudio; /* the recording currently in use */
 var adhanReadySub = "";
-var adhanVoice = store("adhanVoice") === "egyptian" ? "egyptian" : "haram";
+var adhanVoice = ADHAN_VOICES[store("adhanVoice")] ? store("adhanVoice") : "haram";
 function adhanFor(prayerKey){
-  if(adhanVoice === "egyptian" && adhanEgyptianFajrAudio && adhanEgyptianRegularAudio){
-    return prayerKey === "Fajr" ? adhanEgyptianFajrAudio : adhanEgyptianRegularAudio;
-  }
-  return prayerKey === "Fajr" ? adhanFajrAudio : adhanRegularAudio;
+  var pair = adhanVoiceAudios[adhanVoice] || adhanVoiceAudios.haram;
+  /* Fajr recording carries «الصلاة خير من النوم» — Fajr only,
+     for every muezzin; all other prayers use the regular one. */
+  return prayerKey === "Fajr" ? pair[0] : pair[1];
 }
 function reflectAdhanVoice(){
-  document.querySelectorAll("[data-adhan-voice]").forEach(function(b){
-    b.setAttribute("aria-pressed", b.getAttribute("data-adhan-voice") === adhanVoice ? "true" : "false");
-  });
+  var sel = $("adhanVoiceSelect");
+  if(sel) sel.value = adhanVoice;
 }
-document.querySelectorAll("[data-adhan-voice]").forEach(function(b){
-  b.addEventListener("click", function(){
-    adhanVoice = b.getAttribute("data-adhan-voice") === "egyptian" ? "egyptian" : "haram";
+(function(){
+  var sel = $("adhanVoiceSelect");
+  if(!sel) return;
+  sel.addEventListener("change", function(){
+    adhanVoice = ADHAN_VOICES[sel.value] ? sel.value : "haram";
     store("adhanVoice", adhanVoice);
     reflectAdhanVoice();
     stopAdhan();
     hideToast();
     primeAdhan();
   });
-});
+})();
 reflectAdhanVoice();
 function stopAdhan(){
   adhanAudios.forEach(function(a){ a.pause(); });
@@ -2677,7 +2703,7 @@ function loadAdhanVoice(voice){
     var sc = document.createElement("script");
     sc.async = true;
     try{ sc.fetchPriority = "low"; }catch(e){}
-    sc.src = voice === "egyptian" ? "assets/adhan-egyptian.js" : "assets/adhan-haram.js";
+    sc.src = "assets/adhan-" + voice + ".js";
     sc.onload = function(){ adhanVoiceLoaded[voice] = true; resolve(); };
     sc.onerror = function(){ delete adhanVoiceLoading[voice]; reject(new Error("adhan load failed")); };
     document.head.appendChild(sc);
@@ -2686,7 +2712,7 @@ function loadAdhanVoice(voice){
 }
 function primeAdhan(){
   /* Both voices, right away — not only the chosen one, not on demand. */
-  ["haram", "egyptian"].forEach(function(voice){
+  Object.keys(ADHAN_VOICES).forEach(function(voice){
     loadAdhanVoice(voice).then(function(){
       adhanAudios.forEach(function(a){
         if(a.src){ a.preload = "auto"; if(a.readyState === 0) a.load(); }
@@ -2749,7 +2775,7 @@ function playAdhan(prayerName, prayerKey, isPreview){
   adhanAudio.muted = false;
   try{ adhanAudio.currentTime = 0; }catch(e){}
   adhanReadySub = "الله أكبر، الله أكبر — " +
-    (adhanVoice === "egyptian" ? "الأذان المصري" : "أذان الحرم") +
+    (ADHAN_VOICES[adhanVoice] || ADHAN_VOICES.haram) +
     "، بتوقيت " + place.name;
   $("toastTitle").textContent = !prayerName ? "الأذان"
     : isPreview ? "أذان " + prayerName + " — الصلاة القادمة"
@@ -3359,15 +3385,91 @@ $("bookmarkCard").addEventListener("click", function(){
 });
 
 /* Search in ayahs */
+/* beta-11: clearing the outside ayah search brings the surah list
+   back at once — empty the results and re-show the grid as it was */
+function clearAyahSearchResults(){
+  $("searchResults").innerHTML = "";
+  $("surahArea").style.display = "";
+  if(surahList) renderSurahGrid($("surahFilter").value);
+}
+/* beta-12: the opening basmala is merged into ayah 1's text in
+   the data for every surah but Al-Fatiha (where it IS ayah 1)
+   and At-Tawba (none). Search must match and display the ayah
+   itself only — the basmala is not an ayah of Al-Baqarah etc. */
+function searchableAyahText(s, i){
+  var t = s.ayahs[i];
+  if(i === 0 && s.n !== 1 && s.n !== 9){
+    var w = t.split(/\s+/);
+    if(w.length > 4) t = w.slice(4).join(" ");
+  }
+  return t;
+}
+/* beta-13: highlight the searched word/phrase inside the ayah text.
+   Whole word tokens are wrapped (never a span mid-word, so Arabic
+   letter joining and tashkeel stay intact), matched on the same
+   normalized forms the search itself uses — no tashkeel needed,
+   dagger alif both ways (الله marks ٱللَّه, مالك marks مَٰلِك). */
+function highlightSearchText(text, needle){
+  var qw = needle.split(" ").filter(Boolean);
+  if(!qw.length) return esc(text);
+  var parts = String(text).split(/(\s+)/);
+  var words = []; /* indexes into parts */
+  parts.forEach(function(p, i){ if(p && !/^\s+$/.test(p)) words.push(i); });
+  var plain = words.map(function(i){ return normalizeArabic(parts[i], ""); });
+  var alif  = words.map(function(i){ return normalizeArabic(parts[i], "ا"); });
+  var marked = {};
+  for(var i = 0; i + qw.length <= words.length; ){
+    var ok = true;
+    for(var j = 0; j < qw.length; j++){
+      if(plain[i + j].indexOf(qw[j]) === -1 && alif[i + j].indexOf(qw[j]) === -1){
+        ok = false; break;
+      }
+    }
+    if(ok){
+      for(var k = 0; k < qw.length; k++) marked[words[i + k]] = true;
+      i += qw.length;
+    } else i++;
+  }
+  if(!Object.keys(marked).length){
+    /* fallback: needle spanning token boundaries — map normalized
+       characters back to the original text and mark whole tokens */
+    ["", "ا"].forEach(function(dagger){
+      var norm = "", map = [];
+      String(text).split("").forEach(function(ch, ci){
+        var n = normalizeArabic(ch, dagger);
+        if(ch === "\u0670") n = dagger;
+        if(/^\s$/.test(ch)) n = " ";
+        for(var c = 0; c < n.length; c++){ norm += n[c]; map.push(ci); }
+      });
+      var at = norm.indexOf(needle);
+      while(at !== -1){
+        var from = map[at], to = map[at + needle.length - 1];
+        var pos = 0;
+        parts.forEach(function(p, pi){
+          var end = pos + p.length;
+          if(p && !/^\s+$/.test(p) && end > from && pos <= to) marked[pi] = true;
+          pos = end;
+        });
+        at = norm.indexOf(needle, at + 1);
+      }
+    });
+  }
+  return parts.map(function(p, i){
+    return marked[i] ? '<span class="search-hit">' + esc(p) + '</span>' : esc(p);
+  }).join("");
+}
 function searchAyahs(){
   var q = $("ayahSearch").value.trim();
   var box = $("searchResults");
+  if(!q){ clearAyahSearchResults(); return; }
   if(q.length < 2){
     box.innerHTML = '<div class="loading">اكتب كلمة من آيتين على الأقل للبحث في القرآن الكريم.</div>';
     return;
   }
   box.innerHTML = '<div class="loading"><div class="spinner"></div>جار البحث عن «' + esc(q) + '» في القرآن الكريم…</div>';
   ensureQuranData(function(ok){
+    /* the box was cleared/changed while data loaded: don't refill */
+    if($("ayahSearch").value.trim() !== q) return;
     if(!ok){
       box.innerHTML = '<div class="card error-box">تعذر تحميل بيانات المصحف من داخل الموقع.</div>';
       return;
@@ -3375,8 +3477,9 @@ function searchAyahs(){
     var needle = normalizeArabic(q);
     var matches = [];
     window.QURAN_DATA.forEach(function(s){
-      s.ayahs.forEach(function(text, i){
-        if(normalizeArabic(text).indexOf(needle) !== -1)
+      s.ayahs.forEach(function(raw, i){
+        var text = searchableAyahText(s, i);
+        if(ayahTextMatches(text, needle))
           matches.push({surah:s, numberInSurah:i + 1, text:text});
       });
     });
@@ -3389,7 +3492,7 @@ function searchAyahs(){
     matches.slice(0, 40).forEach(function(m){
       html += '<button class="result-item" type="button" data-surah="' + m.surah.n + '" data-ayah="' + m.numberInSurah + '">' +
         '<span class="result-where">' + esc(cleanSurahName(m.surah.name)) + ' — الآية ' + arNum(m.numberInSurah) + '</span>' +
-        '<span class="result-text">' + esc(m.text) + '</span></button>';
+        '<span class="result-text">' + highlightSearchText(m.text, needle) + '</span></button>';
     });
     box.innerHTML = html;
     box.querySelectorAll(".result-item").forEach(function(el){
@@ -3399,9 +3502,14 @@ function searchAyahs(){
     });
   });
 }
-function normalizeArabic(s){
+/* beta-10: ayah search with no tashkeel at all — strip every
+   diacritic/mark from query and ayah text alike, unify common
+   letter forms, and match the dagger alif (ٰ) both ways so
+   الله finds ٱللَّه, الرحمن finds ٱلرَّحْمَٰن, مالك finds مَٰلِك. */
+function normalizeArabic(s, dagger){
   return String(s)
-    .replace(/[-ٟـۖ-ۭ]/g, "")
+    .replace(/\u0670/g, dagger || "")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0640\u06D6-\u06ED\u08D3-\u08FF]/g, "")
     .replace(/[ٱإأآ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/ة/g, "ه")
@@ -3410,8 +3518,31 @@ function normalizeArabic(s){
     .replace(/\s+/g, " ")
     .trim();
 }
+function ayahTextMatches(text, needle){
+  var plain = normalizeArabic(text, ""), withAlif = normalizeArabic(text, "ا");
+  if(plain.indexOf(needle) !== -1 || withAlif.indexOf(needle) !== -1) return true;
+  var qw = needle.split(" "), pw = plain.split(" "), aw = withAlif.split(" ");
+  for(var i = 0; i + qw.length <= pw.length; i++){
+    var ok = true;
+    for(var j = 0; j < qw.length; j++){
+      if(qw[j] !== pw[i + j] && qw[j] !== aw[i + j] &&
+         pw[i + j].indexOf(qw[j]) !== 0 && aw[i + j].indexOf(qw[j]) !== 0){
+        ok = false; break;
+      }
+    }
+    if(ok) return true;
+  }
+  return false;
+}
 $("ayahSearchBtn").addEventListener("click", searchAyahs);
 $("ayahSearch").addEventListener("keydown", function(e){ if(e.key === "Enter") searchAyahs(); });
+/* beta-11: erasing the query (typing or the field's ✕) restores
+   the surah list immediately instead of leaving results behind */
+["input", "search"].forEach(function(ev){
+  $("ayahSearch").addEventListener(ev, function(){
+    if(!this.value.trim()) clearAyahSearchResults();
+  });
+});
 
 /* Reader */
 function openSurah(number, gotoAyah){
@@ -4918,5 +5049,9 @@ if(openedDedication){
   },{passive:true});
 })();
 </script>
+<script src="assets/mushaf-logo.js"></script>
+<script src="assets/mushaf-tafsir-sample.js"></script>
+<script src="assets/mushaf-douri-data.js"></script>
+<script src="assets/mushaf.js"></script>
 </body>
 </html>
