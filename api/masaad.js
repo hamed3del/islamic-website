@@ -32,22 +32,38 @@ export default async function handler(request) {
   const ifRange = request.headers.get("if-range");
   if (ifRange) headers["If-Range"] = ifRange;
 
-  let upstream;
-  try {
-    upstream = await fetch(
-      "https://archive.org/download/AbdulrahmanMassaad/" + file,
-      { signal: request.signal, headers }
-    );
-  } catch (err) {
-    return new Response("Upstream error", {
-      status: 502,
-      headers: { "Cache-Control": "no-store" }
-    });
+  /* archive.org's download redirector answered 502 through this
+     proxy on Vercel (measured 2026-12-27) although the same fetch
+     works elsewhere, so try the item's storage hosts directly
+     first and keep the redirector as the last resort. */
+  const upstreams = [
+    "https://dn721504.ca.archive.org/0/items/AbdulrahmanMassaad/" + file,
+    "https://ia803203.us.archive.org/15/items/AbdulrahmanMassaad/" + file,
+    "https://ia903203.us.archive.org/15/items/AbdulrahmanMassaad/" + file,
+    "https://archive.org/download/AbdulrahmanMassaad/" + file
+  ];
+  let upstream = null, lastStatus = 0;
+  for (const target of upstreams) {
+    try {
+      const res = await fetch(target, { signal: request.signal, headers });
+      if ((res.ok || res.status === 206) && res.body) {
+        upstream = res;
+        break;
+      }
+      lastStatus = res.status;
+      if (res.body) { try { await res.body.cancel(); } catch (e) {} }
+    } catch (err) {
+      if (request.signal && request.signal.aborted) throw err;
+      lastStatus = 0;
+    }
   }
-  if ((!upstream.ok && upstream.status !== 206) || !upstream.body) {
+  if (!upstream) {
     return new Response("Upstream error", {
       status: 502,
-      headers: { "Cache-Control": "no-store" }
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Upstream-Status": String(lastStatus)
+      }
     });
   }
   const out = new Headers();

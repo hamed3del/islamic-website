@@ -3708,6 +3708,19 @@ if(surahBrowser){
         .then(function(res){
           if(!res.ok) throw new Error("http " + res.status);
           return res;
+        }).catch(function(err){
+          /* Masaad streams through the site proxy; if that ever
+             fails, fall back to archive.org directly (it allows
+             cross-origin reads) instead of failing the download */
+          if(r.id !== "ar.abdulrahmanmossad" ||
+             active.controller.signal.aborted) throw err;
+          return fetch("https://archive.org/download/AbdulrahmanMassaad/" +
+            ("00" + n).slice(-3) + ".mp3",
+            {signal:active.controller.signal})
+            .then(function(res){
+              if(!res.ok) throw new Error("http " + res.status);
+              return res;
+            });
         });
     }
     /* Hamed, 26 Dec: the sheikhs took far too long to download.
@@ -4191,6 +4204,17 @@ if(surahBrowser){
              failure — the surah just plays */
           listenAudio.play().catch(function(){});
         } else listenAudio.pause();
+      });
+      /* if Masaad's site proxy ever fails, fall back to
+         archive.org directly instead of silence */
+      listenAudio.addEventListener("error", function(){
+        if(nativeRec() || !listenReciter ||
+           listenReciter.id !== "ar.abdulrahmanmossad") return;
+        var src = listenAudio.currentSrc || listenAudio.src || "";
+        if(src.indexOf("/api/masaad") === -1) return;
+        listenAudio.src = "https://archive.org/download/AbdulrahmanMassaad/" +
+          ("00" + listenSurah.n).slice(-3) + ".mp3";
+        listenAudio.play().catch(function(){});
       });
       listenAudio.addEventListener("play", function(){ playBtn.innerHTML = PAUSE_ICON; });
       listenAudio.addEventListener("pause", function(){ playBtn.innerHTML = PLAY_ICON; });
