@@ -2931,9 +2931,10 @@ if(surahBrowser){
     return webCompressDetect;
   }
   function fmtBytesTxt(b){
-    return b >= 1e9
-      ? "حوالي " + arN((b / 1e9).toFixed(2).replace(/0$/, "")) + " جيجابايت"
-      : "حوالي " + arN(Math.round(b / 1e6)) + " ميجابايت";
+    /* Hamed, 26 Dec: the decimal gigabyte size (١.٥) read as
+       ١٠٥ جيجا on his phone. Always write the size in whole
+       megabytes so there is no decimal point to misread. */
+    return "حوالي " + arN(Math.round(b / 1e6)) + " ميجابايت";
   }
   function reciterSizeTxt(id){
     var src = RECITER_BYTES[id];
