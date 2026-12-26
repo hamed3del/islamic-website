@@ -1,0 +1,204 @@
+/* Kids (أطفال متاب) + Calendar (التقويم) — added 26 Dec 2026.
+   Colours from Mataab identity: cream, honey, calm sage. Text stays
+   readable in every theme via the site variables. */
+
+/* ---------- Kids home ---------- */
+.kids-stars{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(160deg,var(--gold-soft),var(--card) 75%);
+  border:1px solid var(--gold2);border-radius:20px;padding:14px 18px;margin:0 0 18px;
+}
+.kids-stars .ks-star{width:40px;height:40px;flex:none}
+.kids-stars b{font-size:21px}
+.kids-stars .ks-row{display:flex;gap:3px;flex-wrap:wrap;margin-inline-start:auto;max-width:55%}
+.kids-stars .ks-row svg{width:22px;height:22px}
+.kids-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kids-card{
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  background:var(--card);border:2px solid var(--line);border-radius:24px;
+  padding:24px 12px 20px;min-height:190px;color:var(--ink);
+  transition:transform .15s ease,border-color .15s ease;
+}
+.kids-card:hover{border-color:var(--gold2)}
+.kids-card:active{transform:scale(.98)}
+.kids-card svg{width:76px;height:76px}
+.kids-card b{font-size:22px;line-height:1.3}
+.kids-card span{color:var(--muted);font-size:15px;font-weight:700}
+.kids-back{
+  display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;
+  background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  padding:8px 18px;font-weight:800;font-size:16px;color:var(--ink);min-height:46px;
+}
+.kids-back:hover{border-color:var(--gold2)}
+.kids-h{font-family:"Amiri",serif;font-size:30px;margin:0 0 14px;text-align:center}
+
+/* ---------- Kids: surah list ---------- */
+.kids-surahs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kids-surah{
+  position:relative;background:var(--card);border:2px solid var(--line);border-radius:20px;
+  padding:18px 10px 14px;text-align:center;color:var(--ink);min-height:118px;
+}
+.kids-surah:hover{border-color:var(--gold2)}
+.kids-surah b{display:block;font-family:"Amiri",serif;font-size:23px;line-height:1.4}
+.kids-surah span{color:var(--muted);font-weight:700;font-size:14px}
+.kids-surah .ks-done{position:absolute;top:8px;inset-inline-end:10px;width:26px;height:26px}
+.kids-surah .ks-prog{display:block;margin-top:8px;height:8px;border-radius:99px;background:var(--gold-soft);overflow:hidden}
+.kids-surah .ks-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:99px}
+
+/* ---------- Kids: ayah ---------- */
+.kids-ayah{
+  background:linear-gradient(165deg,var(--gold-soft),var(--card) 70%);
+  border:2px solid var(--gold2);border-radius:28px;padding:30px 22px;text-align:center;
+}
+.kids-ayah .ka-surah{font-weight:800;color:var(--muted);font-size:17px}
+.kids-ayah .ka-text{
+  font-family:"Amiri Quran","Amiri",serif;font-size:clamp(34px,7vw,54px);
+  line-height:2;margin:14px 0 6px;
+}
+.kids-dots{display:flex;gap:7px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+.kids-dots i{width:13px;height:13px;border-radius:50%;background:var(--line);display:block}
+.kids-dots i.on{background:var(--gold)}
+.kids-dots i.done{background:var(--sage2)}
+.kids-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.kids-btn{
+  display:inline-flex;align-items:center;gap:9px;border-radius:999px;border:2px solid var(--gold2);
+  background:var(--card);color:var(--ink);font-weight:900;font-size:19px;
+  padding:13px 26px;min-height:58px;
+}
+.kids-btn svg{width:24px;height:24px;flex:none}
+.kids-btn.primary{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;border-color:var(--gold)}
+.kids-btn[aria-pressed="true"]{background:var(--sage2);border-color:var(--sage);color:#1d2b18}
+.kids-celebrate{text-align:center;padding:26px 16px}
+.kids-celebrate .kc-star{width:130px;height:130px;margin:0 auto;animation:kcPop .6s ease both}
+@keyframes kcPop{0%{transform:scale(.4) rotate(-14deg);opacity:0}70%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.kids-celebrate .kc-star{animation:none}}
+.kids-celebrate h3{font-family:"Amiri",serif;font-size:40px;margin:10px 0 4px}
+.kids-celebrate p{color:var(--muted);font-weight:700;font-size:18px;margin:0 0 8px}
+
+/* ---------- Kids: steps (wudu / prayer) ---------- */
+.kids-step{
+  background:var(--card);border:2px solid var(--line);border-radius:28px;
+  padding:26px 22px;text-align:center;
+}
+.kids-step .kstep-art{width:min(230px,62vw);height:auto;margin:0 auto;display:block}
+.kids-step .kstep-num{
+  display:inline-block;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;
+  font-weight:900;border-radius:999px;padding:4px 18px;font-size:16px;margin-bottom:10px;
+}
+.kids-step h3{font-family:"Amiri",serif;font-size:32px;margin:8px 0 4px}
+.kids-step p{color:var(--muted);font-weight:700;font-size:18px;margin:0 auto;max-width:520px}
+.kids-step-nav{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.kids-step-nav .kids-btn[disabled]{opacity:.45;cursor:default}
+
+/* ---------- Kids: adhkar ---------- */
+.kids-dhikr-list{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+.kids-dhikr-chip{
+  border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:10px 22px;font-weight:900;font-size:18px;min-height:52px;
+}
+.kids-dhikr-chip[aria-pressed="true"]{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;border-color:var(--gold)}
+.kids-count-wrap{text-align:center}
+.kids-count{
+  width:min(250px,68vw);aspect-ratio:1;border-radius:50%;border:4px solid var(--gold2);
+  background:radial-gradient(circle at 35% 30%,var(--gold-soft),var(--card) 72%);
+  color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  margin:0 auto;padding:18px;
+}
+.kids-count:active{transform:scale(.985)}
+.kids-count .kc-word{font-family:"Amiri",serif;font-size:30px;line-height:1.5}
+.kids-count .kc-num{font-size:52px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.kids-count .kc-of{color:var(--muted);font-weight:800}
+.kids-count.done{border-color:var(--sage);background:radial-gradient(circle at 35% 30%,var(--sub2),var(--card) 75%)}
+
+/* ---------- Calendar ---------- */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cal-head .cal-title{text-align:center}
+.cal-head .cal-title b{display:block;font-family:"Amiri",serif;font-size:30px;line-height:1.35}
+.cal-head .cal-title span{color:var(--muted);font-weight:800;font-size:16px}
+.cal-nav{
+  width:52px;height:52px;flex:none;border-radius:50%;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;
+}
+.cal-nav:hover{border-color:var(--gold2)}
+.cal-nav svg{width:24px;height:24px}
+.cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.cal-week{margin-bottom:7px}
+.cal-week span{text-align:center;font-weight:900;color:var(--muted);font-size:15px;padding:4px 0}
+.cal-day{
+  position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  min-height:74px;padding:8px 4px 6px;text-align:center;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;
+}
+.cal-day .cd-g{font-size:21px;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+.cal-day .cd-h{font-size:14px;font-weight:800;color:var(--muted);line-height:1.3;font-variant-numeric:tabular-nums}
+.cal-day .cd-occ{font-size:11.5px;font-weight:800;line-height:1.35;color:var(--gold)}
+html[data-mode="light"] .cal-day .cd-occ{color:#9a6414}
+.cal-day.out{opacity:.38}
+.cal-day.ramadan{background:linear-gradient(165deg,var(--gold-soft),var(--card) 80%);border-color:var(--gold2)}
+.cal-day.white{background:linear-gradient(165deg,var(--sub2),var(--card) 85%)}
+.cal-day.occasion{border-color:var(--gold)}
+.cal-day.today{border:2.5px solid var(--gold);box-shadow:0 0 0 3px var(--gold-soft),var(--shadow)}
+.cal-day.today .cd-g{color:var(--gold)}
+html[data-mode="light"] .cal-day.today .cd-g{color:#9a6414}
+.cal-day.sel{outline:3px solid var(--sage2);outline-offset:1px}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin:14px 2px 0;color:var(--muted);font-weight:800;font-size:14.5px}
+.cal-legend i{display:inline-block;width:15px;height:15px;border-radius:5px;margin-inline-end:6px;vertical-align:-2px;border:1.5px solid var(--line)}
+.cal-legend .lg-today i{border:2.5px solid var(--gold);background:var(--card)}
+.cal-legend .lg-ramadan i{background:var(--gold-soft);border-color:var(--gold2)}
+.cal-legend .lg-white i{background:var(--sub2)}
+.cal-legend .lg-occ i{background:var(--card);border-color:var(--gold)}
+.cal-card{
+  background:linear-gradient(165deg,var(--gold-soft),var(--card) 75%);
+  border:1.5px solid var(--gold2);border-radius:22px;padding:20px 22px;margin-top:20px;text-align:center;
+}
+.cal-card .cc-day{font-family:"Amiri",serif;font-size:27px;line-height:1.6}
+.cal-card .cc-occ{font-weight:900;font-size:19px;margin-top:4px}
+.cal-card .cc-white{color:var(--muted);font-weight:800}
+.cal-occ-list{margin-top:20px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px 22px}
+.cal-occ-list h3{font-family:"Amiri",serif;font-size:24px;margin:0 0 10px}
+.cal-occ-list ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cal-occ-list li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800}
+.cal-occ-list li span{color:var(--muted)}
+.cal-occ-list .cal-none{color:var(--muted);font-weight:700}
+.cal-conv{margin-top:20px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px 22px}
+.cal-conv h3{font-family:"Amiri",serif;font-size:24px;margin:0 0 14px;text-align:center}
+.cal-conv-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cal-conv-box{border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--bg)}
+.cal-conv-box h4{margin:0 0 12px;font-size:17px;text-align:center}
+.cal-fields{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.cal-fields label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:800;color:var(--muted)}
+.cal-fields input,.cal-fields select{
+  width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink);padding:8px 10px;font-weight:800;text-align:center;
+}
+.cal-conv-btn{
+  width:100%;margin-top:12px;border-radius:999px;border:2px solid var(--gold);
+  background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;
+  font-weight:900;font-size:17px;padding:11px 18px;min-height:52px;
+}
+.cal-conv-result{margin-top:12px;text-align:center;font-weight:900;font-size:17.5px;min-height:28px;line-height:1.6}
+.cal-conv-result.err{color:var(--danger)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .kids-grid{grid-template-columns:repeat(2,1fr)}
+  .kids-surahs{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:640px){
+  .kids-card{min-height:168px;padding:20px 8px 16px}
+  .kids-card svg{width:64px;height:64px}
+  .kids-card b{font-size:20px}
+  .kids-surahs{grid-template-columns:repeat(2,1fr)}
+  .kids-stars .ks-row{max-width:100%;margin-inline-start:0}
+  .cal-day{min-height:62px;border-radius:13px;padding:6px 2px 5px}
+  .cal-day .cd-g{font-size:18px}
+  .cal-day .cd-h{font-size:12.5px}
+  .cal-day .cd-occ{display:none}
+  .cal-day.occasion::after{
+    content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:2px;
+  }
+  .cal-week span{font-size:13px}
+  .cal-week,.cal-grid{gap:5px}
+  .cal-conv-grid{grid-template-columns:1fr}
+  .cal-head .cal-title b{font-size:25px}
+}
