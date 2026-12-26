@@ -1584,3 +1584,103 @@ body .occasion-wrap .occasion-dot.active{background:#f0c264!important}
   body .occasion-wrap .ramadan-card .rc-dua::after{width:26px}
   body .occasion-wrap .ramadan-card .rc-corner{width:42px;height:42px}
 }
+
+/* ===== Occasion-card fonts like Hamed's two designs (26 Dec):
+   glowing gold lettering everywhere on the three cards — big clear
+   title, dates and dua in the same gold style, countdown numbers
+   glowing stronger than the rest. Stars stay plain dots. ===== */
+html[data-theme] body .occasion-wrap .ramadan-card,
+html[data-theme] body .occasion-wrap .ramadan-card .rc-title,
+html[data-theme] body .occasion-wrap .ramadan-card .rc-date,
+html[data-theme] body .occasion-wrap .ramadan-card .rc-duration,
+html[data-theme] body .occasion-wrap .ramadan-card .rc-box b,
+html[data-theme] body .occasion-wrap .ramadan-card .rc-box small,
+html[data-theme] body .occasion-wrap .ramadan-card .rc-dua{
+  font-family:"Naskh Arabic","Amiri Quran","Amiri",serif;
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-title{
+  font-size:clamp(21px,5.8vw,27px);font-weight:700;line-height:1.65;
+  background:linear-gradient(180deg,#fff8e0 5%,#ffe3a3 48%,#f0be63 82%,#dda845 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 7px rgba(255,205,110,.75))
+         drop-shadow(0 2px 14px rgba(255,180,70,.35));
+  text-shadow:none;
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-title .rc-occ{
+  color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-date small{
+  color:#f3dcab;font-size:15px;font-weight:700;
+  text-shadow:0 0 8px rgba(255,205,110,.55);
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-date b{
+  font-size:clamp(18px,5vw,22px);font-weight:700;
+  background:linear-gradient(180deg,#fff8e6 10%,#ffe3a3 60%,#eec26e 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 7px rgba(255,205,110,.6));
+  text-shadow:none;
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-date span{
+  color:#efdcb2;font-size:15px;
+  text-shadow:0 0 8px rgba(255,205,110,.45);
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-arrow{color:#e9c987}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-duration{
+  font-size:clamp(16px,4.7vw,19px);font-weight:700;
+  background:linear-gradient(180deg,#fff3cf,#ffd98f 60%,#e8b45e);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 8px rgba(255,205,110,.65));
+  text-shadow:none;
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-box b{
+  font-size:clamp(29px,8vw,37px);font-weight:700;line-height:1.4;
+  background:linear-gradient(180deg,#fffbe9 5%,#ffe9b0 45%,#f5c86e 80%,#e0a84f 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 9px rgba(255,205,110,.95))
+         drop-shadow(0 0 24px rgba(255,180,70,.55));
+  text-shadow:none;
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-box small{
+  color:#f3dcab;font-size:14.5px;font-weight:700;
+  text-shadow:0 0 8px rgba(255,205,110,.5);
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-dua{
+  font-size:clamp(18px,5.2vw,23px);font-weight:700;line-height:1.65;
+  background:linear-gradient(180deg,#fff8e0 8%,#ffd98f 58%,#e8b45e 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 9px rgba(255,205,120,.7));
+  text-shadow:none;
+}
+/* Stars are plain round dots only — no cross/sparkle shapes. */
+html[data-theme] body .occasion-wrap .ramadan-card .rc-stars i{
+  border-radius:50%;background:#ffe9b0;
+  box-shadow:0 0 6px 1px rgba(255,224,150,.6);
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-khatam{display:none!important}
+html[data-theme] body .occasion-wrap .ramadan-card.rc-fitr .rc-date::before,
+html[data-theme] body .occasion-wrap .ramadan-card.rc-fitr .rc-date::after,
+html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::before,
+html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::after{
+  width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle,#ffe9b0 0 55%,rgba(255,224,150,.25) 75%,transparent 100%);
+  box-shadow:0 0 7px 1px rgba(255,224,150,.55);
+}
+@media (min-width:701px){
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-title{font-size:36px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-date small{font-size:17px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-date b{font-size:26px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-date span{font-size:17px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-duration{font-size:22px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-box b{font-size:46px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-box small{font-size:16.5px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-dua{font-size:27px}
+}
+@media (max-width:520px){
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-title{font-size:19.5px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-date b{font-size:17.5px}
+}
