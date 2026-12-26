@@ -3081,9 +3081,17 @@ if(surahBrowser){
     return new URL("reciter-offline/" + r.id + "/" + ("00" + n).slice(-3),
       window.location.href).href;
   }
+  var reciterCachePromise = null;
+  function reciterCache(){
+    if(!reciterCachePromise){
+      reciterCachePromise = caches.open(RECITER_CACHE);
+      reciterCachePromise.catch(function(){ reciterCachePromise = null; });
+    }
+    return reciterCachePromise;
+  }
   function reciterCachedBlob(r, n){
     if(!window.caches || nativeRec()) return Promise.resolve(null);
-    return caches.open(RECITER_CACHE).then(function(cache){
+    return reciterCache().then(function(cache){
       return cache.match(reciterCacheKey(r, n));
     }).then(function(res){
       return res ? res.blob() : null;
@@ -3091,12 +3099,42 @@ if(surahBrowser){
       return blob && blob.size > 0 ? blob : null;
     }).catch(function(){ return null; });
   }
+  /* Hamed, 27 Dec: «دلوقتي أنا حمّلت مثلا الشيخ عبد الرحمن
+     السديس وقفلت النت وشغّلت بس فيه تأخير في التشغيل... أنا
+     محمّله مرة، ما تخلنيش أرجع أحمّله تاني». A downloaded
+     sheikh must start at once from inside the site, with no net
+     attempt first and no re-download ever: the stored copy is
+     warmed the moment a finger lands on the surah card / sheikh
+     row (and the next surah while this one plays), so by the
+     tap the blob is already in hand. Same cache name and keys
+     as the download he already finished — nothing is purged,
+     renamed or fetched again. */
+  var reciterBlobWarm = null;
+  function warmReciterBlob(r, n){
+    if(!r || nativeRec() || !window.caches) return null;
+    if((inSiteManifest()[r.id] || 0) <= 0) return null;
+    var key = r.id + "/" + n;
+    if(reciterBlobWarm && reciterBlobWarm.key === key)
+      return reciterBlobWarm.promise;
+    var promise = reciterCachedBlob(r, n);
+    reciterBlobWarm = {key:key, promise:promise};
+    return promise;
+  }
   function reciterCachedCount(r){
-    return Promise.all(reciterTracks(r).map(function(n){
-      return reciterCachedBlob(r, n);
-    })).then(function(blobs){
-      return blobs.filter(function(b){ return !!b; }).length;
-    });
+    /* Count from the cache keys only. Materialising every stored
+       surah blob just to count them (382MB for Sudais) on every
+       player open is exactly the kind of weight that made a
+       downloaded sheikh feel slow on the phone. */
+    if(!window.caches || nativeRec()) return Promise.resolve(0);
+    var prefix = new URL("reciter-offline/" + r.id + "/",
+      window.location.href).href;
+    return reciterCache().then(function(cache){
+      return cache.keys();
+    }).then(function(reqs){
+      return reqs.filter(function(req){
+        return req.url.indexOf(prefix) === 0;
+      }).length;
+    }).catch(function(){ return 0; });
   }
   function reciterStoreBlob(r, n, blob){
     return caches.open(RECITER_CACHE).then(function(cache){
@@ -3107,6 +3145,7 @@ if(surahBrowser){
     });
   }
   function reciterDeleteAll(r){
+    reciterBlobWarm = null;
     if(!window.caches) return Promise.resolve();
     return caches.open(RECITER_CACHE).then(function(cache){
       return Promise.all(reciterTracks(r).map(function(n){
@@ -3239,6 +3278,7 @@ if(surahBrowser){
     ui.state.textContent = active.text;
   }
   function webDlFinish(active, ok, stopped){
+    reciterBlobWarm = null;
     var ui = active.ui;
     if(active.wakeLock){ try{ active.wakeLock.release(); }catch(e){} }
     if(webDlActive === active) webDlActive = null;
@@ -4196,32 +4236,50 @@ if(surahBrowser){
           if(autoplay) listenAudio.play().catch(function(){});
         }
         /* Hamed, 27 Dec: «السور بتتأخر على ما تشتغل في
-           الموقع» (Al-Hijr by Masaad stuck at 0:00). Playback
-           used to wait for the in-site cache lookup — opening
-           Cache Storage and materialising the whole stored blob
-           — before the audio element even got a source, and the
-           play() call landed outside the tap that asked for it.
-           Now the streaming source is set and played in the same
-           moment as the tap; a stored copy, when the manifest
-           says one exists, only swaps in if it arrives before
-           the stream has actually got going (or the stream
-           failed, e.g. offline), so a downloaded sheikh still
-           plays from inside the site with no net. */
+           الموقع» (Al-Hijr by Masaad stuck at 0:00), then the
+           same day: a downloaded Sudais still delayed offline
+           — «المفروض إنه يشتغل على طول من غير نت». The two
+           cases are opposites and are split here:
+           - Downloaded into the site (manifest says stored
+             surahs exist): play the stored copy FIRST, exactly
+             like the ruqyah. No streaming source is ever set,
+             so offline there is no dead network attempt to wait
+             out before the swap, and the copy he already
+             downloaded is used as it is — never re-downloaded.
+             The blob was warmed on pointerdown, so this lands
+             in the same moment as the tap. Only a real cache
+             miss (partial download, or the browser evicted it)
+             falls back to streaming.
+           - Not downloaded: the streaming source is set and
+             played in the same moment as the tap, with no cache
+             lookup in front of it (the Masaad fix). */
         listenAudio._masaadFallback = false;
-        setSrc(surahSrc(r, surahN));
-        if(!nativeRec() && (inSiteManifest()[r.id] || 0) > 0){
-          reciterCachedBlob(r, surahN).then(function(blob){
-            if(token !== loadToken || !blob) return;
-            var streamFailed = !!listenAudio.error ||
-              listenAudio.networkState === 3; /* NETWORK_NO_SOURCE */
-            if(listenAudio.currentTime >= 0.5) return;
-            if(autoplay && listenAudio.paused && !streamFailed &&
-               listenAudio.readyState > 0) return; /* he paused it */
-            if(listenObjectUrl) URL.revokeObjectURL(listenObjectUrl);
-            listenObjectUrl = URL.createObjectURL(blob);
-            listenAudio.src = listenObjectUrl;
-            if(autoplay) listenAudio.play().catch(function(){});
+        var warm = warmReciterBlob(r, surahN);
+        if(warm){
+          warm.then(function(blob){
+            if(token !== loadToken) return;
+            if(blob){
+              if(listenObjectUrl) URL.revokeObjectURL(listenObjectUrl);
+              listenObjectUrl = URL.createObjectURL(blob);
+              setSrc(listenObjectUrl);
+            } else {
+              setSrc(surahSrc(r, surahN));
+            }
+            warmNextStored(r, surahN, token);
           });
+        } else {
+          setSrc(surahSrc(r, surahN));
+        }
+        /* While this surah plays, warm the next stored one so
+           auto-next also starts at once with no net. */
+        function warmNextStored(rr, n, tok){
+          setTimeout(function(){
+            if(tok !== loadToken) return;
+            var tracks = reciterTracks(rr);
+            var idx = tracks.indexOf(n);
+            if(idx !== -1 && idx + 1 < tracks.length)
+              warmReciterBlob(rr, tracks[idx + 1]);
+          }, 3000);
         }
       }
       /* Hamed: tapping a surah after choosing the reciter plays
@@ -4317,10 +4375,13 @@ if(surahBrowser){
            starts his surah's first bytes before the click plays it */
         row.addEventListener("pointerdown", function(e){
           if(nativeRec() || e.target.closest(".rr-dl")) return;
-          if(row.getAttribute("data-reciter") !== "ar.abdulrahmanmossad") return;
           var r0 = reciters.filter(function(x){
-            return x.id === "ar.abdulrahmanmossad"; })[0];
+            return x.id === row.getAttribute("data-reciter"); })[0];
           if(!r0 || (r0.partial && r0.partial.indexOf(listenSurah.n) === -1)) return;
+          /* downloaded sheikh: warm his stored surah under the
+             finger so the tap plays it at once, net or no net */
+          if(warmReciterBlob(r0, listenSurah.n)) return;
+          if(r0.id !== "ar.abdulrahmanmossad") return;
           try{
             fetch("/api/masaad?surah=" + listenSurah.n + "&v=2",
               {headers:{Range:"bytes=0-131071"}})
@@ -4456,11 +4517,15 @@ if(surahBrowser){
      instead of the tap looking ignored while archive.org wakes. */
   $("surahArea").addEventListener("pointerdown", function(e){
     if(quranMode !== "listen" || nativeRec()) return;
-    if(!listenReciter || listenReciter.id !== "ar.abdulrahmanmossad") return;
+    if(!listenReciter) return;
     var card = e.target.closest(".surah-card");
     if(!card) return;
     var n = +card.getAttribute("data-surah");
     if(listenReciter.partial && listenReciter.partial.indexOf(n) === -1) return;
+    /* downloaded sheikh: warm the stored surah under the finger
+       so it plays at once when the player opens, net or no net */
+    if(warmReciterBlob(listenReciter, n)) return;
+    if(listenReciter.id !== "ar.abdulrahmanmossad") return;
     try{
       fetch("/api/masaad?surah=" + n + "&v=2",
         {headers:{Range:"bytes=0-131071"}})
