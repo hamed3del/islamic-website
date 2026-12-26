@@ -326,5 +326,7 @@ html[data-mode="light"] .cal-day.today .cd-g{color:#9a6414}
 .kids-card-title{display:flex;align-items:center;justify-content:center;gap:8px}
 .kids-sec-icon{display:inline-flex;flex:none}
 .kids-sec-icon svg{width:34px;height:34px;display:block}
+.kids-sec-icon img{width:34px;height:34px;object-fit:contain;display:block}
 .kids-h-icon{display:flex;align-items:center;justify-content:center;gap:10px}
 .kids-sec-icon-h svg{width:42px;height:42px}
+.kids-sec-icon-h img{width:42px;height:42px}
