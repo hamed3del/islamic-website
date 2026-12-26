@@ -29,7 +29,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226p" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226q" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -1636,7 +1636,7 @@ footer .copyright .hamed{text-shadow:0 0 12px var(--heart-glow)}
 }
 
 /* Icons are the part that follows the theme. */
-.tab svg,.chip svg,.btn svg,.hero-tools .theme-btn,.ornament,
+.chip svg,.btn svg,.hero-tools .theme-btn,.ornament,
 .qc-card .qc-icon,.qc-card.listen .qc-icon,.ayah-menu .am-icon,
 .ayah-menu button:nth-child(even) .am-icon,.pv-popup .pp-icon,
 .duas-search .ds-icon,.duas-search .ds-clear,.reciter-search .rs-icon,
@@ -1647,7 +1647,7 @@ footer .copyright .hamed{text-shadow:0 0 12px var(--heart-glow)}
 .qc-card .qc-icon,.ayah-menu .am-icon,.pv-popup .pp-icon{
   background:color-mix(in srgb,var(--icon) 14%,var(--card));
 }
-.tab[aria-selected="true"] svg,.chip[aria-pressed="true"] svg,
+.chip[aria-pressed="true"] svg,
 .btn.primary svg,.btn.gold svg,.toast .btn svg,.ded-actions .btn svg{
   color:var(--fixed-white);
 }
@@ -1892,31 +1892,31 @@ html[data-theme] .qc-card.listen .qc-go{
 <nav class="tabs" aria-label="أقسام الموقع">
   <div class="wrap tabs-inner" role="tablist">
     <button class="tab" role="tab" id="tab-prayer" aria-selected="true" aria-controls="panel-prayer" data-panel="panel-prayer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M5 21v-6a7 7 0 0 1 14 0v6"/><path d="M3 21h18M12 6a2 2 0 1 0 0-.01"/></svg>
+      <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="icMosque" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fae8f"/><stop offset="1" stop-color="#0d6e5c"/></linearGradient><linearGradient id="icGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset="1" stop-color="#d9942c"/></linearGradient></defs><rect x="6" y="18" width="4.5" height="22" rx="1.6" fill="#0d6e5c"/><path d="M8.2 8.5 11.4 18H5Z" fill="url(#icGold)"/><rect x="37.5" y="18" width="4.5" height="22" rx="1.6" fill="#0d6e5c"/><path d="M39.8 8.5 43 18h-6.4Z" fill="url(#icGold)"/><path d="M24 7c1.2 5.6 8 7.4 8 13.4H16C16 14.4 22.8 12.6 24 7Z" fill="url(#icMosque)"/><path d="M26.6 3.4a3.4 3.4 0 1 0 2 5.9 4.2 4.2 0 1 1-2-5.9Z" fill="url(#icGold)"/><rect x="13" y="20.4" width="22" height="19.6" rx="2" fill="#fdf3dd"/><rect x="13" y="20.4" width="22" height="3.4" fill="url(#icGold)"/><path d="M24 27.2c2.6 2 3.8 3.6 3.8 6.2V40h-7.6v-6.6c0-2.6 1.2-4.2 3.8-6.2Z" fill="#7a4a21"/><rect x="4" y="40" width="40" height="3.4" rx="1.7" fill="#0d6e5c"/><circle cx="17.6" cy="29.4" r="1.7" fill="#f4b942"/><circle cx="30.4" cy="29.4" r="1.7" fill="#f4b942"/></svg>
       مواقيت الصلاة
     </button>
     <button class="tab" role="tab" id="tab-dhikr" aria-selected="false" aria-controls="panel-dhikr" data-panel="panel-dhikr">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="0.1 4.4" stroke-width="2.6"/><circle cx="12" cy="12" r="2.4"/></svg>
+      <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="icBead" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".55" stop-color="#e8a33d"/><stop offset="1" stop-color="#a86414"/></radialGradient></defs><g fill="url(#icBead)" stroke="#8a5410" stroke-width=".7"><circle cx="24.0" cy="5.5" r="3.6"/><circle cx="31.8" cy="7.6" r="3.6"/><circle cx="37.4" cy="13.2" r="3.6"/><circle cx="39.5" cy="21.0" r="3.6"/><circle cx="37.4" cy="28.8" r="3.6"/><circle cx="31.8" cy="34.4" r="3.6"/><circle cx="24.0" cy="36.5" r="3.6"/><circle cx="16.3" cy="34.4" r="3.6"/><circle cx="10.6" cy="28.8" r="3.6"/><circle cx="8.5" cy="21.0" r="3.6"/><circle cx="10.6" cy="13.2" r="3.6"/><circle cx="16.2" cy="7.6" r="3.6"/></g><path d="M24 36.5v3" stroke="#8a5410" stroke-width="1.6"/><path d="M19.5 44.5c.8-3 2.4-4.6 4.5-5 2.1.4 3.7 2 4.5 5-1.5-.9-3-1.3-4.5-1.3s-3 .4-4.5 1.3Z" fill="#c0392b"/><circle cx="24" cy="39.6" r="2.2" fill="url(#icBead)" stroke="#8a5410" stroke-width=".7"/></svg>
       المسبحة والأذكار
     </button>
     <button class="tab" role="tab" id="tab-quran" aria-selected="false" aria-controls="panel-quran" data-panel="panel-quran">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.2-2.4-8-2.4v14c3.8 0 6.2.8 8 2.4 1.8-1.6 4.2-2.4 8-2.4v-14c-3.8 0-6.2.8-8 2.4Z"/><path d="M12 6v14"/></svg>
+      <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="icBook" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e9e6a"/><stop offset="1" stop-color="#0b5c3a"/></linearGradient><linearGradient id="icGold2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset="1" stop-color="#d9942c"/></linearGradient></defs><path d="M10 6h27a3 3 0 0 1 3 3v31H13a3 3 0 0 1-3-3Z" fill="url(#icBook)"/><path d="M10 37a3 3 0 0 1 3-3h27v6H13a3 3 0 0 1-3-3Z" fill="#fdf3dd"/><path d="M10 6v31a3 3 0 0 0 3 3V9a3 3 0 0 0-3-3Z" fill="#08402a"/><rect x="15.5" y="10.5" width="19" height="23" rx="2" fill="none" stroke="url(#icGold2)" stroke-width="1.8"/><path d="M25 15.5c.9 4 5.4 5.2 5.4 9.4H19.6c0-4.2 4.5-5.4 5.4-9.4Z" fill="url(#icGold2)"/><path d="M27.2 12.6a2.4 2.4 0 1 0 1.4 4.1 3 3 0 1 1-1.4-4.1Z" fill="#ffe3a1"/><path d="M31 40v5.4l2.6-2 2.6 2V40Z" fill="#c0392b"/></svg>
       المصحف والتلاوة
     </button>
     <button class="tab" role="tab" id="tab-hadith" aria-selected="false" aria-controls="panel-hadith" data-panel="panel-hadith">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h13v17H6z"/><path d="M6 3.5v17M9.5 8h6M9.5 12h6M9.5 16h4"/></svg>
+      <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="icScroll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6df"/><stop offset="1" stop-color="#f0d9a8"/></linearGradient></defs><path d="M13 5h24v34a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4Z" fill="url(#icScroll)" stroke="#c9a35c" stroke-width="1.4"/><path d="M13 5a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4Z" fill="#8a5a2b"/><path d="M13 5h24l-3 4H16Z" fill="#e8cf9e"/><g stroke="#9a7434" stroke-width="2.2" stroke-linecap="round"><path d="M21 15h11M21 20.5h11M21 26h7.5"/></g><circle cx="31.5" cy="34.5" r="4.6" fill="#c0392b"/><circle cx="31.5" cy="34.5" r="3.2" fill="none" stroke="#f2c14e" stroke-width="1.2"/><path d="M29.6 38.6 28.4 44l3.1-1.8 3.1 1.8-1.2-5.4Z" fill="#922b21"/></svg>
       أحاديث
     </button>
     <button class="tab" role="tab" id="tab-qibla" aria-selected="false" aria-controls="panel-qibla" data-panel="panel-qibla">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+      <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="icCompass" cx=".38" cy=".32" r=".95"><stop offset="0" stop-color="#fdf8ec"/><stop offset="1" stop-color="#e6d3a3"/></radialGradient><linearGradient id="icGold3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset="1" stop-color="#c47f1d"/></linearGradient></defs><circle cx="24" cy="24" r="20" fill="#123a5c"/><circle cx="24" cy="24" r="20" fill="none" stroke="url(#icGold3)" stroke-width="2.6"/><circle cx="24" cy="24" r="15.5" fill="url(#icCompass)"/><g fill="#123a5c"><circle cx="24" cy="11.5" r="1.5"/><circle cx="24" cy="36.5" r="1.5"/><circle cx="11.5" cy="24" r="1.5"/><circle cx="36.5" cy="24" r="1.5"/></g><path d="M31.5 16.5 26.8 26.8 16.5 31.5 21.2 21.2Z" fill="#c0392b"/><path d="M16.5 31.5 21.2 21.2l5.6 5.6Z" fill="#7f8c9b"/><circle cx="24" cy="24" r="3" fill="url(#icGold3)" stroke="#8a5410"/><rect x="20.6" y="4.6" width="6.8" height="4.6" rx="2" fill="#1c1c22"/><rect x="20.6" y="6.4" width="6.8" height="1.5" fill="#f4b942"/></svg>
       اتجاه القبلة
     </button>
     <button class="tab" role="tab" id="tab-khatma" aria-selected="false" aria-controls="panel-khatma" data-panel="panel-khatma">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15.2 2 2 4-4.2"/></svg>
+      <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="icCal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2574c"/><stop offset="1" stop-color="#b03a2e"/></linearGradient></defs><rect x="7" y="9" width="34" height="33" rx="4" fill="#fffaf0" stroke="#d8c49a" stroke-width="1.4"/><path d="M7 13a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v7H7Z" fill="url(#icCal)"/><rect x="14" y="5" width="4" height="9" rx="2" fill="#5d6d7e"/><rect x="30" y="5" width="4" height="9" rx="2" fill="#5d6d7e"/><g fill="#d9c9a3"><circle cx="14" cy="26" r="2"/><circle cx="21" cy="26" r="2"/><circle cx="28" cy="26" r="2"/><circle cx="35" cy="26" r="2"/><circle cx="14" cy="33" r="2"/><circle cx="35" cy="33" r="2"/></g><circle cx="24.5" cy="33.5" r="7" fill="#1e9e6a"/><path d="m20.8 33.6 2.6 2.6 4.8-5.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       خطة الختمة
     </button>
     <button class="tab" role="tab" id="tab-sadaqah" aria-selected="false" aria-controls="panel-sadaqah" data-panel="panel-sadaqah">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg>
+      <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="icHeart" cx=".34" cy=".28" r="1"><stop offset="0" stop-color="#ff9db1"/><stop offset=".55" stop-color="#e8436b"/><stop offset="1" stop-color="#b01e46"/></radialGradient></defs><path d="M24 42S6.5 30.6 6.5 18.4A9.3 9.3 0 0 1 24 12a9.3 9.3 0 0 1 17.5 6.4C41.5 30.6 24 42 24 42Z" fill="url(#icHeart)"/><ellipse cx="16.5" cy="16.5" rx="4.6" ry="3" fill="#fff" opacity=".55" transform="rotate(-24 16.5 16.5)"/><path d="M33.5 8.5c2.8-.4 5 .8 6.4 3.4-2.6.7-5-.3-6.4-3.4Z" fill="#2fae6a"/><circle cx="8.5" cy="9" r="1.7" fill="#f4b942"/><circle cx="42" cy="20" r="1.4" fill="#f4b942"/><circle cx="38.5" cy="34" r="1.2" fill="#f4b942"/></svg>
       صدقة جارية
     </button>
   </div>
@@ -5539,7 +5539,7 @@ if(openedDedication){
 <script src="assets/mushaf-tafsir-sample.js"></script>
 <script src="assets/mushaf-douri-data.js"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
-<script src="assets/occasion-designs.js?v=20261226p"></script>
-<script src="assets/mushaf.js?v=20261226p"></script>
+<script src="assets/occasion-designs.js?v=20261226q"></script>
+<script src="assets/mushaf.js?v=20261226q"></script>
 </body>
 </html>

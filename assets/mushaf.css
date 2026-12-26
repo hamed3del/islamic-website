@@ -1834,13 +1834,11 @@ html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::after{
 }
 .occasion-wrap .ramadan-card .rc-live{
   position:absolute;transform:translate(-50%,-50%);line-height:1;
-  font-family:"Naskh Arabic","Amiri",serif;font-weight:900;letter-spacing:.02em;
+font-family:"Amiri","Naskh Arabic",serif;font-weight:700;letter-spacing:.04em;
   font-variant-numeric:tabular-nums;white-space:nowrap;
   /* golden glowing numerals in the designs' own spirit */
-  background:linear-gradient(180deg,#fffbe9 0%,#fff0bd 30%,#ffd97e 58%,#f0b34e 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 .14em rgba(255,214,140,.85))
-         drop-shadow(0 .02em .3em rgba(255,180,70,.5));
+  color:#ffdf8e;
+  text-shadow:0 0 .18em rgba(255,205,110,.95),0 .03em .12em rgba(120,70,0,.8);
 }
 /* Lanterns/balloons cut from Hamed's artwork itself, moving in place
    over the repaired background; shape unchanged. */
@@ -2022,3 +2020,10 @@ body .occasion-wrap{max-width:480px}
 #hadithDaily .hadith-daily-card{
   border-color:var(--gold2);background:var(--gold-soft);
 }
+
+/* Section icons: coloured, realistic, fixed — never follow the theme */
+.tab svg.sec-icon{
+  width:27px;height:27px;flex:none;filter:drop-shadow(0 2px 3px rgba(60,35,5,.35))!important;
+  color:initial!important;
+}
+@media (max-width:640px){.tab svg.sec-icon{width:24px;height:24px}}
