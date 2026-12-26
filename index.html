@@ -832,7 +832,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .lantern{position:absolute;top:0;width:52px;height:auto;z-index:1;pointer-events:none;
   transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate}
 .lantern-a{inset-inline-start:3.5%}
-.lantern-b{inset-inline-end:3.5%;animation-delay:-3.5s}
+.lantern-b{inset-inline-end:172px;animation-delay:-3.5s}
 @keyframes sway{from{transform:rotate(2.2deg)}to{transform:rotate(-2.2deg)}}
 .next-prayer{max-width:580px;margin:18px auto 0;padding:18px 22px 20px;border-radius:30px;
   background:rgba(43,26,18,.40);border:1px solid rgba(246,223,174,.38);
@@ -966,6 +966,7 @@ html[data-mode="dark"] .gender-row label:has(input:checked){background:linear-gr
 .wird-box{border-radius:24px}
 @media (max-width:640px){
   .lantern{width:38px}
+  .lantern-b{inset-inline-end:134px}
   .hero-arch{width:100vw}
   .next-prayer{padding:16px 14px 18px;border-radius:26px}
 }
@@ -1122,10 +1123,16 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 html[data-mode="dark"] body::before{opacity:.25}
 html[data-bg-shape="none"] body::before{opacity:0}
 header.hero,main,footer{position:relative;z-index:1}
-.hero-tools{position:absolute;top:16px;inset-inline-end:16px;z-index:6;display:flex;gap:8px}
+.hero-tools{position:absolute;top:14px;inset-inline-end:14px;z-index:6;display:flex;gap:2px;
+  padding:4px;border-radius:999px;border:1px solid rgba(246,223,174,.35);
+  background:rgba(24,14,10,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 8px 22px rgba(16,8,6,.28)}
 .hero-tools .theme-btn{position:static}
-.hero-tools .icon-btn{padding:8px;border-radius:50%}
-.hero-tools .icon-btn svg{width:18px;height:18px;display:block}
+.hero-tools .icon-btn{width:34px;height:34px;padding:0;border-radius:50%;border-color:transparent;
+  background:transparent;box-shadow:none;transition:background .2s,transform .15s}
+.hero-tools .icon-btn:hover{background:rgba(246,223,174,.16)}
+.hero-tools .icon-btn:active{transform:scale(.92)}
+.hero-tools .icon-btn svg{width:16px;height:16px;display:block}
 .shape-panel{position:fixed;top:64px;inset-inline-end:16px;z-index:85;max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;width:min(330px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px;text-align:start}
 .shape-panel[hidden]{display:none}
 .shape-panel h3{margin:0 0 10px;font-size:16px}
