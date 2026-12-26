@@ -2951,16 +2951,16 @@ if(ruqyahSearchEl) ruqyahSearchEl.addEventListener("input", function(){ renderRu
 
 /* Ruqyah listening: full recitations, play/pause, seek, repeat */
 var RUQYAH_TRACKS = [
-  {name:"مشاري راشد العفاسي", file:"005.mp3"},
-  {name:"ماهر المعيقلي", file:"010.mp3"},
-  {name:"ياسر الدوسري", file:"001.mp3"},
-  {name:"ناصر القطامي", file:"008.mp3"},
-  {name:"فارس عباد", file:"009.mp3"},
-  {name:"سعد الغامدي", file:"004.mp3"},
-  {name:"أحمد بن علي العجمي", file:"002.mp3"},
-  {name:"إدريس أبكر", file:"011.mp3"},
-  {name:"خالد القحطاني", file:"003.mp3"},
-  {name:"ياسر سلامة", file:"007.mp3"}
+  {name:"مشاري راشد العفاسي", file:"005.mp3", size:17676984},
+  {name:"ماهر المعيقلي", file:"010.mp3", size:38152569},
+  {name:"ياسر الدوسري", file:"001.mp3", size:121089598},
+  {name:"ناصر القطامي", file:"008.mp3", size:18456832},
+  {name:"فارس عباد", file:"009.mp3", size:19714299},
+  {name:"سعد الغامدي", file:"004.mp3", size:15003299},
+  {name:"أحمد بن علي العجمي", file:"002.mp3", size:14994731},
+  {name:"إدريس أبكر", file:"011.mp3", size:32401449},
+  {name:"خالد القحطاني", file:"003.mp3", size:17288804},
+  {name:"ياسر سلامة", file:"007.mp3", size:13599245}
 ];
 var ruqyahCurrent = -1, ruqyahRepeat = false;
 function ruqyahFmt(sec){
@@ -3061,7 +3061,7 @@ function playRuqyahTrack(i){
       fetch("/api/ruqyah?file=" + RUQYAH_TRACKS[i].file, {signal: controller.signal})
         .then(function(res){
           if(!res.ok || !res.body) throw new Error("bad response");
-          var total = +res.headers.get("content-length") || 0;
+          var total = +res.headers.get("content-length") || RUQYAH_TRACKS[i].size || 0;
           var reader = res.body.getReader(), parts = [], got = 0;
           function pump(){
             return reader.read().then(function(r){
