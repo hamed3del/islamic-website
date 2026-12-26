@@ -1,6 +1,6 @@
 /* أطفال متاب + التقويم — added 26 Dec 2026 after Hamed approved the
    two preview videos. Website only. Uses the site's own helpers
-   (store, arNum, esc, ensureQuranData, audioUrl) when present. */
+   (store, arNum, esc, ensureQuranData) when present. */
 (function(){
 "use strict";
 var $id = function(id){ return document.getElementById(id); };
@@ -144,11 +144,14 @@ function stopKidsAudio(){
   repeatLeft = 0;
   if(kidsAudio){ try{ kidsAudio.pause(); }catch(e){} }
 }
+/* Hifz voice is fixed, by Hamed's request (26 Dec 2026): a murattal
+   reciter, not mujawwad, so the child can memorise well — Mahmoud
+   Khalil Al-Husary (murattal), the classic teaching voice, very clear
+   and unhurried. It never follows the reciter chosen elsewhere. */
+var KIDS_RECITER_NAME = "الشيخ محمود خليل الحصري (مرتل)";
 function playKidsAyah(d, idx, repeats){
-  var globalNum = d.start + idx;
-  var url;
-  if(window.audioUrl) url = audioUrl(globalNum, d.n, idx + 1);
-  else url = "https://cdn.islamic.network/quran/audio/128/ar.alafasy/" + globalNum + ".mp3";
+  var url = "https://cdn.islamic.network/quran/audio/128/ar.husary/" +
+    (d.start + idx) + ".mp3";
   repeatLeft = repeats || 0;
   kidsAudio.src = url;
   var p = kidsAudio.play();
@@ -179,6 +182,7 @@ function kidsAyah(n, idx){
   kidsView.innerHTML = kidsBack("للسور") +
     '<div class="kids-ayah"><div class="ka-surah">سورة ' + escH(surahShortName(d)) +
     ' — الآية ' + ar(idx + 1) + ' من ' + ar(d.ayahs.length) + '</div>' +
+    '<div class="ka-reciter">بصوت ' + KIDS_RECITER_NAME + '</div>' +
     '<div class="ka-text">' + escH(ayahText(d, idx)) + '</div>' +
     '<div class="kids-dots">' + dots + '</div>' +
     '<div class="kids-actions">' +
