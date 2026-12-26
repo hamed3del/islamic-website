@@ -2280,9 +2280,10 @@ function drawShareImage(s, ayah){
   var fontReady = (document.fonts && document.fonts.load)
     ? document.fonts.load("64px 'AlQalam'").catch(function(){})
     : Promise.resolve();
-  return Promise.all(pageLoads.concat([loadImg(window.PV_LOGO || "assets/mataab-logo.png"), fontReady]))
+  return Promise.all(pageLoads.concat([loadImg(window.PV_LOGO || "assets/mataab-logo.png"), loadImg(window.PV_SHARE_BAND || ""), fontReady]))
     .then(function(imgs){
       var logo = imgs[crops.length];
+      var bandImg = imgs[crops.length + 1];
       /* long ayat get a taller card so the text stays large
          and clear instead of shrinking into the 900px frame */
       var W = 1350, H = crops.length > 6 ? 1500 : crops.length > 4 ? 1150 : 900;
@@ -2296,60 +2297,31 @@ function drawShareImage(s, ayah){
          appearing twice); the bottom carries the ayah number. */
       ctx.fillStyle = "#f7ecd9"; ctx.fillRect(0, 0, W, H);
       ctx.textAlign = "center"; ctx.direction = "rtl";
-      var bandX = 64, bandY = 52, bandW = W - 128, bandH = 148;
+      var bandX = 64, bandY = 52, bandW = W - 128, bandH = 140;
       var ink = "#8a5f2c";
-      ctx.strokeStyle = ink; ctx.lineWidth = 3;
-      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(bandX, bandY, bandW, bandH, 16); ctx.stroke(); }
-      else ctx.strokeRect(bandX, bandY, bandW, bandH);
-      ctx.lineWidth = 1.4;
-      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(bandX + 9, bandY + 9, bandW - 18, bandH - 18, 11); ctx.stroke(); }
-      else ctx.strokeRect(bandX + 9, bandY + 9, bandW - 18, bandH - 18);
-      /* ornate side panels: eye motif + rosette, mirrored */
-      function bandPanel(cx){
-        var cy = bandY + bandH / 2;
-        ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
-        /* eye outline */
-        ctx.beginPath();
-        ctx.moveTo(cx - 118, cy);
-        ctx.quadraticCurveTo(cx - 58, cy - 52, cx, cy);
-        ctx.quadraticCurveTo(cx - 58, cy + 52, cx - 118, cy);
-        ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx - 58, cy, 17, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx - 58, cy, 5, 0, Math.PI * 2);
-        ctx.fillStyle = ink; ctx.fill();
-        /* rosette */
-        ctx.beginPath(); ctx.arc(cx + 52, cy, 46, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx + 52, cy, 38, 0, Math.PI * 2);
-        ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineWidth = 2;
-        for(var i = 0; i < 8; i++){
-          var a = i * Math.PI / 4;
-          ctx.beginPath();
-          ctx.ellipse(cx + 52 + Math.cos(a) * 20, cy + Math.sin(a) * 20,
-            13, 7, a, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.beginPath(); ctx.arc(cx + 52, cy, 6, 0, Math.PI * 2);
-        ctx.fillStyle = ink; ctx.fill();
-        /* small dots + corner triangles */
-        [[-118,-46],[-118,46],[118,-46],[118,46]].forEach(function(p){
-          ctx.beginPath(); ctx.arc(cx + p[0], cy + p[1], 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = ink; ctx.fill();
-        });
-        ctx.restore();
+      /* ornate band taken from surahquran.com's ayah image, exactly
+         as Hamed asked (2026-12-26: the hand-drawn simplification
+         read as an eye and was not their ornament). The centre
+         cartouche is blank in the asset; the surah name is drawn
+         into it below. */
+      if(bandImg){
+        ctx.drawImage(bandImg, bandX, bandY, bandW, bandH);
+      }else{
+        ctx.strokeStyle = ink; ctx.lineWidth = 3;
+        if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(bandX, bandY, bandW, bandH, 16); ctx.stroke(); }
+        else ctx.strokeRect(bandX, bandY, bandW, bandH);
+        ctx.lineWidth = 1.4;
+        if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(bandX + 9, bandY + 9, bandW - 18, bandH - 18, 11); ctx.stroke(); }
+        else ctx.strokeRect(bandX + 9, bandY + 9, bandW - 18, bandH - 18);
       }
-      bandPanel(bandX + 190);
-      ctx.save();
-      ctx.translate(W, 0); ctx.scale(-1, 1);
-      bandPanel(bandX + 190);
-      ctx.restore();
-      /* dividers between panels and the name */
-      ctx.strokeStyle = ink; ctx.lineWidth = 2;
-      [bandX + 348, W - bandX - 348].forEach(function(x){
-        ctx.beginPath(); ctx.moveTo(x, bandY + 14); ctx.lineTo(x, bandY + bandH - 14); ctx.stroke();
-      });
       ctx.fillStyle = "#241a10";
-      ctx.font = "76px 'AlQalam', Amiri, serif";
-      ctx.fillText(cleanSurahName(s.name), W / 2, bandY + bandH / 2 + 30);
+      var nameSize = 76;
+      ctx.font = nameSize + "px 'AlQalam', Amiri, serif";
+      while(ctx.measureText(cleanSurahName(s.name)).width > 400 && nameSize > 40){
+        nameSize -= 4;
+        ctx.font = nameSize + "px 'AlQalam', Amiri, serif";
+      }
+      ctx.fillText(cleanSurahName(s.name), W / 2, bandY + bandH / 2 + nameSize * 0.38);
       /* basmala under the band (not for At-Tawba; in the Douri
          numbering Al-Fatiha 1 is «الحمد لله» so it shows there too) */
       var showBasmala = s.n !== 9;
