@@ -24,6 +24,25 @@ var STAR_DIM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9
 
 /* ================= أطفال متاب ================= */
 var kidsView = $id("kidsView");
+/* Opening any Kids section starts at its very beginning (Hamed,
+   26 Dec): replacing the view used to keep the page where the tapped
+   card was, landing in the middle of the section on mobile. Every
+   full Kids render replaces kidsView's direct children, so watch
+   for that and jump to the top of the view, under the sticky tabs.
+   In-place updates (adhkar counter, quiz answer effects, nasheed
+   play state) touch descendants only and never scroll. */
+function kidsScrollTop(){
+  var panel = $id("panel-kids");
+  if(!panel || !panel.classList.contains("active") || !kidsView) return;
+  var tabs = document.querySelector(".tabs");
+  var y = kidsView.getBoundingClientRect().top + window.scrollY -
+    ((tabs ? tabs.offsetHeight : 0) + 10);
+  try{ window.scrollTo({top: Math.max(0, y), left: 0, behavior: "instant"}); }
+  catch(e){ window.scrollTo(0, Math.max(0, y)); }
+}
+if(kidsView && window.MutationObserver){
+  new MutationObserver(kidsScrollTop).observe(kidsView, {childList: true});
+}
 var kidsAudio = $id("kidsAudio");
 var stars = load("kidsStars", {ayah:{}, done:{}});
 if(!stars.ayah) stars.ayah = {};
