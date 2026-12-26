@@ -3651,7 +3651,8 @@ if(surahBrowser){
         if(webDlActive === active) webDlActive = null;
         row.classList.remove("downloading");
         btn.innerHTML = DL_ICON;
-        state.textContent = "حمّل القرآن كله بصوته من علامة التحميل";
+        state.textContent = active.reciter.partial
+          ? "متاح له " + arN(active.reciter.partial.length) + " سورة كاملة بس" : "";
         bar.style.width = "0%";
         return;
       }
@@ -3702,7 +3703,7 @@ if(surahBrowser){
               ? (r.partial.indexOf(listenSurah.n) !== -1
                   ? "متاح له " + arN(r.partial.length) + " سورة كاملة بس"
                   : "مش متاحة السورة دي بصوته — متاح له " + arN(r.partial.length) + " سورة كاملة بس")
-              : "حمّل القرآن كله بصوته من علامة التحميل") + '</div>' +
+              : "") + '</div>' +
             '<div class="rr-dl-note">' +
             (done
               ? "محمّل على جهازك — تقدر تسمع من غير نت"
