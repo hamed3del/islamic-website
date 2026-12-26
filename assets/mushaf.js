@@ -3542,8 +3542,12 @@ if(surahBrowser){
     function progress(surah, bytes){
       active.surah = surah; active.bytes = bytes;
       active.pct = total ? Math.min(99, bytes / total * 100) : surah / trackCount * 100;
-      active.text = (compress ? "جارٍ التحميل والضغط… " : "جارٍ التحميل… ") + arN(Math.floor(active.pct)) + "٪ — سورة " +
-        arN(surah) + " من " + arN(trackCount) + " (" + arN(Math.round(bytes / 1e6)) + " ميجابايت)";
+      /* Hamed, 26 Dec: Masaad has 13 surahs, so "سورة ٧٣ من ١٣"
+         (the surah's own number over the track count) read wrong.
+         Show the position within the download list instead. */
+      var pos = tracks ? tracks.indexOf(surah) + 1 : surah;
+      active.text = (compress ? "جارٍ التحميل والضغط… " : "جارٍ التحميل… ") + arN(Math.floor(active.pct)) + "٪ — السورة " +
+        arN(pos) + " من " + arN(trackCount) + " (" + arN(Math.round(bytes / 1e6)) + " ميجابايت)";
       var now = Date.now();
       if(now - lastPaint > 250){ lastPaint = now; webDlPaint(active); }
     }
