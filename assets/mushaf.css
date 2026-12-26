@@ -1379,13 +1379,13 @@ body.pv-mushaf-full .mushaf-view.show{left:0;right:0;width:100%;margin:0}
 .pv-grab-wrap{touch-action:none;user-select:none;-webkit-user-select:none}
 
 /* website desktop/laptop: the mushaf page keeps its true printed
-   proportions (690x984) centred on wide screens instead of being
+   proportions (682x959, Medina) centred on wide screens instead of being
    stretched across the whole window (Hamed, laptop screenshot).
    Page height = viewport minus top bar (49px) and bottom bar (53px).
    Mobile widths are untouched. */
 @media (min-width:701px){
   .mushaf-view.show{
-    --mpw:min(100vw, calc((100dvh - 102px) * 0.70122));
+    --mpw:min(100vw, calc((100dvh - 102px) * 0.71116));
     background:linear-gradient(180deg,#f3ecd9,#ece0c4);
   }
   .mushaf-page.real{background:transparent}
