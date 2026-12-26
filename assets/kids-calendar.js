@@ -1232,6 +1232,26 @@ function kidsQuiz(){
           awardDone("quiz-" + i);
           msg.textContent = "إجابة صح، أحسنت يا بطل، خدت نجمة";
           msg.className = "kids-quiz-msg ok";
+          /* نجوم وقلوب ملونة بتطير من الإجابة الصح (حامد) */
+          var fx = document.createElement("span");
+          fx.className = "kq-fx"; fx.setAttribute("aria-hidden", "true");
+          btn.appendChild(fx);
+          var cols = ["#f4b942","#e86a8a","#2fae8f","#5b8def","#9b6dd6","#f2762e"];
+          for(var pi = 0; pi < 20; pi++){
+            var el = document.createElement("span");
+            el.className = "kc-particle" + (pi % 2 ? " heart" : "");
+            el.textContent = pi % 2 ? "\u2665" : "\u2605";
+            el.style.color = cols[pi % cols.length];
+            el.style.fontSize = (22 + (pi % 4) * 6) + "px";
+            var ang = (pi / 20) * Math.PI * 2;
+            var dist = 90 + (pi % 3) * 45;
+            el.style.setProperty("--x", Math.cos(ang) * dist * 1.7 + "px");
+            el.style.setProperty("--y", Math.sin(ang) * dist - 70 + "px");
+            el.style.setProperty("--r", ((pi % 5) - 2) * 40 + "deg");
+            el.style.animationDelay = (pi % 5) * 0.04 + "s";
+            fx.appendChild(el);
+          }
+          setTimeout(function(){ fx.remove(); }, 1400);
         } else {
           msg.textContent = "مش صح، الإجابة الصح هي: " + q[1][right];
           msg.className = "kids-quiz-msg bad";

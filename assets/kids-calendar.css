@@ -373,12 +373,13 @@ html[data-mode="light"] .cal-day.today .cd-g{color:#9a6414}
 .kids-quiz-card{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:26px 22px;text-align:center;max-width:700px;margin:0 auto}
 .kids-quiz-card h4{font-size:25px;font-weight:900;line-height:1.7;margin:10px 0 20px}
 .kids-quiz-opts{display:grid;gap:12px;max-width:520px;margin:0 auto}
-.kids-quiz-opt{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:15px 18px;font-weight:900;font-size:19px;font-family:inherit;cursor:pointer;min-height:60px}
+.kids-quiz-opt{position:relative;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:15px 18px;font-weight:900;font-size:19px;font-family:inherit;cursor:pointer;min-height:60px}
 .kids-quiz-opt:hover:not(:disabled){border-color:var(--gold2)}
 .kids-quiz-opt.right{background:#dff3e2;border-color:#2fae6a;color:#14532d}
 .kids-quiz-opt.wrong{background:#fde3e3;border-color:#d9534f;color:#7a1f1f}
 .kids-quiz-msg{font-weight:900;font-size:18px;min-height:30px;margin:18px 0 0}
 .kids-quiz-msg.ok{color:#2fae6a}
+.kq-fx{position:absolute;inset:0;pointer-events:none;z-index:3}
 .kids-quiz-msg.bad{color:#d9534f}
 
 /* Small phones + tablet fit (Hamed, 26 Dec): nothing clipped on
