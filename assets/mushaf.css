@@ -1344,7 +1344,9 @@ body.pv-scrolling *,body.pv-scrolling *::before,body.pv-scrolling *::after{
   color:var(--gold);font-size:16px;font-weight:900;display:none;place-items:center;cursor:pointer;
 }
 .duas-search.has-text .ds-clear{display:grid}
-.dhikr-item.dua-item{position:relative;padding-inline-end:60px}
+/* room for BOTH corner buttons (favourite star + copy) so the dua
+   title never runs underneath them (Hamed, 26 Dec) */
+.dhikr-item.dua-item{position:relative;padding-inline-end:104px}
 .dua-item .dua-title{overflow-wrap:break-word;line-height:1.7}
 .dua-fav{
   position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;
