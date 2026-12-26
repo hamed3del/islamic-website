@@ -417,31 +417,44 @@ function figure(pose){
       '<path d="M50 126c3 3 7 3 10 1" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round"/>' +
       '<circle cx="66" cy="118" r="3.4" fill="' + SKIN + '"/>' +
       '</svg>';
-  /* sit: tashahhud — sitting on the feet, gaze lowered. The right
-     hand (viewer's left) rests on the right thigh as a calm closed
-     fist with ONLY the index finger raised straight up, drawn large
-     and outlined so it cannot be misread as any other sign (Hamed,
-     26 Dec); the left hand lies flat and open on the left thigh. */
+  /* sit: tashahhud, redrawn from the side (Hamed, 26 Dec): the
+     worshipper sits in profile on the rug, gaze lowered, hand
+     resting on the thigh with the index finger lifted only a
+     little and naturally — not straight up — so the gesture reads
+     gentle and cannot be mistaken for any other sign. */
   return open +
-    '<path d="M64 132c6-12 20-18 36-18s30 6 36 18c2 5-2 9-8 9H72c-6 0-10-4-8-9Z" fill="' + PANTS + '"/>' +
-    shoe(66, 132, true) + shoe(134, 132, false) +
-    '<path d="M79 58c0-6 9-9 21-9s21 3 21 9l3 52c0 5-4 8-9 8H85c-5 0-9-3-9-8Z" fill="' + SHIRT + '"/>' +
-    '<path d="M92 50h16l-8 9Z" fill="#fff8ea"/>' +
-    arm(81, 62, 70, 94, 78, 116) + arm(119, 62, 130, 94, 122, 118) +
-    /* left hand flat on the left thigh, fingers together pointing
-       toward the knee */
-    '<ellipse cx="122" cy="122" rx="11" ry="7" fill="' + SKIN + '" stroke="' + SKIN_D + '" stroke-width="1.8"/>' +
-    '<g stroke="' + SKIN_D + '" stroke-width="1.8" stroke-linecap="round">' +
-    '<path d="M116 126v3M122 127v3M128 126v3"/></g>' +
-    /* right index finger: one clear capsule rising from the fist */
-    '<rect x="70.5" y="90" width="7" height="24" rx="3.5" fill="' + SKIN + '" stroke="' + SKIN_D + '" stroke-width="1.8"/>' +
-    /* right fist resting on the right thigh, curled fingers shown
-       as three calm knuckle arcs, thumb tucked at the side */
-    '<ellipse cx="78" cy="121" rx="11" ry="8.5" fill="' + SKIN + '" stroke="' + SKIN_D + '" stroke-width="1.8"/>' +
-    '<g fill="none" stroke="' + SKIN_D + '" stroke-width="1.8" stroke-linecap="round">' +
-    '<path d="M71 118c1.6-2 4.4-2 6 0"/><path d="M78 119c1.6-2 4.4-2 6 0"/>' +
-    '<path d="M74.5 124c1.6-2 4.4-2 6 0"/></g>' +
-    head(100, 36, 16) + '</svg>';
+    /* far leg folded under, darker, toes tucked behind */
+    '<path d="M122 104 86 118" stroke="#2f4a73" stroke-width="16" stroke-linecap="round"/>' +
+    '<path d="M88 126h46" stroke="#2f4a73" stroke-width="13" stroke-linecap="round"/>' +
+    '<path d="M132 118c7 1 11 6 12 14l-13 2Z" fill="#6b3f1c"/>' +
+    /* far arm behind the torso, only its forearm and hand show,
+       resting on the far thigh */
+    '<path d="M114 66 104 94 98 108" fill="none" stroke="#23876d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<ellipse cx="96" cy="111" rx="7.5" ry="5.5" fill="' + SKIN + '"/>' +
+    /* torso upright in profile, leaning very slightly forward,
+       reaching down to the hips so no gap shows above the legs */
+    '<path d="M93 55c2-7 11-11 19-8 7 3 11 10 12 20l3 42c1 8-4 13-12 13h-16c-7 0-12-5-12-12l4-46c0-3 1-6 2-9Z" fill="' + SHIRT + '"/>' +
+    '<path d="M95 49l10 8-13 3Z" fill="#fff8ea"/>' +
+    /* near thigh reaching forward to a clear knee, shin folded
+       back along the rug in a slightly deeper shade, foot upright
+       behind with toes bent */
+    '<path d="M118 102 72 118" stroke="' + PANTS + '" stroke-width="17" stroke-linecap="round"/>' +
+    '<circle cx="70" cy="119" r="9" fill="' + PANTS + '"/>' +
+    '<path d="M78 128h48" stroke="#2f4a73" stroke-width="13" stroke-linecap="round"/>' +
+    '<path d="M124 134v-13c0-3 3-5 6-4 5 1 8 6 9 13Z" fill="#7a4a21"/>' +
+    /* near arm down to the hand resting on the near thigh */
+    '<path d="M101 62 87 89 79 106" fill="none" stroke="#27a07f" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    /* resting hand on the thigh, fingers softly curled, with the
+       index finger lifted just a little from it — short, tilted
+       gently, growing out of the hand itself, never tall and
+       never straight up */
+    '<ellipse cx="78" cy="112" rx="9" ry="6.5" fill="' + SKIN + '" stroke="' + SKIN_D + '" stroke-width="1.5" transform="rotate(-14 78 112)"/>' +
+    '<path d="M74 109 71.5 101" stroke="' + SKIN_D + '" stroke-width="5.6" stroke-linecap="round"/>' +
+    '<path d="M74 109 71.7 101.6" stroke="' + SKIN + '" stroke-width="4" stroke-linecap="round"/>' +
+    '<g fill="none" stroke="' + SKIN_D + '" stroke-width="1.5" stroke-linecap="round">' +
+    '<path d="M73 114c1.8 1.4 4 1.6 5.8.6"/><path d="M79 116c1.8 1.2 3.8 1.2 5.4.2"/></g>' +
+    '<rect x="90" y="42" width="10" height="12" rx="4" fill="' + SKIN + '"/>' +
+    head(93, 34, 16, true) + '</svg>';
 }
 var SALAH_STEPS = [
   {t:"عدد ركعات كل صلاة", p:"كل صلاة لها عدد ركعات، والركعة الواحدة هي اللي هنتعلم حركاتها دلوقتي:",
@@ -518,6 +531,40 @@ function kidsSteps(steps, title, key){
 
 /* ---------- أذكار سهلة ---------- */
 var KIDS_ADHKAR = ["سبحان الله", "الحمد لله", "الله أكبر", "لا إله إلا الله", "أستغفر الله", "اللهم صل على محمد"];
+/* A soft tap sound for the kids adhkar circle (Hamed, 26 Dec):
+   a gentle little pop on every tap, rising very slightly as the
+   count grows, and a small happy chime when the ten are done.
+   Synthesised on the spot, quiet and short, so fast tapping is
+   never blocked and it never gets annoying. */
+var kidsTapCtx = null;
+function kidsTapSound(count, target){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!kidsTapCtx) kidsTapCtx = new AC();
+    if(kidsTapCtx.state === "suspended") kidsTapCtx.resume();
+    var t = kidsTapCtx.currentTime;
+    function tone(freq, at, dur, vol){
+      var o = kidsTapCtx.createOscillator(), g = kidsTapCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(freq, at);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(kidsTapCtx.destination);
+      o.start(at); o.stop(at + dur + 0.05);
+    }
+    if(count >= target){
+      tone(659.25, t, 0.35, 0.12);
+      tone(783.99, t + 0.12, 0.35, 0.12);
+      tone(1046.5, t + 0.24, 0.55, 0.13);
+    }else{
+      var f = 620 + count * 28;
+      tone(f, t, 0.16, 0.1);
+      tone(f * 1.5, t + 0.02, 0.12, 0.045);
+    }
+  }catch(e){}
+}
 function kidsAdhkar(){
   stopKidsAudio();
   var cur = 0, count = 0, target = 10;
@@ -542,6 +589,7 @@ function kidsAdhkar(){
     $id("kidsCountBtn").addEventListener("click", function(){
       if(count >= target) return;
       count++;
+      kidsTapSound(count, target);
       var btn = $id("kidsCountBtn"), num = $id("kidsCountNum"), fx = $id("kidsCountFx");
       if(num) num.textContent = ar(count);
       /* a gentle pulse plus little stars and hearts flying out, so
@@ -657,8 +705,11 @@ function renderCalendar(){
       (dateKey(d) === dateKey(selDate) ? " sel" : "");
     html += '<button class="' + cls + '" type="button" data-date="' + d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() + '"' +
       ' aria-label="' + fmtGreg(d) + (h ? "، " + fmtHijri(h) : "") + (occ ? "، " + occ : "") + '">' +
-      '<span class="cd-g">' + ar(d.getDate()) + '</span>' +
-      '<span class="cd-h">' + (h ? ar(h.d) + " " + HIJRI_MONTHS[h.m - 1] : "") + '</span>' +
+      /* both dates in every cell, each labelled so there is no
+         confusion which is which (Hamed, 26 Dec): Gregorian day
+         and month with «م», Hijri day and month with «هـ» */
+      '<span class="cd-g"><b>' + ar(d.getDate()) + '</b><span>' + GREG_MONTHS[d.getMonth()] + '&nbsp;م</span></span>' +
+      '<span class="cd-h">' + (h ? '<b>' + ar(h.d) + '</b><span>' + HIJRI_MONTHS[h.m - 1] + "&nbsp;هـ</span>" : "") + '</span>' +
       (occ ? '<span class="cd-occ">' + occ + '</span>' : '') +
       '</button>';
   }
