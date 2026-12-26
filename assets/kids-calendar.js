@@ -41,6 +41,43 @@ function awardAyah(surah, idx){
 function awardDone(key){
   if(!stars.done[key]){ stars.done[key] = true; save("kidsStars", stars); }
 }
+function resetStars(){
+  stars = {ayah:{}, done:{}};
+  save("kidsStars", stars);
+}
+function closeResetConfirm(){
+  var wrap = $id("kidsResetWrap");
+  if(wrap) wrap.remove();
+  document.removeEventListener("keydown", resetConfirmKeys);
+}
+function resetConfirmKeys(e){
+  if(e.key === "Escape") closeResetConfirm();
+}
+function confirmResetStars(){
+  closeResetConfirm();
+  var wrap = document.createElement("div");
+  wrap.className = "kids-reset-wrap";
+  wrap.id = "kidsResetWrap";
+  wrap.innerHTML = '<div class="kids-reset-bg" data-kids-reset-cancel></div>' +
+    '<div class="kids-reset-card" role="dialog" aria-modal="true" aria-labelledby="kidsResetTitle">' +
+    '<div class="kids-reset-star">' + STAR + '</div>' +
+    '<h3 id="kidsResetTitle">تبدأ من الأول؟</h3>' +
+    '<p>النجوم وتقدم الحفظ هيتمسحوا كلهم، وهنبدأ من جديد.</p>' +
+    '<div class="kids-reset-actions">' +
+    '<button class="kids-btn primary" type="button" id="kidsResetYes">أيوه، ابدأ من الأول</button>' +
+    '<button class="kids-btn" type="button" id="kidsResetNo">لا، خلي نجومي</button>' +
+    '</div></div>';
+  document.body.appendChild(wrap);
+  wrap.querySelector("[data-kids-reset-cancel]").addEventListener("click", closeResetConfirm);
+  $id("kidsResetNo").addEventListener("click", closeResetConfirm);
+  $id("kidsResetYes").addEventListener("click", function(){
+    resetStars();
+    closeResetConfirm();
+    kidsHome();
+  });
+  document.addEventListener("keydown", resetConfirmKeys);
+  $id("kidsResetNo").focus();
+}
 
 var KIDS_CARDS = [
   {id:"hifz", title:"حفظ القرآن", sub:"قصار السور آية آية",
@@ -64,13 +101,17 @@ function kidsHome(){
   var html = '<div class="kids-stars"><span class="ks-star">' + STAR + '</span>' +
     '<b>نجومي: ' + ar(total) + '</b>' +
     '<span style="color:var(--muted);font-weight:800">كل ما تحفظ آية أو تخلص خطوة تاخد نجمة</span>' +
-    '<span class="ks-row">' + row + '</span></div><div class="kids-grid">';
+    '<span class="ks-row">' + row + '</span>' +
+    '<button class="kids-reset-btn" type="button" id="kidsResetBtn"' +
+    (total === 0 ? ' disabled' : '') + '>ابدأ من الأول</button></div><div class="kids-grid">';
   KIDS_CARDS.forEach(function(c){
     html += '<button class="kids-card" type="button" data-kids="' + c.id + '">' + c.art +
       '<b>' + c.title + '</b><span>' + c.sub + '</span></button>';
   });
   html += '</div>';
   kidsView.innerHTML = html;
+  var resetBtn = $id("kidsResetBtn");
+  if(resetBtn) resetBtn.addEventListener("click", confirmResetStars);
   kidsView.querySelectorAll("[data-kids]").forEach(function(b){
     b.addEventListener("click", function(){
       var id = b.getAttribute("data-kids");
