@@ -1,0 +1,14 @@
+{
+  "name": "متاب | صلاة وقرآن وأذكار",
+  "short_name": "متاب",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf3e7",
+  "theme_color": "#faf3e7",
+  "icons": [
+    {"src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
