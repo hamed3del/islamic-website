@@ -5,7 +5,7 @@
    loads when there is net; the stored copy is only the offline
    fallback. Nasheed audio is cache-first. */
 var NASHEED_CACHE = "mataab-nasheed-v1";
-var SITE_CACHE = "mataab-site-v1";
+var SITE_CACHE = "mataab-site-v2";
 var NASHEED_URLS = [
   "https://archive.org/download/alkayedalhareth_gmail_Badr_201505/badr.mp3",
   "https://archive.org/download/afassy_qalby_sghir/qalby_sghir.mp3",
@@ -33,7 +33,19 @@ self.addEventListener("install", function(e){
     }).then(function(){ return self.skipWaiting(); })
   );
 });
-self.addEventListener("activate", function(e){ e.waitUntil(self.clients.claim()); });
+self.addEventListener("activate", function(e){
+  /* Drop older site-shell caches so a reopened site can never fall
+     back to a stale page (old section icons) when offline. Other
+     caches (nasheeds, downloads) are untouched. */
+  e.waitUntil(
+    caches.keys().then(function(names){
+      return Promise.all(names.map(function(name){
+        if(name.indexOf("mataab-site-") === 0 && name !== SITE_CACHE)
+          return caches.delete(name);
+      }));
+    }).then(function(){ return self.clients.claim(); })
+  );
+});
 
 function rangeResponse(response, range){
   return response.clone().arrayBuffer().then(function(buf){
