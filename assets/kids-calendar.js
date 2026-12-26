@@ -801,7 +801,9 @@ var KIDS_NASHEED = [
   {t:"لننطلق", by:"أحمد أبو خاطر",
    url:"https://archive.org/download/Islamic_Tape-760_uP_bY_mUSLEm/021-.mp3"},
   {t:"أمي", by:"أحمد أبو خاطر",
-   url:"https://archive.org/download/Islamic_Tape-760_uP_bY_mUSLEm/040-.mp3"}
+   url:"https://archive.org/download/Islamic_Tape-760_uP_bY_mUSLEm/040-.mp3"},
+  {t:"إلا صلاتي", by:"مشاري راشد العفاسي والأطفال",
+   url:"https://archive.org/download/Anachid-Afasy-Up-By-mUSLEm/ElaSalatyChildren-.mp3"}
 ];
 var nasheedCurrent = -1;
 function nasheedFmt(sec){
@@ -998,38 +1000,18 @@ var KIDS_ASMA = [
 ];
 function kidsAsma(){
   stopKidsAudio();
-  var learned = load("kidsAsma", []);
-  function render(){
-    var html = kidsBack("لأطفال متاب") +
-      '<h3 class="kids-h">أسماء الله الحسنى</h3>' +
-      '<p class="kids-new-sub">دوس على الاسم لما تحفظه، وكل ما تحفظ مجموعة تاخد نجمة. حفظت ' +
-      ar(learned.length) + ' من ' + ar(KIDS_ASMA.length) + ' اسم.</p>' +
-      '<div class="kids-asma-grid">';
-    KIDS_ASMA.forEach(function(a, i){
-      var on = learned.indexOf(i) !== -1;
-      html += '<button class="kids-asma' + (on ? " learned" : "") +
-        '" type="button" data-asma="' + i + '" aria-pressed="' + on + '">' +
-        '<span class="ka-num">' + ar(i + 1) + '</span>' +
-        (on ? '<span class="ka-check">' + STAR + '</span>' : '') +
-        '<b>' + a[0] + '</b><span class="ka-mean">' + a[1] + '</span></button>';
-    });
-    html += '</div>';
-    kidsView.innerHTML = html;
-    bindBack(kidsHome);
-    kidsView.querySelectorAll("[data-asma]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var i = +btn.getAttribute("data-asma");
-        var at = learned.indexOf(i);
-        if(at === -1) learned.push(i); else learned.splice(at, 1);
-        save("kidsAsma", learned);
-        [11,22,33,44,55,66,77,88,99].forEach(function(m){
-          if(learned.length >= m) awardDone("asma-" + m);
-        });
-        render();
-      });
-    });
-  }
-  render();
+  var html = kidsBack("لأطفال متاب") +
+    '<h3 class="kids-h">أسماء الله الحسنى</h3>' +
+    '<p class="kids-new-sub">أسماء الله الحسنى التسعة والتسعون ومعنى كل اسم ببساطة.</p>' +
+    '<div class="kids-asma-grid">';
+  KIDS_ASMA.forEach(function(a, i){
+    html += '<div class="kids-asma">' +
+      '<span class="ka-num">' + ar(i + 1) + '</span>' +
+      '<b>' + a[0] + '</b><span class="ka-mean">' + a[1] + '</span></div>';
+  });
+  html += '</div>';
+  kidsView.innerHTML = html;
+  bindBack(kidsHome);
 }
 
 /* ---------- قصص الأنبياء للأطفال ---------- */
@@ -1127,6 +1109,36 @@ var KIDS_QUIZ = [
 ["كام عدد أسماء الله الحسنى؟",["٩٠ اسم","٩٩ اسم","١٠٠ اسم"],1],
 ["من هو النبي اللي كلمه الله؟",["سيدنا موسى","سيدنا داود","سيدنا سليمان"],0]
 ];
+/* صوت الإجابة في اللعبة: نغمة فرحة طالعة للصح، ونغمة هادية
+   نازلة للغلط، متولدة في مكانها وقصيرة وهادية. */
+var kidsQuizCtx = null;
+function kidsQuizSound(right){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!kidsQuizCtx) kidsQuizCtx = new AC();
+    if(kidsQuizCtx.state === "suspended") kidsQuizCtx.resume();
+    var t = kidsQuizCtx.currentTime;
+    function tone(freq, at, dur, vol){
+      var o = kidsQuizCtx.createOscillator(), g = kidsQuizCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(freq, at);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(kidsQuizCtx.destination);
+      o.start(at); o.stop(at + dur + 0.05);
+    }
+    if(right){
+      tone(659.25, t, 0.3, 0.12);
+      tone(783.99, t + 0.11, 0.3, 0.12);
+      tone(1046.5, t + 0.22, 0.5, 0.13);
+    }else{
+      tone(329.63, t, 0.32, 0.1);
+      tone(261.63, t + 0.16, 0.45, 0.1);
+    }
+  }catch(e){}
+}
 function kidsQuiz(){
   stopKidsAudio();
   var i = 0, score = 0, answered = false;
@@ -1161,6 +1173,7 @@ function kidsQuiz(){
           else if(j === pick) b.classList.add("wrong");
         });
         var msg = $id("quizMsg");
+        kidsQuizSound(pick === right);
         if(pick === right){
           score++;
           awardDone("quiz-" + i);
