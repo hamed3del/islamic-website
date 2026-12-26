@@ -1684,3 +1684,132 @@ html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::after{
   html[data-theme] body .occasion-wrap .ramadan-card .rc-title{font-size:19.5px}
   html[data-theme] body .occasion-wrap .ramadan-card .rc-date b{font-size:17.5px}
 }
+
+/* ===== Occasion cards: full designs like Hamed's three images
+   (26 Dec) — dark night card, delicate gold frame + arabesque
+   corners, side pieces (lanterns / balloons / sheep + Kaaba),
+   ornate divider, dark countdown boxes with gold borders,
+   dua between flourishes. Stars are plain dots only. ===== */
+html[data-theme] body .occasion-wrap .ramadan-card,
+html[data-theme] body .occasion-wrap .ramadan-card.rc-fitr,
+html[data-theme] body .occasion-wrap .ramadan-card.rc-adha{
+  background:
+    radial-gradient(55% 65% at 50% -12%, rgba(255,214,140,.30), rgba(255,214,140,0) 62%),
+    radial-gradient(120% 120% at 50% 122%, rgba(122,74,140,.26), rgba(122,74,140,0) 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23e9c987' stroke-opacity='.05'%3E%3Cpath d='M28 2l26 26-26 26L2 28Z'/%3E%3Ccircle cx='28' cy='28' r='9'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(168deg,#2a2038 0%,#1e162e 52%,#140f22 100%);
+  border:1.5px solid rgba(233,201,135,.8);
+  box-shadow:inset 0 0 0 1px rgba(20,15,34,.9),
+    inset 0 0 42px rgba(0,0,0,.5),0 14px 34px rgba(10,6,20,.5);
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-frame{
+  border:1px solid rgba(233,201,135,.45);
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-corner{opacity:.85}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-title,
+html[data-theme] body .occasion-wrap .ramadan-card .rc-dua{
+  font-family:"Amiri Quran","Amiri","Naskh Arabic",serif;letter-spacing:0;
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-crescent svg{
+  width:32px;height:32px;filter:drop-shadow(0 0 10px rgba(255,214,140,.9));
+}
+html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-crescent svg{
+  width:58px;height:60px;
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-lantern svg{
+  filter:drop-shadow(0 0 12px rgba(255,205,120,.55));
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-dates{gap:20px}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-date{padding:0 20px}
+/* vertical arabesque beside the dates (fitr small, adha tall) */
+html[data-theme] body .occasion-wrap .ramadan-card.rc-fitr .rc-date::before,
+html[data-theme] body .occasion-wrap .ramadan-card.rc-fitr .rc-date::after,
+html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::before,
+html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::after{
+  content:"";position:absolute;top:50%;transform:translateY(-50%);
+  width:15px;height:46px;border-radius:0;background-color:transparent;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 48'%3E%3Cg fill='none' stroke='%23e9c987' stroke-width='1.5'%3E%3Cpath d='M8 2v44M8 10q-6 4 0 8t0 8q6 4 0 8'/%3E%3C/g%3E%3Ccircle cx='8' cy='24' r='2.4' fill='%23e9c987'/%3E%3Cpath d='M8 0l2.5 4L8 8 5.5 4Z' fill='%23e9c987'/%3E%3Cpath d='M8 40l2.5 4L8 48l-2.5-4Z' fill='%23e9c987'/%3E%3C/svg%3E");
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+  box-shadow:none;opacity:.9;
+}
+html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::before,
+html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::after{height:62px}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-date::before{inset-inline-start:0}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-date::after{inset-inline-end:0}
+/* ornate divider with centre arabesque, like the images */
+html[data-theme] body .occasion-wrap .ramadan-card .rc-duration{
+  margin-top:10px;padding-top:14px;
+  border-top:1px solid rgba(233,201,135,.5);
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-duration::before{
+  content:"";position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  width:96px;height:21px;border-radius:0;
+  background-color:#1e162e;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 21'%3E%3Cg fill='none' stroke='%23e9c987' stroke-width='1.5'%3E%3Cpath d='M4 10.5h26M66 10.5h26'/%3E%3Cpath d='M34 10.5q7-8 14 0t14 0M34 10.5q7 8 14 0t14 0'/%3E%3C/g%3E%3Ccircle cx='48' cy='10.5' r='2.6' fill='%23e9c987'/%3E%3Ccircle cx='30' cy='10.5' r='1.8' fill='%23e9c987'/%3E%3Ccircle cx='66' cy='10.5' r='1.8' fill='%23e9c987'/%3E%3C/svg%3E");
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+}
+/* dark countdown boxes, gold border, faint corner ornament */
+html[data-theme] body .occasion-wrap .ramadan-card .rc-boxes{gap:11px;margin-top:12px}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-box{
+  background:
+    radial-gradient(90% 130% at 50% -25%, rgba(255,230,180,.20), rgba(255,230,180,0) 58%),
+    linear-gradient(170deg,rgba(46,34,66,.96),rgba(26,19,42,.97));
+  clip-path:none;border:1.5px solid rgba(233,201,135,.85);
+  border-radius:18px;
+  box-shadow:inset 0 0 0 3px rgba(20,15,34,.65),
+    inset 0 0 0 4px rgba(233,201,135,.35),
+    inset 0 1px 0 rgba(255,248,226,.25),0 6px 14px rgba(0,0,0,.45);
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-box::before{
+  inset:4px;opacity:.55;
+  background:
+    radial-gradient(circle at 0 0, rgba(233,201,135,.35), transparent 34px),
+    radial-gradient(circle at 100% 0, rgba(233,201,135,.35), transparent 34px),
+    radial-gradient(circle at 0 100%, rgba(233,201,135,.35), transparent 34px),
+    radial-gradient(circle at 100% 100%, rgba(233,201,135,.35), transparent 34px);
+}
+/* dua between clear flourishes */
+html[data-theme] body .occasion-wrap .ramadan-card .rc-dua{
+  margin-top:12px;padding:10px 54px 2px;
+  border-top:1px solid rgba(233,201,135,.45);
+}
+html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::before,
+html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::after{
+  top:56%;width:46px;height:14px;opacity:.95;
+}
+@media (min-width:701px){
+  html[data-theme] body .occasion-wrap .ramadan-card{padding:22px 40px 18px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-lantern svg{width:72px;height:146px}
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-fitr .rc-lantern svg{width:78px;height:136px}
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-lantern svg{width:124px;height:112px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-crescent svg{width:38px;height:38px}
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-crescent svg{width:66px;height:68px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-title{font-size:35px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-dua{font-size:26px;padding-inline:76px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::before,
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::after{width:66px}
+}
+@media (max-width:520px){
+  html[data-theme] body .occasion-wrap .ramadan-card{padding:14px 14px 12px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-lantern svg{width:36px;height:74px}
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-fitr .rc-lantern svg{width:40px;height:70px}
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-lantern svg{width:62px;height:56px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-date{padding:0 13px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-dua{padding-inline:34px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::before,
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::after{width:28px}
+}
+
+@media (max-width:520px){
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-dua{
+    font-size:15.5px;padding-inline:26px;line-height:1.7;
+  }
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-date{padding:0 11px}
+  html[data-theme] body .occasion-wrap .ramadan-card .rc-date b{font-size:15px}
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-fitr .rc-date::before,
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-fitr .rc-date::after,
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::before,
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::after{
+    width:10px;height:34px;
+  }
+}

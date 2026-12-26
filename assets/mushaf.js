@@ -105,8 +105,13 @@ if(heroInner){
     '<circle cx="30" cy="117" r="3" fill="#e9c987"/></svg>';
   var khatamSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1l2.2 6.1L20 4.5l-2.6 5.7L24 12l-6.6 1.8L20 19.5l-5.8-2.6L12 23l-2.2-6.1L4 19.5l2.6-5.7L0 12l6.6-1.8L4 4.5l5.8 2.6Z" transform="scale(.92) translate(1,1)"/></svg>';
   var balloonSvg = function(color){
+    var gid = "rcBal" + color.replace(/[^a-z0-9]/gi, "");
     return '<svg viewBox="0 0 60 104" aria-hidden="true">' +
-      '<ellipse cx="30" cy="34" rx="21" ry="27" fill="' + color + '"/>' +
+      '<defs><radialGradient id="' + gid + '" cx=".35" cy=".3" r=".85">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity=".75"/>' +
+      '<stop offset=".35" stop-color="' + color + '"/>' +
+      '<stop offset="1" stop-color="' + color + '"/></radialGradient></defs>' +
+      '<ellipse cx="30" cy="34" rx="21" ry="27" fill="url(#' + gid + ')"/>' +
       '<g fill="none" stroke="rgba(246,223,174,.75)" stroke-width="1.6">' +
       '<path d="M14 22q16 10 32 0M12 40q18 11 36 0M30 8v52"/>' +
       '<circle cx="30" cy="32" r="6"/></g>' +
@@ -142,6 +147,8 @@ if(heroInner){
       '<circle cx="38" cy="42" r="1.8" fill="#4a3826"/><circle cx="46" cy="42" r="1.8" fill="#4a3826"/>' +
       '<path d="M39 50q3 2.5 6 0" fill="none" stroke="#4a3826" stroke-width="1.8" stroke-linecap="round"/>' +
       '<ellipse cx="35" cy="47" rx="3" ry="2" fill="#f0b8a0"/><ellipse cx="49" cy="47" rx="3" ry="2" fill="#f0b8a0"/>' +
+      '<g fill="#f2d7bd"><rect x="30" y="52" width="5" height="9" rx="2.4"/>' +
+      '<rect x="49" y="52" width="5" height="9" rx="2.4"/></g>' +
       '<path d="M42 56l-7-4v8ZM42 56l7-4v8Z" fill="#c9973f"/><circle cx="42" cy="56" r="2.6" fill="#a87c2e"/></svg>';
 var cornerSvg =
     '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' +
@@ -227,7 +234,7 @@ var cornerSvg =
      dua:"اللهم بلغنا رمضان", duaDuring:"تقبل الله صيامكم وقيامكم",
      left:lanternSvg, right:lanternSvg, mid:crescentSvg},
     {kind:"fitr", cls:"rc-fitr", name:"عيد الفطر",
-     dua:"تقبل الله منا ومنكم صالح الأعمال", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
+     dua:"عيد فطر مبارك، تقبل الله منا ومنكم صالح الأعمال", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:balloonSvg("#e8a07a"), right:balloonSvg("#1f9d74"), mid:crescentSvg},
     {kind:"adha", cls:"rc-adha", name:"عيد الأضحى",
      dua:"عيد أضحى مبارك، تقبل الله منا ومنكم", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
