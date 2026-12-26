@@ -1728,24 +1728,25 @@ html[data-theme] .qc-card.listen .qc-go{
    The tasbeeh stays beside them (sticky while scrolling) and the cards
    flow in two columns; hadith, ayah-search results and the reciter
    list likewise use the width instead of one long column. Mobile and
-   tablet keep the single column. */
+   tablet keep the single column.
+   Masonry (Hamed, 26 Dec): grid rows left big gaps under short cards,
+   so adhkar/duas/hadith use CSS columns instead — each card packs
+   directly under the one before it in its column, never splits across
+   columns, and reading runs down the right column then the next. */
 @media (min-width:1024px){
   .tasbeeh-layout{
     grid-template-columns:minmax(340px,380px) minmax(0,1fr);
     align-items:start;
   }
   .tasbeeh-card{position:sticky;top:92px}
-  #adhkarList{
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:12px;align-items:start;
+  #adhkarList,#hadithList{
+    column-count:2;column-gap:12px;
   }
-  #adhkarList .dhikr-item{margin-bottom:0}
-  #hadithList{
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:12px;align-items:start;
+  #adhkarList .dhikr-item,#hadithList .dhikr-item{
+    break-inside:avoid;-webkit-column-break-inside:avoid;
+    margin:0 0 12px;
   }
-  #hadithList .dhikr-item{margin-bottom:0}
-  #hadithList .loading{grid-column:1/-1}
+  #hadithList .loading{column-span:all}
   .search-results{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
     gap:12px;align-items:start;
@@ -1757,7 +1758,7 @@ html[data-theme] .qc-card.listen .qc-go{
   }
 }
 @media (min-width:1280px){
-  #hadithList{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #hadithList{column-count:3}
 }
 </style>
 </head>
