@@ -2512,3 +2512,103 @@ body .occasion-wrap .ramadan-card.rc-adha .rc-stars{display:none!important}
   }
   .listen-view .reciter-list .reciter-empty{column-span:all}
 }
+
+/* ===== Approved tilawa player (Hamed, 27 Dec) =====
+   Circular reciter photo with gold ring + heart, ornamental
+   divider, waveform progress with gold played part, and the
+   repeat / -10 / play / +10 controls spread like the preview.
+   The 10 stays centred inside its circle. */
+.player.player-approved{
+  position:relative;max-width:700px;margin:18px auto 22px;
+  padding:clamp(24px,4vw,38px) clamp(18px,4.5vw,42px) clamp(24px,4vw,36px);
+  border:1.5px solid #c79a45;border-radius:38px;color:#4a3517;
+  background:radial-gradient(circle at 50% 0,rgba(255,255,255,.72),transparent 42%),linear-gradient(160deg,#fffaf0,#f7ecd2 58%,#f3e4c3);
+  box-shadow:0 18px 42px rgba(122,84,20,.16),inset 0 0 0 1px rgba(255,255,255,.65);
+  overflow:hidden;
+}
+.player.player-approved::before{
+  content:"";position:absolute;inset:9px;border:1px solid rgba(183,132,48,.42);
+  border-radius:30px;pointer-events:none;
+}
+.player.player-approved .pl-photo-wrap{
+  position:relative;width:clamp(104px,24vw,146px);aspect-ratio:1;margin:2px auto 20px;
+}
+.player.player-approved .pl-photo{
+  width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;
+  border:3px solid #b9842f;background:#efe0bd;
+  box-shadow:0 0 0 4px #fff8e9,0 0 0 6px rgba(185,132,47,.72),0 14px 30px rgba(122,84,20,.24);
+}
+.player.player-approved .pl-photo-wrap.no-photo{display:none}
+.player.player-approved .pl-heart{
+  position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);
+  width:30px;height:30px;color:#b9842f;filter:drop-shadow(0 3px 4px rgba(122,84,20,.28));
+}
+.player.player-approved .pl-heart svg{width:100%;height:100%;fill:currentColor;display:block}
+.player.player-approved .pl-title{
+  color:#3f2d12;font-size:clamp(34px,6vw,46px);line-height:1.55;text-align:center;
+}
+.player.player-approved .pl-reciter{
+  color:#6d5327;font-size:clamp(20px,3.4vw,27px);font-weight:800;line-height:1.6;text-align:center;margin-top:4px;
+}
+.player.player-approved .pl-divider{
+  display:flex;align-items:center;justify-content:center;gap:14px;margin:10px auto 6px;max-width:430px;
+}
+.player.player-approved .pl-divider span{height:1.5px;flex:1;background:linear-gradient(90deg,transparent,#c79a45)}
+.player.player-approved .pl-divider span:last-child{background:linear-gradient(90deg,#c79a45,transparent)}
+.player.player-approved .pl-divider i{
+  width:11px;height:11px;flex:none;background:#b9842f;transform:rotate(45deg);
+  box-shadow:0 0 0 3px rgba(185,132,47,.14);
+}
+.player.player-approved .pl-bar{position:relative;margin:12px 0 4px;padding-top:2px}
+.player.player-approved .pl-wave{position:relative;height:58px;direction:ltr}
+.player.player-approved .pl-wave svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.player.player-approved .pl-wave-base{fill:#cdbb96}
+.player.player-approved .pl-wave-played{fill:#b9842f;clip-path:inset(0 calc(100% - var(--pl-progress,0%)) 0 0)}
+.player.player-approved input[type="range"]{
+  position:absolute;left:0;right:0;top:2px;width:100%;height:58px;margin:0;
+  appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;direction:ltr;z-index:2;
+}
+.player.player-approved input[type="range"]::-webkit-slider-runnable-track{height:58px;background:transparent}
+.player.player-approved input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:23px;height:23px;margin-top:17.5px;border-radius:50%;
+  background:#8a5a13;border:3px solid #fff8e9;box-shadow:0 2px 8px rgba(74,53,23,.38),0 0 0 1.5px #b9842f;
+}
+.player.player-approved input[type="range"]::-moz-range-track{height:58px;background:transparent}
+.player.player-approved input[type="range"]::-moz-range-thumb{
+  width:17px;height:17px;border-radius:50%;background:#8a5a13;border:3px solid #fff8e9;
+  box-shadow:0 2px 8px rgba(74,53,23,.38),0 0 0 1.5px #b9842f;
+}
+.player.player-approved .pl-times{
+  display:flex;justify-content:space-between;direction:ltr;color:#5d451d;
+  font-size:clamp(17px,2.6vw,21px);font-weight:900;line-height:1.4;margin-top:2px;
+}
+.player.player-approved .pl-controls{
+  display:flex;align-items:center;justify-content:space-between;direction:ltr;
+  gap:clamp(8px,3vw,30px);max-width:690px;margin:16px auto 0;
+}
+.player.player-approved .pl-btn{
+  width:clamp(58px,13vw,78px);height:clamp(58px,13vw,78px);flex:none;border-radius:50%;
+  display:grid;place-items:center;position:relative;cursor:pointer;color:#9a6a1d;
+  border:1.5px solid #c79a45;background:linear-gradient(160deg,#fffdf7,#f8edd4);
+  box-shadow:0 8px 20px rgba(122,84,20,.14);
+}
+.player.player-approved .pl-btn svg{width:clamp(30px,6vw,38px);height:clamp(30px,6vw,38px)}
+.player.player-approved .pl-btn.pl-skip svg{width:clamp(40px,8vw,50px);height:clamp(40px,8vw,50px)}
+.player.player-approved .pl-btn.pl-skip small{
+  position:absolute;inset:0;display:grid;place-items:center;padding-top:7px;
+  font-size:clamp(13px,2.6vw,16px);font-weight:900;line-height:1;pointer-events:none;
+}
+.player.player-approved .pl-btn.main{
+  width:clamp(82px,18vw,104px);height:clamp(82px,18vw,104px);color:#fff8ea;border-color:#8a5a13;
+  background:radial-gradient(circle at 35% 28%,#d8a84f,#a87320 58%,#7c4d0d);
+  box-shadow:0 16px 34px rgba(122,84,20,.34),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.player.player-approved .pl-btn.main svg{width:clamp(38px,7vw,48px);height:clamp(38px,7vw,48px)}
+.player.player-approved .pl-btn[aria-pressed="true"]{background:linear-gradient(160deg,#c58a2d,#8a5a13);color:#fff8ea}
+.player.player-approved .pl-btn:active{transform:scale(.95)}
+@media (max-width:420px){
+  .player.player-approved{border-radius:32px;margin-inline:0}
+  .player.player-approved::before{inset:7px;border-radius:26px}
+  .player.player-approved .pl-controls{gap:7px}
+}
+
