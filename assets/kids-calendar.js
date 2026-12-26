@@ -90,7 +90,11 @@ var KIDS_CARDS = [
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="kBead" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".55" stop-color="#e8a33d"/><stop offset="1" stop-color="#a86414"/></radialGradient></defs><g fill="url(#kBead)" stroke="#8a5410" stroke-width="1.2">' +
      (function(){ var s=""; for(var i=0;i<12;i++){ var a=i/12*Math.PI*2-Math.PI/2;
        s+='<circle cx="'+(48+Math.cos(a)*31).toFixed(1)+'" cy="'+(42+Math.sin(a)*31).toFixed(1)+'" r="7.2"/>'; } return s; })() +
-     '</g><path d="M48 73v6" stroke="#8a5410" stroke-width="3"/><path d="M39 90c1.6-6 4.8-9.2 9-10 4.2.8 7.4 4 9 10-3-1.8-6-2.6-9-2.6s-6 .8-9 2.6Z" fill="#c0392b"/><circle cx="48" cy="79.2" r="4.4" fill="url(#kBead)" stroke="#8a5410" stroke-width="1.2"/></svg>'}
+     '</g><path d="M48 73v6" stroke="#8a5410" stroke-width="3"/><path d="M39 90c1.6-6 4.8-9.2 9-10 4.2.8 7.4 4 9 10-3-1.8-6-2.6-9-2.6s-6 .8-9 2.6Z" fill="#c0392b"/><circle cx="48" cy="79.2" r="4.4" fill="url(#kBead)" stroke="#8a5410" stroke-width="1.2"/></svg>'},
+  {id:"arkan", title:"أركان الإسلام", sub:"خمسة أركان",
+   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><g><rect x="10" y="30" width="11" height="46" rx="4" fill="#2fae8f"/><rect x="27" y="22" width="11" height="54" rx="4" fill="#f4b942"/><rect x="44" y="14" width="11" height="62" rx="4" fill="#c94f3d"/><rect x="61" y="22" width="11" height="54" rx="4" fill="#2b8fc7"/><rect x="78" y="30" width="11" height="46" rx="4" fill="#8e6cc8"/><rect x="6" y="76" width="84" height="8" rx="4" fill="#7a4a21"/></g></svg>'},
+  {id:"duas", title:"أدعية الأطفال", sub:"تسع بطاقات",
+   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M30 62a14 14 0 0 1-2-27.8A20 20 0 0 1 66 26a16 16 0 0 1 6 31.4A13 13 0 0 1 64 82H36a14 14 0 0 1-6-20Z" fill="#c9b8e8"/><path d="M48 66c-7-5-10-9.4-10-14 0-4 3-7 6.5-7 2 0 3.5 1 4.5 2.5 1-1.5 2.5-2.5 4.5-2.5C57 45 60 48 60 52c0 4.6-3 9-10 14l-2 1.4Z" fill="#c94f3d" transform="translate(-1,4)"/><path d="M76 14l2 4.2 4.6.6-3.4 3.2.9 4.6-4.1-2.2-4.1 2.2.9-4.6-3.4-3.2 4.6-.6Z" fill="#f4b942"/></svg>'}
 ];
 
 function kidsHome(){
@@ -118,6 +122,8 @@ function kidsHome(){
       if(id === "hifz") kidsSurahList();
       else if(id === "wudu") kidsSteps(WUDU_STEPS, "الوضوء", "wudu");
       else if(id === "salah") kidsSteps(SALAH_STEPS, "الصلاة", "salah");
+      else if(id === "arkan") kidsSteps(ARKAN_STEPS, "أركان الإسلام", "arkan");
+      else if(id === "duas") kidsDuas();
       else kidsAdhkar();
     });
   });
@@ -494,6 +500,84 @@ var SALAH_STEPS = [
    after:"وبعدين سلم يمين ويسار وقول: السلام عليكم ورحمة الله.",
    art:figure("sit")}
 ];
+
+/* Drawings from the posters Hamed sent (26 Dec 2026), cropped clean
+   in assets/kids-art.js: boy and girl prayer steps with a saved
+   ولد/بنت choice, and boy wudu steps. */
+function photoArt(who, pose){
+  var src = window.KIDS_ART && KIDS_ART[who] && KIDS_ART[who][pose];
+  if(!src) return "";
+  return '<img class="kstep-art kstep-photo" src="' + src + '" alt="" aria-hidden="true">';
+}
+var salahWho = load("kidsSalahWho", "boy");
+if(salahWho !== "girl") salahWho = "boy";
+var SALAH_POSES = ["count","takbir","fatiha","fatiha","ruku","rise","sujud","tashahhud","salam"];
+SALAH_STEPS.forEach(function(step, idx){
+  step.pose = SALAH_POSES[idx];
+  if(idx === 3) step.poseGirl = "surah";
+});
+var WUDU_POSES = ["hands","mouth","nose","face","arms","head","feet"];
+WUDU_STEPS.forEach(function(step, idx){
+  var art = photoArt("wudu", WUDU_POSES[idx]);
+  if(art) step.art = art;
+});
+function arkanArt(inner){
+  return '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true">' +
+    '<circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + inner + '</svg>';
+}
+var ARKAN_STEPS = [
+  {t:"الشهادتان", p:"أول ركن: نقول من قلبنا إن مفيش إله إلا الله، وإن سيدنا محمد رسول الله.",
+   say:["أشهد أن لا إله إلا الله","وأشهد أن محمدًا رسول الله"],
+   art:arkanArt('<path d="M122 34a46 46 0 1 0 34 74 54 54 0 0 1-34-74Z" fill="#f4b942"/><path d="M138 52l4.6 9.4 10.4 1.4-7.6 7.2 1.9 10.2-9.3-5-9.3 5 1.9-10.2-7.6-7.2 10.4-1.4Z" fill="#e8a33d"/><path d="M72 128c-14-10-20-19-20-28 0-8 6-14 13-14 4 0 7 2 9 5 2-3 5-5 9-5 7 0 13 6 13 14 0 9-6 18-20 28l-2 1.6Z" fill="#c94f3d" transform="translate(18,-6)"/>')},
+  {t:"إقام الصلاة", p:"تاني ركن: نصلي الصلوات الخمس كل يوم، الفجر والظهر والعصر والمغرب والعشاء.",
+   say:["الفجر","الظهر","العصر","المغرب","العشاء"],
+   art:arkanArt('<rect x="42" y="86" width="116" height="52" rx="8" fill="#fdf3dd"/><path d="M100 30c3 16 24 21 24 40H76c0-19 21-24 24-40Z" fill="#2fae8f"/><path d="M108 20a10 10 0 1 0 6 17 12 12 0 1 1-6-17Z" fill="#f4b942"/><rect x="30" y="62" width="12" height="76" rx="4" fill="#0d6e5c"/><path d="M36 42l7 20H29Z" fill="#f4b942"/><rect x="158" y="62" width="12" height="76" rx="4" fill="#0d6e5c"/><path d="M164 42l7 20h-14Z" fill="#f4b942"/><path d="M100 100c8 6 12 11 12 19v19H88v-19c0-8 4-13 12-19Z" fill="#7a4a21"/><rect x="42" y="86" width="116" height="10" fill="#f4b942"/>')},
+  {t:"إيتاء الزكاة", p:"تالت ركن: اللي عنده فلوس كتير يدي جزء منها للفقراء والمحتاجين، عشان نساعد بعض.",
+   art:arkanArt('<rect x="52" y="92" width="96" height="48" rx="10" fill="#2fae8f"/><rect x="52" y="92" width="96" height="14" rx="7" fill="#0d6e5c"/><rect x="84" y="97" width="32" height="5" rx="2.5" fill="#083f31"/><circle cx="100" cy="66" r="24" fill="#f4b942" stroke="#c47f1d" stroke-width="4"/><path d="M100 52l4.2 8.6 9.5 1.3-6.9 6.6 1.7 9.4-8.5-4.6-8.5 4.6 1.7-9.4-6.9-6.6 9.5-1.3Z" fill="#fff3cf"/><path d="M64 140c-8-6-12-11-12-17 0-5 4-9 8-9 3 0 5 1 6 3 1-2 3-3 6-3 4 0 8 4 8 9 0 6-4 11-12 17l-2 1.4Z" fill="#c94f3d" transform="translate(66,-2)"/>')},
+  {t:"صوم رمضان", p:"رابع ركن: في شهر رمضان نصوم من الفجر للمغرب، ما ناكلش وما نشربش، ونتعلم الصبر.",
+   art:arkanArt('<path d="M118 26a52 52 0 1 0 38 84 62 62 0 0 1-38-84Z" fill="#f4b942"/><path d="M142 44l4.6 9.4 10.4 1.4-7.6 7.2 1.9 10.2-9.3-5-9.3 5 1.9-10.2-7.6-7.2 10.4-1.4Z" fill="#e8a33d"/><g><rect x="82" y="96" width="36" height="44" rx="8" fill="#c94f3d"/><rect x="90" y="106" width="20" height="24" rx="6" fill="#ffe9b8"/><path d="M100 96V84M86 84h28" stroke="#7a4a21" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="118" r="6" fill="#f4b942"/></g>')},
+  {t:"حج البيت", p:"خامس ركن: اللي يقدر يسافر يروح يحج بيت الله الحرام في مكة، مرة واحدة في العمر.",
+   say:["حج البيت لمن استطاع إليه سبيلا"],
+   art:arkanArt('<path d="M58 58 100 40l42 18v78H58Z" fill="#2b2b30"/><path d="M58 58 100 76l42-18-42-18Z" fill="#3a3a41"/><path d="M58 74l42 18 42-18v14l-42 18-42-18Z" fill="#f4b942"/><rect x="88" y="104" width="24" height="32" rx="3" fill="#c47f1d"/><ellipse cx="100" cy="146" rx="62" ry="9" fill="#e8dcc0"/>')}
+];
+
+/* ---------- أدعية الأطفال ----------
+   Nine dua cards from the poster Hamed sent (26 Dec 2026), same
+   duas and cute motifs: cloud, crescent, teddy, house, book,
+   balloon and heart. Ordinary five-point stars only. */
+function duaMotif(kind){
+  var cloud = '<path d="M18 34a9 9 0 0 1-1-17.8A13 13 0 0 1 42 13a10 10 0 0 1 4 19.6A8.5 8.5 0 0 1 40 46H24a9 9 0 0 1-6-12Z" fill="#c9b8e8"/>';
+  var heart = '<path d="M32 44c-9-6.4-13-12-13-18 0-5 3.8-9 8.4-9 2.6 0 4.5 1.3 5.8 3.2 1.3-1.9 3.2-3.2 5.8-3.2C43.6 17 47.4 21 47.4 26c0 6-4 11.6-13 18l-2.4 1.8Z" fill="#b79ce0" transform="translate(-1.2,2)"/>';
+  var star = '<path d="M32 8l5.4 11 12.1 1.6-8.8 8.4 2.2 12L32 35.4 21.1 41l2.2-12-8.8-8.4 12.1-1.6Z" fill="#f4d35e" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><circle cx="27" cy="24" r="1.8" fill="#7a5a1e"/><circle cx="37" cy="24" r="1.8" fill="#7a5a1e"/><path d="M27 30c3 2.4 7 2.4 10 0" fill="none" stroke="#7a5a1e" stroke-width="2" stroke-linecap="round"/>';
+  var moon = '<path d="M42 10a22 22 0 1 0 12 36A26 26 0 0 1 42 10Z" fill="#f4d35e"/><path d="M50 12l2 4.2 4.6.6-3.4 3.2.9 4.6-4.1-2.2-4.1 2.2.9-4.6-3.4-3.2 4.6-.6Z" fill="#e8a33d"/>';
+  var teddy = '<circle cx="20" cy="16" r="7" fill="#c89b6d"/><circle cx="44" cy="16" r="7" fill="#c89b6d"/><circle cx="20" cy="16" r="3.4" fill="#e8c39a"/><circle cx="44" cy="16" r="3.4" fill="#e8c39a"/><ellipse cx="32" cy="40" rx="15" ry="13" fill="#c89b6d"/><circle cx="32" cy="27" r="13" fill="#d9ab7c"/><ellipse cx="32" cy="31" rx="6" ry="4.6" fill="#f2ddc0"/><circle cx="27" cy="25" r="1.9" fill="#4a3220"/><circle cx="37" cy="25" r="1.9" fill="#4a3220"/><ellipse cx="32" cy="29.4" rx="2.4" ry="1.7" fill="#4a3220"/><path d="M32 31v2.4M32 33.4c-1.6 1.6-4 1.8-5.6.6M32 33.4c1.6 1.6 4 1.8 5.6.6" stroke="#4a3220" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M24 42l8 4 8-4-2.4 7h-11Z" fill="#b79ce0"/>';
+  var house = '<path d="M12 32 32 14l20 18" fill="none" stroke="#8e6cc8" stroke-width="6" stroke-linecap="round"/><rect x="18" y="30" width="28" height="22" rx="3" fill="#fdf6ec"/><path d="M27 52V42a5 5 0 0 1 10 0v10Z" fill="#b07a4a"/><circle cx="32" cy="34" r="3.4" fill="#f4d35e"/>';
+  var book = '<path d="M32 20c-6-4.4-14-5.4-20-4v30c6-1.4 14-.4 20 4 6-4.4 14-5.4 20-4V16c-6-1.4-14-.4-20 4Z" fill="#fdf6ec" stroke="#b79ce0" stroke-width="2.4"/><path d="M32 20v30" stroke="#b79ce0" stroke-width="2.4"/>' + heart.replace('translate(-1.2,2)','translate(-1.2,-8) scale(.82) translate(7,4)');
+  var balloon = '<ellipse cx="32" cy="24" rx="16" ry="19" fill="#c9b8e8"/><path d="M20 12c4 8 4 18 0 27M44 12c-4 8-4 18 0 27" fill="none" stroke="#a98fd4" stroke-width="2.4"/><path d="M28 44h8l-4 6Z" fill="#8e6cc8"/><path d="M32 50c-3 3 3 5 0 8" fill="none" stroke="#8e6cc8" stroke-width="2.2" stroke-linecap="round"/>';
+  var art = {cloud:cloud, heart:heart, star:star, moon:moon, teddy:teddy, house:house, book:book, balloon:balloon}[kind] || cloud;
+  return '<svg viewBox="0 0 64 60" aria-hidden="true">' + art + '</svg>';
+}
+var KIDS_DUAS = [
+  {t:"دعاء الأكل", motif:"teddy", p:"بسم الله، اللهم بارك لنا فيما رزقتنا، وقنا عذاب النار."},
+  {t:"دعاء النوم", motif:"moon", p:"باسمك اللهم أموت وأحيا، اللهم اغفر لي وارحمني، وأنت خير الراحمين."},
+  {t:"دعاء الصباح", motif:"cloud", p:"اللهم إني أسألك علمًا نافعًا، ورزقًا طيبًا، وعملًا متقبلًا."},
+  {t:"دعاء الاستيقاظ", motif:"cloud", p:"الحمد لله الذي أحيانا بعد ما أماتنا، وإليه النشور."},
+  {t:"دعاء التوفيق", motif:"book", p:"اللهم لا سهل إلا ما جعلته سهلًا، وأنت تجعل الحزن إذا شئت سهلًا."},
+  {t:"دعاء الخروج من المنزل", motif:"house", p:"بسم الله، توكلت على الله، لا حول ولا قوة إلا بالله."},
+  {t:"دعاء الوالدين", motif:"heart", p:"اللهم ارحم والديّ، وارزقهما الصحة والعافية، واجعلني بارًا بهما."},
+  {t:"دعاء الحفظ", motif:"heart", p:"اللهم احفظني بحفظك، وارعني بعينك التي لا تنام."},
+  {t:"دعاء السفر", motif:"balloon", p:"سبحان الذي سخر لنا هذا وما كنا له مقرنين، وإنا إلى ربنا لمنقلبون."}
+];
+function kidsDuas(){
+  stopKidsAudio();
+  var html = kidsBack("لأطفال متاب") + '<h3 class="kids-h">أدعية الأطفال</h3><div class="kids-duas-grid">';
+  KIDS_DUAS.forEach(function(d){
+    html += '<div class="kids-dua-card">' + duaMotif(d.motif) + '<b>' + d.t + '</b><p>' + d.p + '</p></div>';
+  });
+  html += '</div>';
+  kidsView.innerHTML = html;
+  bindBack(kidsHome);
+}
 function kidsSteps(steps, title, key){
   stopKidsAudio();
   var i = 0;
@@ -501,9 +585,17 @@ function kidsSteps(steps, title, key){
     var s = steps[i], dots = "", say = "";
     for(var j = 0; j < steps.length; j++) dots += '<i class="' + (j === i ? "on" : (j < i ? "done" : "")) + '"></i>';
     if(s.say) say = '<div class="kstep-say">' + s.say.map(function(line){ return '<span>' + line + '</span>'; }).join("") + '</div>';
-    kidsView.innerHTML = kidsBack("لأطفال متاب") + '<h3 class="kids-h">' + title + '</h3>' +
+    var art = s.art, whoToggle = "";
+    if(key === "salah"){
+      var pose = (salahWho === "girl" && s.poseGirl) ? s.poseGirl : s.pose;
+      art = photoArt(salahWho, pose) || s.art;
+      whoToggle = '<div class="kids-who" role="group" aria-label="رسوم الولد ولا البنت">' +
+        '<button type="button" data-who="boy" aria-pressed="' + (salahWho === "boy") + '">ولد</button>' +
+        '<button type="button" data-who="girl" aria-pressed="' + (salahWho === "girl") + '">بنت</button></div>';
+    }
+    kidsView.innerHTML = kidsBack("لأطفال متاب") + '<h3 class="kids-h">' + title + '</h3>' + whoToggle +
       '<div class="kids-step"><span class="kstep-num">خطوة ' + ar(i + 1) + ' من ' + ar(steps.length) + '</span>' +
-      s.art + '<h3>' + s.t + '</h3><p>' + s.p + '</p>' + say +
+      art + '<h3>' + s.t + '</h3><p>' + s.p + '</p>' + say +
       (s.after ? '<p class="kstep-after">' + s.after + '</p>' : '') +
       '<div class="kids-dots">' + dots + '</div>' +
       '<div class="kids-step-nav">' +
@@ -513,6 +605,13 @@ function kidsSteps(steps, title, key){
         : '<button class="kids-btn primary" type="button" id="kNext">خلصت</button>') +
       '</div></div>';
     bindBack(kidsHome);
+    kidsView.querySelectorAll("[data-who]").forEach(function(b){
+      b.addEventListener("click", function(){
+        salahWho = b.getAttribute("data-who");
+        save("kidsSalahWho", salahWho);
+        render();
+      });
+    });
     var prev = $id("kPrev");
     if(prev) prev.addEventListener("click", function(){ if(i > 0){ i--; render(); } });
     $id("kNext").addEventListener("click", function(){
