@@ -131,7 +131,9 @@ function bindBack(fn){
 }
 
 /* ---------- حفظ قصار السور ---------- */
-var KIDS_SURAHS = [1, 112, 113, 114, 108, 103, 110, 106];
+/* Twelve short surahs for an easy start (Hamed, 26 Dec): the first
+   eight, then Ash-Sharh, Al-Qadr, Al-Fil and Al-Ma'un. Not Juz Amma. */
+var KIDS_SURAHS = [1, 112, 113, 114, 108, 103, 110, 106, 94, 97, 105, 107];
 var BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ";
 function surahData(n){
   if(!window.QURAN_DATA) return null;
