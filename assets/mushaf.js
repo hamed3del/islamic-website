@@ -206,8 +206,8 @@ var cornerSvg =
                    "يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   var DAYS_AR = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   function dateTxt(d){ return DAYS_AR[d.getDay()] + " " + arN(d.getDate()) + " " + MONTHS_AR[d.getMonth()]; }
-  function occasionState(kind){
-    var today = new Date(); today.setHours(0,0,0,0);
+  function occasionState(kind, at){
+    var today = at ? new Date(at) : new Date(); today.setHours(0,0,0,0);
     var years = Object.keys(OCC_DATES[kind]).map(Number).sort(function(a,b){ return a-b; });
     for(var i = 0; i < years.length; i++){
       var y = years[i], start = OCC_DATES[kind][y];
@@ -444,6 +444,69 @@ var cornerSvg =
   track.insertBefore(lastClone, track.children[0]);
   heroInner.appendChild(wrap);
   OCCASIONS.forEach(renderOccasion);
+  /* Ramadan interface (Hamed, approved preview 2): deep purple
+     night + gold, original lanterns only, small crescent, a
+     twinkling string of lights and the banner. It turns on only
+     during Ramadan — the very same occasionState dates the cards
+     use, so the interface and the card can never disagree — and
+     turns itself off when Eid comes. Outside Ramadan the banner
+     and lights stay display:none and the site is unchanged. */
+  var ramadanBanner = document.createElement("div");
+  ramadanBanner.className = "ramadan-banner";
+  ramadanBanner.setAttribute("role", "status");
+  ramadanBanner.innerHTML =
+    '<p class="rb-title">رمضان مبارك</p>' +
+    '<p class="rb-sub"></p>';
+  heroInner.insertBefore(ramadanBanner, wrap);
+  var ramadanLights = document.createElement("div");
+  ramadanLights.className = "ramadan-lights";
+  ramadanLights.setAttribute("aria-hidden", "true");
+  (function buildLights(){
+    var W = 1200, seg = 6, sw = W / seg, d = "", bulbs = "";
+    for(var s = 0; s < seg; s++){
+      var x0 = s * sw, x1 = x0 + sw, sag = 34;
+      d += (s === 0 ? "M" + x0 + ",6" : "") +
+           " Q" + (x0 + sw / 2) + "," + (6 + sag * 2) + " " + x1 + ",6";
+      for(var i = 1; i <= 4; i++){
+        var t = i / 5, x = x0 + sw * t;
+        var y = (1-t)*(1-t)*6 + 2*(1-t)*t*(6+sag*2) + t*t*6; /* on the sag curve */
+        var delay = ((s * 4 + i) % 9) * 0.37;
+        var dur = 2.4 + ((s * 4 + i) % 5) * 0.35;
+        bulbs += '<circle class="rl-bulb" cx="' + x.toFixed(1) +
+          '" cy="' + (y + 5).toFixed(1) + '" r="3.4" style="animation-delay:' +
+          delay.toFixed(2) + 's;animation-duration:' + dur.toFixed(2) + 's"/>';
+      }
+    }
+    var crescents = "";
+    [0.16, 0.5, 0.84].forEach(function(f){
+      var x = W * f, y = 30;
+      crescents += '<path class="rl-crescent" transform="translate(' + x +
+        ',' + y + ') scale(.62)" d="M8,-9a10,10 0 1 0 5,17A12,12 0 0 1 8,-9Z"/>';
+    });
+    ramadanLights.innerHTML =
+      '<svg viewBox="0 0 ' + W + ' 72" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="rl-wire" d="' + d + '"/>' + bulbs + crescents + '</svg>';
+  })();
+  var heroEl = document.querySelector("header.hero");
+  if(heroEl) heroEl.appendChild(ramadanLights);
+  function applyRamadanUi(){
+    var st = occasionState("ramadan");
+    var on = !!(st && st.during);
+    document.body.classList.toggle("ramadan-ui", on);
+    if(on){
+      ramadanBanner.querySelector(".rb-sub").textContent =
+        "اليوم " + arN(st.day) + " من رمضان · تقبل الله صيامكم وقيامكم";
+    }
+    return on;
+  }
+  /* Read-only, for local date testing from the console; nothing
+     shows to a visitor outside Ramadan. */
+  window.__mataabRamadanState = function(iso){
+    return occasionState("ramadan", iso ? new Date(iso) : undefined);
+  };
+  applyRamadanUi();
+  setInterval(applyRamadanUi, 60000);
+
   /* beta-6: background shapes must not sit behind the top of home
      (living sky / next prayer / occasion cards); they start below
      the occasion cards and continue downward. Off home the layer is
@@ -607,6 +670,7 @@ var cornerSvg =
         o.state = occasionState(o.kind);
         renderOccasion(o);
       });
+      applyRamadanUi();
     }
     OCCASIONS.forEach(function(o, i){
       var st = o.state; if(!st) return;
@@ -1143,8 +1207,8 @@ if(surahBrowser){
         shown++;
         html += '<button class="md-item md-ayah" type="button" data-surah="' + s.n +
           '" data-ayah="' + (ai + 1) + '">' +
-          '<span class="md-ayah-text">' + highlightSearchText(ayahText(s, ai + 1), nq) + '</span>' +
-          '<span class="md-meta">' + esc(ayahRef(s, ai + 1)) + '</span></button>';
+          '<span class="md-meta">' + esc(ayahRef(s, ai + 1)) + '</span>' +
+          '<span class="md-ayah-text">' + highlightSearchText(ayahText(s, ai + 1), nq) + '</span></button>';
       }
     }
     $("mdList").innerHTML = html || '<div class="md-empty">مفيش آية مطابقة لبحثك</div>';
@@ -1317,8 +1381,12 @@ if(surahBrowser){
     if(tab && tab.getAttribute("aria-selected") !== "true") tab.click();
     if(typeof setQuranMode === "function" && quranMode !== "read")
       setQuranMode("read");
+    /* Land on the mushaf search/list itself (search boxes + surah
+       list), clear of the sticky tabs — not the top of the page. */
     requestAnimationFrame(function(){
-      ($("surahArea") || surahBrowser).scrollIntoView({block:"start", behavior:"auto"});
+      requestAnimationFrame(function(){
+        surahBrowser.scrollIntoView({block:"start", behavior:"auto"});
+      });
     });
   }
   /* return-to-bookmark: the «أكمل من حيث توقفت» card opens the
@@ -3583,7 +3651,7 @@ if(surahBrowser){
         if(webDlActive === active) webDlActive = null;
         row.classList.remove("downloading");
         btn.innerHTML = DL_ICON;
-        state.textContent = "اسمع السورة بصوته، أو حمّل القرآن كله بصوته من علامة التحميل";
+        state.textContent = "حمّل القرآن كله بصوته من علامة التحميل";
         bar.style.width = "0%";
         return;
       }
@@ -3618,7 +3686,7 @@ if(surahBrowser){
             '<button class="pl-btn main" type="button" id="plPlay" aria-label="تشغيل أو إيقاف">' + PLAY_ICON + '</button>' +
             '<button class="pl-btn pl-skip" type="button" id="plFwd10" aria-label="تقديم ١٠ ثواني">' + FWD_ICON + '<small>10</small></button>' +
           '</div></div>' +
-        '<div class="sheet-ref" style="margin:4px 0 10px">اختر الشيخ واسمع السورة بصوته</div>' +
+        '<div class="sheet-ref" style="margin:4px 0 10px">اختر الشيخ</div>' +
         '<div class="reciter-search"><span class="rs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.6 15.6 4.6 4.6"/></svg></span>' +
         '<input type="search" id="reciterSearch" placeholder="ابحث عن شيخ بالاسم…" aria-label="بحث عن شيخ"></div>' +
         '<div class="reciter-list" id="reciterList">' +
@@ -3632,9 +3700,17 @@ if(surahBrowser){
             '<div class="rr-state' + (done ? " done" : "") + '">' +
             (r.partial
               ? (r.partial.indexOf(listenSurah.n) !== -1
-                  ? "اسمع السورة بصوته — متاح له " + arN(r.partial.length) + " سورة كاملة بس"
+                  ? "متاح له " + arN(r.partial.length) + " سورة كاملة بس"
                   : "مش متاحة السورة دي بصوته — متاح له " + arN(r.partial.length) + " سورة كاملة بس")
-              : "اسمع السورة بصوته، أو حمّل القرآن كله بصوته من علامة التحميل") + '</div>' +
+              : "حمّل القرآن كله بصوته من علامة التحميل") + '</div>' +
+            '<div class="rr-dl-note">' +
+            (done
+              ? "محمّل على جهازك — تقدر تسمع من غير نت"
+              : r.partial
+                ? "علامة التحميل بتنزّل الـ" + arN(r.partial.length) +
+                  " سورة المتاحة بصوته على جهازك، عشان تسمعها بعد كده من غير نت"
+                : "علامة التحميل بتنزّل القرآن كله بصوته على جهازك، عشان تسمعه بعد كده من غير نت") +
+            '</div>' +
             '<div class="rr-prog"><i></i></div></div>' +
             '<button class="rr-dl' + (done ? " done" : "") + '" type="button" data-dl="' + r.id +
             '" aria-label="تحميل صوت ' + esc(r.name) + '">' + (done ? CHECK_ICON : DL_ICON) + '</button></div>';
@@ -3713,7 +3789,12 @@ if(surahBrowser){
         });
         if(autoplay) listenAudio.play().catch(function(){});
       }
-      loadReciter(listenReciter, false);
+      /* Hamed: tapping a surah after choosing the reciter plays
+         it at once; pause/play afterwards is his. A partial
+         reciter's unavailable surah never autoplays. */
+      loadReciter(listenReciter,
+        !(listenReciter && listenReciter.partial &&
+          listenReciter.partial.indexOf(listenSurah.n) === -1));
       /* beta-14: native queue advanced (auto-next or notification
          next/previous) — follow it in the player UI */
       listenAudio._onSurahChange = function(n){

@@ -33,7 +33,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226occ3" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226occ4" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -1792,6 +1792,84 @@ html[data-theme] .qc-card.listen .qc-go{
 @media (min-width:1280px){
   #hadithList,#ruqyahList{column-count:3}
 }
+/* ===== Ramadan interface (Hamed approved preview 2, 2026-12-26):
+   deep purple night with gold, the original two lanterns only,
+   a small crescent, a twinkling string of lights and the banner
+   «رمضان مبارك · اليوم كذا من رمضان · تقبل الله صيامكم وقيامكم».
+   It exists only while body.ramadan-ui is on — mushaf.js turns it
+   on from the first day of Ramadan (same occasion dates as the
+   cards) and off again when Eid comes. Outside Ramadan none of
+   this shows at all. ===== */
+.ramadan-lights,.ramadan-banner{display:none}
+body.ramadan-ui{
+  --bg:#17102a; --bg2:#1f1538; --card:#251a42; --card2:#2e2050;
+  --ink:#fff6e3; --muted:#d9c49c; --line:#4a3566;
+  --emerald:#241839; --emerald2:#2e2050; --emerald-ink:#fff6e3;
+  --gold:#e8b45e; --gold2:#f0c264; --gold-soft:#3a2a18;
+  --accent:#c9a86a; --sage:#a58fc0; --sage2:#c4aee0;
+  --sub:#2e2050; --sub2:#251a42;
+  --shadow:0 12px 32px rgba(0,0,0,.45);
+  background:linear-gradient(180deg,#1d1338 0%,#17102a 420px,#140d26 100%);
+}
+body.ramadan-ui .hero{
+  background:linear-gradient(180deg,#241545 0%,#2c1a52 46%,#1d1338 100%);
+}
+body.ramadan-ui .sky-layer{opacity:0!important;visibility:hidden}
+body.ramadan-ui .orb,body.ramadan-ui .sky-glow,body.ramadan-ui .sky-horizon{opacity:0!important;visibility:hidden}
+body.ramadan-ui .sky-night{
+  opacity:1!important;visibility:visible;
+  background:
+    radial-gradient(760px 340px at 50% -8%,rgba(240,194,100,.20),transparent 62%),
+    radial-gradient(900px 460px at 88% 0%,rgba(122,84,196,.38),transparent 60%),
+    radial-gradient(700px 420px at 8% 108%,rgba(90,58,150,.34),transparent 60%),
+    linear-gradient(180deg,#2a1850 0%,#241545 42%,#1a1036 78%,#150c2c 100%);
+}
+body.ramadan-ui .cloud{background-color:rgba(96,72,140,.30);
+  box-shadow:inset 0 -16px 26px rgba(24,14,48,.55)}
+body.ramadan-ui .tabs{background:color-mix(in srgb,#1d1338 92%,transparent);
+  border-bottom-color:#4a3566}
+body.ramadan-ui .next-prayer{
+  background:rgba(24,16,52,.72);border:1px solid rgba(240,194,100,.42);
+  border-radius:22px;padding:18px 16px 20px;
+  box-shadow:0 14px 34px rgba(8,4,24,.5),inset 0 0 34px rgba(0,0,0,.35);
+}
+body.ramadan-ui .ramadan-lights{
+  display:block;position:absolute;top:0;left:0;right:0;height:72px;
+  z-index:3;pointer-events:none;overflow:hidden;
+}
+body.ramadan-ui .ramadan-lights svg{width:100%;height:100%;display:block}
+body.ramadan-ui .ramadan-lights .rl-wire{
+  fill:none;stroke:rgba(240,214,150,.55);stroke-width:1.4;
+}
+body.ramadan-ui .ramadan-lights .rl-bulb{
+  fill:#ffe3a3;animation:rlTwinkle 2.9s ease-in-out infinite alternate;
+}
+body.ramadan-ui .ramadan-lights .rl-crescent{fill:#f0c264;
+  filter:drop-shadow(0 0 6px rgba(240,194,100,.8))}
+@keyframes rlTwinkle{
+  from{opacity:.32;filter:drop-shadow(0 0 1px rgba(255,214,140,.35))}
+  to{opacity:1;filter:drop-shadow(0 0 7px rgba(255,214,140,.95))}
+}
+@media (prefers-reduced-motion:reduce){
+  body.ramadan-ui .ramadan-lights .rl-bulb{animation:none;opacity:.9}
+}
+body.ramadan-ui .ramadan-banner{
+  display:block;text-align:center;margin:16px auto 2px;max-width:560px;
+  padding:0 10px;
+}
+body.ramadan-ui .ramadan-banner .rb-title{
+  font-family:"Amiri","Naskh Arabic",serif;font-weight:700;
+  font-size:clamp(30px,7vw,42px);line-height:1.5;margin:0;
+  background:linear-gradient(180deg,#fff6da 5%,#ffe3a3 48%,#f0be63 82%,#dda845 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 10px rgba(255,205,110,.65));
+}
+body.ramadan-ui .ramadan-banner .rb-sub{
+  margin:0;font-weight:800;font-size:clamp(15px,4vw,18px);color:#f6dfae;
+  text-shadow:0 0 10px rgba(255,205,110,.45);
+}
+body.ramadan-ui footer{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -6119,7 +6197,7 @@ if(openedDedication){
 <script src="assets/mushaf-tafsir-sample.js"></script>
 <script src="assets/mushaf-medina-data.js?v=medina1"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
-<script src="assets/occasion-designs.js?v=20261226occ3"></script>
-<script src="assets/mushaf.js?v=20261226occ3"></script>
+<script src="assets/occasion-designs.js?v=20261226occ4"></script>
+<script src="assets/mushaf.js?v=20261226occ4"></script>
 </body>
 </html>
