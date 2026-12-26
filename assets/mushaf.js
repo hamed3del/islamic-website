@@ -321,7 +321,34 @@ var cornerSvg =
          live numbers over the drawn ones; during the occasion or
          in other years the drawn title/dates would be wrong, so
          the coded card takes over again. */
-      card.classList.toggle("rc-photo-on", !st.during && st.hijriYear === 1448 && !!window.OCCASION_DESIGNS); /* Hamed: back to his designs as-is */
+      /* Hamed: his design stays during the occasion too — only the
+         words change (text-erased base + live text over it, same
+         gold Amiri look). Other years: the coded card, because the
+         artwork itself is dated 1448/2027. */
+      var design = window.OCCASION_DESIGNS && window.OCCASION_DESIGNS[o.kind];
+      card.classList.toggle("rc-photo-on", st.hijriYear === 1448 && !!design);
+      card.classList.toggle("rc-during", !!(st.during && st.hijriYear === 1448 && design));
+      var baseImg = card.querySelector(".rc-photo > img");
+      if(baseImg && design){
+        var want = (st.during && design.during) ? design.during :
+                   (design.base || design);
+        if(baseImg.getAttribute("src") !== want) baseImg.src = want;
+      }
+      var dt = card.querySelector(".rc-d-title");
+      if(dt) dt.textContent = title;
+      var dd = card.querySelector(".rc-d-duration");
+      if(dd) dd.textContent = duration;
+      var ddu = card.querySelector(".rc-d-dua");
+      if(ddu) ddu.textContent = dua;
+      if(o.kind === "ramadan"){
+        var fajr2 = prayerClock("card-Fajr"), maghrib2 = prayerClock("card-Maghrib");
+        var dr = card.querySelector(".rc-d-right");
+        if(dr) dr.innerHTML = '<small>السحور · الإمساك</small><b>' +
+          (fajr2 ? fajr2.txt : "--") + '</b><span>أذان الفجر</span>';
+        var dl = card.querySelector(".rc-d-left");
+        if(dl) dl.innerHTML = '<small>الإفطار</small><b>' +
+          (maghrib2 ? maghrib2.txt : "--") + '</b><span>أذان المغرب</span>';
+      }
       var t = card.querySelector(".rc-title"); if(t) t.innerHTML = titleHtml;
       var d = card.querySelector(".rc-dates"); if(d) d.innerHTML = datesHtml;
       var du = card.querySelector(".rc-duration"); if(du) du.textContent = duration;
@@ -385,6 +412,12 @@ var cornerSvg =
             '" style="left:' + xy[0] + '%;top:' + xy[1] +
             '%;font-size:' + o.fs + 'cqw">--</span>';
         }).join("") +
+        '<span class="rc-during-text rc-d-title"></span>' +
+        (o.kind === "ramadan"
+          ? '<span class="rc-during-text rc-d-side rc-d-right"></span>' +
+            '<span class="rc-during-text rc-d-side rc-d-left"></span>' : "") +
+        '<span class="rc-during-text rc-d-duration"></span>' +
+        '<span class="rc-during-text rc-d-dua"></span>' +
       '</span>';
     track.appendChild(card);
   });
@@ -463,6 +496,10 @@ var cornerSvg =
       void track.offsetWidth; /* commit the jump before re-enabling motion */
       track.style.transition = "";
     }
+    /* wrap height follows the visible card, so a taller coded
+       card beside a design card leaves no gap under the design */
+    var cur = track.children[slide + 1];
+    if(cur) wrap.style.height = (cur.offsetHeight + dots.offsetHeight) + "px";
     var logical = ((slide % OCCASIONS.length) + OCCASIONS.length) % OCCASIONS.length;
     dots.querySelectorAll(".occasion-dot").forEach(function(d, j){
       d.classList.toggle("active", j === logical);
@@ -472,6 +509,7 @@ var cornerSvg =
     if(i < -1 || i > OCCASIONS.length) return;
     slide = i;
     paintSlide(true);
+    if(window.__occAutoReset) window.__occAutoReset();
   }
   track.addEventListener("transitionend", function(e){
     if(e.propertyName !== "transform") return;
@@ -520,6 +558,38 @@ var cornerSvg =
   }
   wrap.addEventListener("pointerup", endDrag);
   wrap.addEventListener("pointercancel", endDrag);
+  /* Hamed: the cards move on their own — Ramadan first, then Fitr,
+     then Adha, and loop — while a hand swipe/drag still works and
+     restarts the wait. Paused off-screen, hidden, or under a hand. */
+  var autoTimer = null, autoVisible = true, autoHold = false;
+  function scheduleAuto(){
+    clearTimeout(autoTimer);
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    autoTimer = setTimeout(function(){
+      if(!document.hidden && autoVisible && !autoHold &&
+         !document.body.classList.contains("pv-home-hidden")){
+        if(slide >= OCCASIONS.length){ slide = 0; paintSlide(false); }
+        else if(slide <= -1){ slide = OCCASIONS.length - 1; paintSlide(false); }
+        goSlide(slide + 1);
+      }
+      scheduleAuto();
+    }, 4200);
+  }
+  window.__occAutoReset = scheduleAuto;
+  ["touchstart", "pointerdown", "mouseenter"].forEach(function(ev){
+    wrap.addEventListener(ev, function(){ autoHold = true; clearTimeout(autoTimer); }, {passive:true});
+  });
+  ["touchend", "touchcancel", "pointerup", "pointercancel", "mouseleave"].forEach(function(ev){
+    wrap.addEventListener(ev, function(){ autoHold = false; scheduleAuto(); }, {passive:true});
+  });
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(en){
+      autoVisible = en[0].isIntersecting;
+      if(autoVisible) scheduleAuto();
+    }, {threshold: 0.35}).observe(wrap);
+  }
+  document.addEventListener("visibilitychange", scheduleAuto);
+  scheduleAuto();
   /* live countdowns: glowing boxes ticking every second, text-only
      updates, paused while home/app is hidden */
   var pad = function(n){ return (n < 10 ? "٠" : "") + arN(n); };
@@ -852,24 +922,44 @@ if(surahBrowser){
      ٱلرَّحْمَٰن and مالك finds مَٰلِك. */
   function normQBase(s, dagger){
     return String(s).replace(/\u0670/g, dagger)
-      .replace(/[\u0610-\u061A\u064B-\u065F\u0640\u06D6-\u06ED\u08D3-\u08FF]/g, "")
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0640\u0674\u06D6-\u06ED\u08D3-\u08FF]/g, "")
       .replace(/[ٱإأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-      .replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim();
+      .replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ء/g, "")
+      .replace(/[،؛؟?!.,:«»"\u201c\u201d'()\[\]{}<>|/\\_\-]+/g, " ")
+      .replace(/\s+/g, " ").trim();
   }
   function normQ(s){ return normQBase(s, ""); }
+  /* Uthmani spellings a plain query misses: الصلوة/الزكوة/الحيوة
+     for الصلاة/الزكاة/الحياة, الربوا for الربا — match those too */
+  function normQVariant(x){
+    return x.replace(/واه(?= |$)/g, "اه").replace(/وه(?= |$)/g, "اه").replace(/ربوا(?= |$)/g, "ربا");
+  }
+  function normQForms(text){
+    var p = normQBase(text, ""), a = normQBase(text, "ا");
+    return [p, a, normQVariant(p), normQVariant(a)];
+  }
   function ayahMatches(text, nq){
-    var plain = normQBase(text, ""), withAlif = normQBase(text, "ا");
-    if(plain.indexOf(nq) !== -1 || withAlif.indexOf(nq) !== -1) return true;
+    var forms = normQForms(text), nqFlat = nq.replace(/ /g, "");
+    for(var f = 0; f < forms.length; f++){
+      if(forms[f].indexOf(nq) !== -1) return true;
+      /* joined in the mushaf, spaced in the query (يا أيها = يٰٓأيها) */
+      if(nqFlat.length >= 2 && forms[f].replace(/ /g, "").indexOf(nqFlat) !== -1)
+        return true;
+    }
     /* word-by-word, so a phrase mixing both dagger-alif spellings
        still matches: ذلك الكتاب against ذَٰلِكَ ٱلْكِتَٰبُ */
-    var qw = nq.split(" "), pw = plain.split(" "), aw = withAlif.split(" ");
-    for(var i = 0; i + qw.length <= pw.length; i++){
+    var qw = nq.split(" ");
+    var formWords = forms.map(function(f){ return f.split(" "); });
+    for(var i = 0; i + qw.length <= formWords[0].length; i++){
       var ok = true;
       for(var j = 0; j < qw.length; j++){
-        if(qw[j] !== pw[i + j] && qw[j] !== aw[i + j] &&
-           pw[i + j].indexOf(qw[j]) !== 0 && aw[i + j].indexOf(qw[j]) !== 0){
-          ok = false; break;
+        var hit = false;
+        for(var f2 = 0; f2 < formWords.length; f2++){
+          if(formWords[f2][i + j] && formWords[f2][i + j].indexOf(qw[j]) === 0){
+            hit = true; break;
+          }
         }
+        if(!hit){ ok = false; break; }
       }
       if(ok) return true;
     }
@@ -886,8 +976,8 @@ if(surahBrowser){
     var parts = String(text).split(/(\s+)/);
     var words = [];
     parts.forEach(function(p, i){ if(p && !/^\s+$/.test(p)) words.push(i); });
-    var plain = words.map(function(i){ return normQBase(parts[i], ""); });
-    var alif  = words.map(function(i){ return normQBase(parts[i], "ا"); });
+    var plain = words.map(function(i){ return normQVariant(normQBase(parts[i], "")); });
+    var alif  = words.map(function(i){ return normQVariant(normQBase(parts[i], "ا")); });
     var marked = {};
     for(var i = 0; i + qw.length <= words.length; ){
       var ok = true;
@@ -938,7 +1028,8 @@ if(surahBrowser){
     '<div class="md-tabs" id="mdTabs" role="group" aria-label="السور أو الأجزاء">' +
     '<button type="button" id="mdTabSurahs">السور</button>' +
     '<button type="button" id="mdTabJuz">الأجزاء</button></div>' +
-    '<div class="md-search"><input type="search" id="mdInput" /></div>' +
+    '<div class="md-search"><input type="search" id="mdInput" />' +
+    '<button class="md-clear" type="button" id="mdClear" aria-label="مسح البحث" hidden>✕</button></div>' +
     '<div class="md-list" id="mdList"></div></aside>';
   mushafView.appendChild(drawerWrap);
   var drawerMode = null;
@@ -953,7 +1044,7 @@ if(surahBrowser){
     $("mdTabSurahs").classList.toggle("active", mode === "surahs");
     $("mdTabJuz").classList.toggle("active", mode === "juz");
     var input = $("mdInput");
-    input.value = "";
+    input.value = ""; $("mdClear").hidden = true;
     input.placeholder = mode === "surahs" ? "ابحث عن سورة…" :
       mode === "juz" ? "ابحث برقم الجزء أو اسمه…" :
       "اكتب كلمات من الآية من غير تشكيل…";
@@ -1035,8 +1126,8 @@ if(surahBrowser){
       $("mdList").innerHTML = '<div class="md-empty">اكتب كلمات من الآية من غير تشكيل وهتظهر لك هنا، والدوس عليها يوديك لصفحتها في المصحف.</div>';
       return;
     }
-    if(nq.length < 3){
-      $("mdList").innerHTML = '<div class="md-empty">اكتب ٣ حروف على الأقل من الآية.</div>';
+    if(nq.length < 2){
+      $("mdList").innerHTML = '<div class="md-empty">اكتب حرفين على الأقل من الآية.</div>';
       return;
     }
     var html = "", shown = 0;
@@ -1069,10 +1160,20 @@ if(surahBrowser){
      restores its hint — clearing always brings the list back */
   ["input", "search"].forEach(function(ev){
     $("mdInput").addEventListener(ev, function(){
+      $("mdClear").hidden = !this.value;
       if(drawerMode === "surahs") renderSurahDrawer(this.value);
       else if(drawerMode === "juz") renderJuzDrawer(this.value);
       else if(drawerMode === "search") renderAyahSearch(this.value);
     });
+  });
+  /* ✕ clears the word and the results, back to the full list */
+  $("mdClear").addEventListener("click", function(){
+    var input = $("mdInput");
+    input.value = ""; this.hidden = true;
+    if(drawerMode === "surahs") renderSurahDrawer("");
+    else if(drawerMode === "juz") renderJuzDrawer("");
+    else if(drawerMode === "search") renderAyahSearch("");
+    input.focus();
   });
 
   /* Thumn (ثمن) margin marks: Hamed had them removed from the whole
@@ -1324,6 +1425,8 @@ if(surahBrowser){
         var clone = r.cloneNode(true);
         clone.removeAttribute("id");
         clone.style.transform = "";
+        /* no stale bookmark glow riding the turning page */
+        clone.querySelectorAll(".bookmark-glow").forEach(function(g){ g.remove(); });
         front.appendChild(clone);
         window.__mushafSetImg(backImg, mushaf.pageIdx);
         addThumnCovers(back, mushaf.pageIdx);
@@ -1879,9 +1982,17 @@ function ayahText(s, ayah){
 function ayahRef(s, ayah){ return cleanSurahName(s.name) + " — الآية " + arN(ayah); }
 
 
-/* transparent rectangle highlight over the whole tapped ayah */
+/* Highlight over the WHOLE tapped ayah, first line to last.
+   Painted on the ayah's own segment buttons (class "hl") rather
+   than separate overlay divs: on Hamed's iPhone Safari the overlay
+   divs for the upper segments never painted, so a long ayah
+   (Al-Baqarah 61, page 9) showed only its last lines washed.
+   The segment buttons already sit exactly on the ayah text. */
 function clearAyahHighlight(){
   document.querySelectorAll(".ayah-highlight").forEach(function(el){ el.remove(); });
+  document.querySelectorAll(".ayah-rect.hl").forEach(function(el){
+    el.classList.remove("hl");
+  });
 }
 function drawAyahHighlight(btn, keep){
   if(!keep) clearAyahHighlight();
@@ -1890,25 +2001,7 @@ function drawAyahHighlight(btn, keep){
   if(!host) return;
   var sn = btn.getAttribute("data-surah"), ayah = btn.getAttribute("data-ayah");
   host.querySelectorAll('.ayah-rect[data-surah="' + sn + '"][data-ayah="' + ayah + '"]')
-    .forEach(function(r){
-      var el = document.createElement("div");
-      el.className = "ayah-highlight";
-      /* beta-9: back to the nice wash Hamed approved («تحديد زبط
-         تمام») — the full segment including the ayah-number
-         marker, with a soft pad around the line. The share crop
-         keeps its own exact clamped bounds, so no word of the
-         next ayah can enter the shared image. Rect y positions
-         were re-aligned to the printed lines across all 521
-         pages (beta-9 data fix), so the wash sits on the ayah
-         itself, never across neighbouring lines. */
-      var hx = parseFloat(r.style.left), hy = parseFloat(r.style.top);
-      var hw = parseFloat(r.style.width), hh = parseFloat(r.style.height);
-      el.style.left = Math.max(0, hx - 0.35) + "%";
-      el.style.top = Math.max(0, hy - 0.3) + "%";
-      el.style.width = (hw + 0.7) + "%";
-      el.style.height = (hh + 0.6) + "%";
-      host.appendChild(el);
-    });
+    .forEach(function(r){ r.classList.add("hl"); });
 }
 
 function openAyahMenu(s, ayah, btn){
@@ -1963,8 +2056,12 @@ function openAyahMenu(s, ayah, btn){
         var glow2 = document.createElement("div");
         glow2.className = "bookmark-glow";
         glow2.setAttribute("aria-hidden", "true");
-        var gp2 = window.__bookmarkGlowPos(parseFloat(lastSeg.style.left),
-          parseFloat(lastSeg.style.top), parseFloat(lastSeg.style.height));
+        /* exact segment bounds from the data, so the glow centres
+           on the printed ayah-number marker itself */
+        var gp2 = window.__bookmarkGlowPos(
+          parseFloat(lastSeg.getAttribute("data-x")),
+          parseFloat(lastSeg.getAttribute("data-y")),
+          parseFloat(lastSeg.getAttribute("data-h")));
         glow2.style.left = gp2.x + "%";
         glow2.style.top = gp2.y + "%";
         host2.appendChild(glow2);

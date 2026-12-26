@@ -2115,3 +2115,138 @@ html body .hero-tools .icon-btn svg{
   .tab{font-size:10.5px}
   .ruqyah-player{gap:10px;padding:12px 14px}
 }
+
+/* 2026-12-26 (Hamed, iPhone screenshot): ayah highlight painted on
+   the ayah's own segment buttons — every segment of the ayah, first
+   line to last — instead of separate overlay divs (Safari dropped
+   the upper segments, leaving only the last lines washed). */
+.mushaf-real .ayah-rect.hl{
+  background:linear-gradient(180deg,transparent 3%,rgba(217,164,65,.32) 3%,rgba(217,164,65,.32) 97%,transparent 97%);
+  box-shadow:none;
+}
+/* Bookmark glow: sized to the printed marker itself, centred on it. */
+.bookmark-glow{
+  width:4.6%;height:auto;aspect-ratio:1;min-width:15px;
+  transform:translate(-50%,-50%);
+}
+/* Mobile: the mushaf fills the screen — no white margins around the
+   page. The printed ornament sits inside white page margins
+   (x 4.1%..95.8%, y 2.1%..98% of the page image, measured across
+   the book), so the page layer is scaled up and offset to crop
+   those margins away; ayah rectangles/highlight/glow live inside
+   the same layer and move with it. Top icons float over the page
+   corners instead of sitting in a cream band above it. The bottom
+   bar stays pinned under the page. Desktop/tablet keep the true
+   printed proportions centred. */
+@media (max-width:700px){
+  .mushaf-view.show{background:#fffef9}
+  .mushaf-topbar{
+    position:absolute;top:0;inset-inline:0;z-index:6;
+    padding:calc(6px + env(safe-area-inset-top)) 12px 6px;
+    background:none;border:none;pointer-events:none;
+  }
+  .mushaf-topbar .mt-btn{pointer-events:auto;background:rgba(255,254,249,.88)}
+  .mushaf-page.real{overflow:hidden;background:#fffef9}
+  .mushaf-real-frame{overflow:hidden}
+  .mushaf-real{
+    position:absolute;width:108.5%;height:103.6%;
+    left:-4.35%;top:-1.95%;
+  }
+  .mushaf-flip-under,.mushaf-flip-front>img,.mushaf-flip-back>img{
+    position:absolute;width:108.5%;height:103.6%;
+    left:-4.35%;top:-1.95%;max-width:none;
+  }
+  .mushaf-flip-front,.mushaf-flip-back{overflow:hidden}
+}
+
+/* Occasion design cards (Hamed, 26 Dec): the artwork's rounded
+   corners are transparent, so the theme background showed through
+   and clashed when the theme changed. The card now sits on its own
+   deep-night backing in every theme — the transparency blends
+   into the card itself, with a fine gold edge. */
+.occasion-wrap .ramadan-card.rc-photo-on{
+  background:#0c1424!important;
+  border:1px solid rgba(233,201,135,.55)!important;
+  box-shadow:0 12px 30px rgba(8,14,34,.38),inset 0 0 0 1px rgba(12,20,36,.9);
+}
+.occasion-wrap .ramadan-card.rc-photo-on .rc-photo{
+  background:#0c1424;
+}
+
+/* 2026-12-26 (Hamed): occasion card during the occasion itself —
+   his exact design stays, only the words change, in the same gold
+   Amiri look and the same places as the drawn text. The during
+   base has the drawn words erased; these live words sit over it. */
+.occasion-wrap .ramadan-card .rc-during-text{display:none}
+.occasion-wrap .ramadan-card.rc-during .rc-during-text{
+  display:block;position:absolute;transform:translate(-50%,-50%);
+  width:72%;text-align:center;line-height:1.35;white-space:nowrap;
+  font-family:"Tajawal","Amiri",sans-serif;font-weight:800;
+  color:#f6cf8a;
+  text-shadow:0 0 .16em rgba(255,205,110,.75),0 .03em .1em rgba(0,0,0,.55);
+}
+.occasion-wrap .ramadan-card.rc-during .rc-d-title{
+  left:50%;top:20.3%;font-size:7.2cqw;color:#f8d491;
+}
+.occasion-wrap .ramadan-card.rc-during .rc-d-duration{
+  left:50%;top:56%;font-size:4.1cqw;
+}
+.occasion-wrap .ramadan-card.rc-during .rc-d-dua{
+  left:50%;top:93.8%;font-size:4.6cqw;
+}
+.occasion-wrap .ramadan-card.rc-during .rc-d-side{
+  width:30%;display:flex;flex-direction:column;align-items:center;gap:.1em;
+}
+.occasion-wrap .ramadan-card.rc-during .rc-d-right{left:72.3%;top:37.4%}
+.occasion-wrap .ramadan-card.rc-during .rc-d-left{left:27.7%;top:37.4%}
+.occasion-wrap .ramadan-card.rc-during .rc-d-side small{
+  font-size:3.4cqw;color:#f0c87e;
+}
+.occasion-wrap .ramadan-card.rc-during .rc-d-side b{
+  font-size:4.6cqw;color:#fff3da;font-weight:700;
+}
+.occasion-wrap .ramadan-card.rc-during .rc-d-side span{
+  font-size:3.2cqw;color:#d8dee8;
+}
+
+/* Card transparency (Hamed, whole card — top and edges too, not
+   just underneath): opaque night backing everywhere, the artwork
+   scaled a touch to crop its light edge fringe, and no spare gap
+   under the card before the dots. */
+.occasion-wrap .ramadan-card.rc-photo-on{
+  background:#0a1322!important;overflow:hidden;
+  border:1px solid rgba(233,201,135,.45)!important;
+}
+.occasion-wrap .ramadan-card.rc-photo-on .rc-photo{background:#0a1322}
+.occasion-wrap .ramadan-card.rc-photo-on .rc-photo>img{
+  transform:scale(1.014);
+}
+.occasion-wrap .occasion-dots{padding:5px 0 0}
+body .occasion-wrap{margin-bottom:-4px}
+
+/* Ayah-search ✕ (outside the mushaf and in the drawer): clears the
+   word and the results, back to the surah list. */
+.ayah-search-wrap{position:relative;flex:1;min-width:220px;display:flex}
+.ayah-search-wrap input{flex:1;min-width:0;padding-inline-end:46px!important}
+.ayah-search-clear,.md-clear{
+  position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--line,#d8c9a8);
+  background:var(--card,#fff8ea);color:var(--ink,#3a2c18);
+  font-size:15px;font-weight:900;line-height:1;cursor:pointer;
+  display:grid;place-items:center;padding:0;z-index:2;
+}
+.ayah-search-clear[hidden],.md-clear[hidden]{display:none}
+.md-search{position:relative}
+.md-search input{padding-inline-end:46px!important;width:100%;box-sizing:border-box}
+.md-clear{top:calc(50% - 6px)}
+
+/* Ornament white cut-out (Hamed screenshot): every shipped page
+   image was audited — the ornament is complete in the files, so
+   the white rectangle is Safari dropping a painted tile of the
+   large page image. Drop the permanent will-change layer and let
+   the image paint on its own layer without transform promotion. */
+.mushaf-real-frame{will-change:auto}
+.mushaf-real img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
+.occasion-wrap{transition:height .45s cubic-bezier(.22,.8,.3,1)}
+.occasion-track{align-items:flex-start}

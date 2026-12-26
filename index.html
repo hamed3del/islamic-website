@@ -33,7 +33,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226medina1" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226hl2" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -2151,7 +2151,7 @@ html[data-theme] .qc-card.listen .qc-go{
 
     <div class="quran-tools">
       <input type="search" id="surahFilter" placeholder="ابحث عن سورة بالاسم أو الرقم…" aria-label="بحث عن سورة" />
-      <input type="search" id="ayahSearch" placeholder="ابحث في آيات القرآن… مثال: الصبر" aria-label="بحث في الآيات" />
+      <span class="ayah-search-wrap"><input type="search" id="ayahSearch" placeholder="ابحث في آيات القرآن… مثال: الصبر" aria-label="بحث في الآيات" /><button class="ayah-search-clear" id="ayahSearchClear" type="button" aria-label="مسح البحث" hidden>✕</button></span>
       <button class="btn primary" id="ayahSearchBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         بحث في الآيات
@@ -4419,8 +4419,8 @@ function highlightSearchText(text, needle){
   var parts = String(text).split(/(\s+)/);
   var words = []; /* indexes into parts */
   parts.forEach(function(p, i){ if(p && !/^\s+$/.test(p)) words.push(i); });
-  var plain = words.map(function(i){ return normalizeArabic(parts[i], ""); });
-  var alif  = words.map(function(i){ return normalizeArabic(parts[i], "ا"); });
+  var plain = words.map(function(i){ return normalizeVariant(normalizeArabic(parts[i], "")); });
+  var alif  = words.map(function(i){ return normalizeVariant(normalizeArabic(parts[i], "ا")); });
   var marked = {};
   for(var i = 0; i + qw.length <= words.length; ){
     var ok = true;
@@ -4467,7 +4467,7 @@ function searchAyahs(){
   var box = $("searchResults");
   if(!q){ clearAyahSearchResults(); return; }
   if(q.length < 2){
-    box.innerHTML = '<div class="loading">اكتب كلمة من آيتين على الأقل للبحث في القرآن الكريم.</div>';
+    box.innerHTML = '<div class="loading">اكتب حرفين على الأقل للبحث في القرآن الكريم.</div>';
     return;
   }
   box.innerHTML = '<div class="loading"><div class="spinner"></div>جار البحث عن «' + esc(q) + '» في القرآن الكريم…</div>';
@@ -4513,26 +4513,44 @@ function searchAyahs(){
 function normalizeArabic(s, dagger){
   return String(s)
     .replace(/\u0670/g, dagger || "")
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0640\u06D6-\u06ED\u08D3-\u08FF]/g, "")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0640\u0674\u06D6-\u06ED\u08D3-\u08FF]/g, "")
     .replace(/[ٱإأآ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/ة/g, "ه")
     .replace(/ؤ/g, "و")
     .replace(/ئ/g, "ي")
+    .replace(/ء/g, "")
+    .replace(/[،؛؟?!.,:«»"\u201c\u201d'()\[\]{}<>|/\\_\-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
+/* Uthmani spellings a plain query misses: الصلوة/الزكوة/الحيوة
+   for الصلاة/الزكاة/الحياة, الربوا for الربا — match those too */
+function normalizeVariant(x){
+  return x.replace(/واه(?= |$)/g, "اه").replace(/وه(?= |$)/g, "اه").replace(/ربوا(?= |$)/g, "ربا");
+}
 function ayahTextMatches(text, needle){
-  var plain = normalizeArabic(text, ""), withAlif = normalizeArabic(text, "ا");
-  if(plain.indexOf(needle) !== -1 || withAlif.indexOf(needle) !== -1) return true;
-  var qw = needle.split(" "), pw = plain.split(" "), aw = withAlif.split(" ");
-  for(var i = 0; i + qw.length <= pw.length; i++){
+  var p = normalizeArabic(text, ""), a = normalizeArabic(text, "ا");
+  var forms = [p, a, normalizeVariant(p), normalizeVariant(a)];
+  var flat = needle.replace(/ /g, "");
+  for(var f = 0; f < forms.length; f++){
+    if(forms[f].indexOf(needle) !== -1) return true;
+    /* joined in the mushaf, spaced in the query (يا أيها = يٰٓأيها) */
+    if(flat.length >= 2 && forms[f].replace(/ /g, "").indexOf(flat) !== -1)
+      return true;
+  }
+  var qw = needle.split(" ");
+  var formWords = forms.map(function(f){ return f.split(" "); });
+  for(var i = 0; i + qw.length <= formWords[0].length; i++){
     var ok = true;
     for(var j = 0; j < qw.length; j++){
-      if(qw[j] !== pw[i + j] && qw[j] !== aw[i + j] &&
-         pw[i + j].indexOf(qw[j]) !== 0 && aw[i + j].indexOf(qw[j]) !== 0){
-        ok = false; break;
+      var hit = false;
+      for(var f2 = 0; f2 < formWords.length; f2++){
+        if(formWords[f2][i + j] && formWords[f2][i + j].indexOf(qw[j]) === 0){
+          hit = true; break;
+        }
       }
+      if(!hit){ ok = false; break; }
     }
     if(ok) return true;
   }
@@ -4542,10 +4560,26 @@ $("ayahSearchBtn").addEventListener("click", searchAyahs);
 $("ayahSearch").addEventListener("keydown", function(e){ if(e.key === "Enter") searchAyahs(); });
 /* beta-11: erasing the query (typing or the field's ✕) restores
    the surah list immediately instead of leaving results behind */
+var ayahSearchTimer = null;
 ["input", "search"].forEach(function(ev){
   $("ayahSearch").addEventListener(ev, function(){
-    if(!this.value.trim()) clearAyahSearchResults();
+    $("ayahSearchClear").hidden = !this.value;
+    clearTimeout(ayahSearchTimer);
+    if(!this.value.trim()){ clearAyahSearchResults(); return; }
+    /* results as he types — no need to hunt for the button */
+    var self = this;
+    ayahSearchTimer = setTimeout(function(){
+      if(self.value.trim().length >= 2) searchAyahs();
+    }, 300);
   });
+});
+/* ✕ clears the word and the results, back to the surah list */
+$("ayahSearchClear").addEventListener("click", function(){
+  var input = $("ayahSearch");
+  input.value = ""; this.hidden = true;
+  clearTimeout(ayahSearchTimer);
+  clearAyahSearchResults();
+  input.focus();
 });
 
 /* Reader */
@@ -6084,7 +6118,7 @@ if(openedDedication){
 <script src="assets/mushaf-tafsir-sample.js"></script>
 <script src="assets/mushaf-medina-data.js?v=medina1"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
-<script src="assets/occasion-designs.js?v=20261226u"></script>
-<script src="assets/mushaf.js?v=20261226medina1"></script>
+<script src="assets/occasion-designs.js?v=20261226u2"></script>
+<script src="assets/mushaf.js?v=20261226hl2"></script>
 </body>
 </html>
