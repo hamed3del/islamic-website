@@ -1485,9 +1485,280 @@ html[data-theme]{--sky-tint-pct:0%;--sky-tint-boost:0%;--cloud-mix:0%;
   --hero-shade-top:rgba(26,14,20,.34);--hero-shade-bottom:rgba(24,12,16,.52);
   --hero-shadow:rgba(24,12,16,.55)}
 
-/* Icon colour per theme (website too, at Hamed's request): Hamed could not tell the icons apart
-   in the soft-rose theme — they were rose on rose. Each theme now has a
-   deeper (light mode) / lighter (dark mode) harmonious icon shade with
+/* Fixed text colour, themed icons (Hamed, 26 Dec): changing the theme
+   changes the icons/accent shapes, never the wording. Text on the dark
+   hero, occasion cards and coloured controls is pure white in every
+   theme. Ordinary text on light cards cannot be white and stay readable,
+   so there it is one fixed neutral in every theme; in dark mode that
+   same ordinary text is pure white. The printed Mushaf page and the
+   share image keep their own ink. */
+html[data-theme]{
+  --fixed-white:#fff;
+  --surface-text:#2f2a26;
+  --surface-muted:#6f6862;
+  --ink:var(--surface-text);
+  --muted:var(--surface-muted);
+}
+html[data-theme][data-mode="dark"]{
+  --surface-text:#fff;
+  --surface-muted:#fff;
+  --ink:#fff;
+  --muted:#fff;
+}
+html[data-theme="honey"]{--icon:#9a5a12;--icon-filter:brightness(.82);--icon-filter-next:brightness(1.15)}
+html[data-theme="honey"][data-mode="dark"]{--icon:#ffb03a;--icon-filter:brightness(1.18);--icon-filter-next:brightness(2.1)}
+html[data-theme="emerald"]{--icon:#0b6e36;--icon-filter:hue-rotate(105deg) saturate(1.25) brightness(.82);--icon-filter-next:hue-rotate(105deg) saturate(1.25) brightness(1.15)}
+html[data-theme="emerald"][data-mode="dark"]{--icon:#65c98d;--icon-filter:hue-rotate(105deg) saturate(1.15) brightness(1.18);--icon-filter-next:hue-rotate(105deg) saturate(1.15) brightness(2.1)}
+html[data-theme="rose"]{--icon:#a8324f;--icon-filter:hue-rotate(-52deg) saturate(1.35) brightness(.9);--icon-filter-next:hue-rotate(-52deg) saturate(1.35) brightness(1.25)}
+html[data-theme="rose"][data-mode="dark"]{--icon:#ff8fab;--icon-filter:hue-rotate(-52deg) saturate(1.2) brightness(1.2);--icon-filter-next:hue-rotate(-52deg) saturate(1.2) brightness(2.2)}
+html[data-theme="night"]{--icon:#1a5cb0;--icon-filter:hue-rotate(175deg) saturate(1.15) brightness(.9);--icon-filter-next:hue-rotate(175deg) saturate(1.15) brightness(1.25)}
+html[data-theme="night"][data-mode="dark"]{--icon:#7db4f0;--icon-filter:hue-rotate(175deg) saturate(1.05) brightness(1.2);--icon-filter-next:hue-rotate(175deg) saturate(1.05) brightness(2.2)}
+html[data-theme="violet"]{--icon:#6530c9;--icon-filter:hue-rotate(225deg) saturate(1.15) brightness(.9);--icon-filter-next:hue-rotate(225deg) saturate(1.15) brightness(1.25)}
+html[data-theme="violet"][data-mode="dark"]{--icon:#b088ff;--icon-filter:hue-rotate(225deg) saturate(1.05) brightness(1.2);--icon-filter-next:hue-rotate(225deg) saturate(1.05) brightness(2.2)}
+html[data-theme="sand"]{--icon:#8a6214;--icon-filter:brightness(.78);--icon-filter-next:brightness(1.1)}
+html[data-theme="sand"][data-mode="dark"]{--icon:#e8b44a;--icon-filter:brightness(1.15);--icon-filter-next:brightness(2.05)}
+
+/* Ordinary wording: fixed by light/dark surface, identical per theme. */
+body,.splash-name,.splash-tag,
+h2.section-title,.live-now-head h2,.live-now-head span,.section-sub,
+.tab,.chip,.btn,.controls label,.adhan-row .hint,.adhan-voice-label,
+.prayer-card .p-name,.prayer-card .p-time,.prayer-card .p-period,
+.daily-ref,.count-num,.count-target,.count-tap,.tasbeeh-word,
+.tasbeeh-stats,.tasbeeh-stats b,.seq-note,.bead-note,
+.dua-title,.dhikr-note,.surah-meta,.result-where,.now-playing,
+.reader-hint,.tafsir,.tafsir b,.live-card .lc-tag,.live-card p,
+.sadaqah-form label,.gender-row label,.ded-box p,.ded-count-num,
+.ded-count-word,.ded-stats,.ded-stats b,.ded-surah-btn small,
+.ded-note,.ded-feedback,.qibla-angle,.qibla-angle small,.qibla-meta,
+.qibla-status,.qibla-status.aligned,.qibla-note,.khatma-muted,
+.khatma-fields label,.khatma-stat b,.khatma-stat span,.khatma-done-note,
+.theme-panel,.shape-panel,.theme-modes button,.theme-opt,.shape-opt,
+.settings-version,.qc-card h3,.qc-card p,.quran-mode-row .qm-label,
+.mushaf-tafsir h4,.mushaf-tafsir p,.mushaf-tafsir p b,.pv-sheet h3,
+.pv-sheet .sheet-ref,.ayah-menu button,.listen-head h3,.listen-head p,
+.listen-play,.listen-play small,.reciter-row,.reciter-row .rr-state,
+.reciter-row .rr-size,.player .pl-reciter,.player .pl-times,
+.reciter-empty,.mushaf-drawer,.md-head h3,.md-item,.md-item .md-meta,
+.md-empty,.md-tabs button,.md-tabs button.active,.listen-status,
+.duas-empty,.result-text .search-hit,.md-ayah-text .search-hit,
+footer,footer .amiri,footer .copyright,footer .copyright .hamed{
+  color:var(--surface-text);
+}
+.section-sub,.live-now-head span,.controls label,.adhan-row .hint,
+.prayer-card .p-period,.count-target,.count-tap,.tasbeeh-stats,
+.seq-note,.bead-note,.dhikr-note,.surah-meta,.now-playing,.reader-hint,
+.live-card p,.sadaqah-form label,.gender-row label,.ded-box p,
+.ded-count-word,.ded-stats,.ded-surah-btn small,.ded-note,.qibla-meta,
+.qibla-note,.khatma-muted,.khatma-fields label,.khatma-stat span,
+.settings-version,.qc-card p,.quran-mode-row .qm-label,.pv-sheet .sheet-ref,
+.listen-head p,.listen-play small,.reciter-row .rr-state,
+.reciter-row .rr-size,.player .pl-reciter,.player .pl-times,
+.reciter-empty,.md-item .md-meta,.md-empty,.md-tabs button,.duas-empty,
+footer{
+  color:var(--surface-muted);
+}
+input,select,textarea{color:var(--surface-text)}
+input::placeholder,textarea::placeholder{color:var(--surface-muted);opacity:1}
+footer .copyright .hamed{text-shadow:0 0 12px var(--heart-glow)}
+
+/* Wording on dark or coloured surfaces: pure white in every theme. */
+.hero,.bismillah,.hero-verse,.hero-verse small,.date-line,.date-line b,
+.next-prayer .label,.next-prayer .name,.countdown,.next-prayer .at,
+.sky-chip,.bookmark-card,.bookmark-card .bm-title,.reader-head,
+.reader-meta,.reader-bismillah,.reader-bismillah.playing,.dedication,
+.ded-tag,.ded-msg,.ded-dua,.dedication-read-bar,.wird-box,.wird-tag,
+.wird-meta,.live-card.post-prayer,.live-card.post-prayer p,
+.live-card.post-prayer .lc-tag,.toast,.toast .t-text small,.pv-toast,
+.cardinal,.ramadan-card,.ramadan-card .rc-title,
+.ramadan-card .rc-title .rc-occ,.ramadan-card .rc-days,
+.ramadan-card .rc-days .rc-about,.ramadan-card .rc-days .rc-unit,
+.ramadan-card .rc-days b,.ramadan-card .rc-days.rc-in,
+.ramadan-card .rc-dua,.ramadan-card .rc-clock,.ramadan-card .rc-date small,
+.ramadan-card .rc-date b,.ramadan-card .rc-date span,
+.ramadan-card .rc-duration,.ramadan-card .rc-box b,
+.ramadan-card .rc-box small{
+  color:var(--fixed-white);
+}
+.ramadan-card .rc-days b{
+  background:none;-webkit-background-clip:border-box;background-clip:border-box;
+  -webkit-text-fill-color:var(--fixed-white);
+}
+
+/* Coloured controls keep their themed fill, darkened enough for white. */
+.tab[aria-selected="true"],.chip[aria-pressed="true"],.btn.primary,
+.btn.gold,.gender-row label:has(input:checked),
+.theme-modes button[aria-pressed="true"],.dhikr-count,
+.dhikr-item.done .dhikr-count,.qc-card .qc-go,.qc-card.listen .qc-go,
+.play-main,.listen-play .lp-btn,.player .pl-btn.main,
+.player .pl-btn[aria-pressed="true"],.ayah.playing .ayah-num,
+.toast .btn,.toast .btn.gold,.ded-actions .btn,.ded-actions .btn.gold,
+.prayer-card.next::after,.surah-num,.md-item .md-num{
+  color:var(--fixed-white);
+}
+.tab[aria-selected="true"]{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--heart) 68%,#000),
+    color-mix(in srgb,var(--heart-deep) 82%,#000));
+  border-color:transparent;
+}
+.chip[aria-pressed="true"],.btn.gold,.theme-modes button[aria-pressed="true"],
+.dhikr-count,.qc-card .qc-go,.play-main,.listen-play .lp-btn,
+.player .pl-btn.main,.player .pl-btn[aria-pressed="true"],
+.ayah.playing .ayah-num,.toast .btn.gold,.ded-actions .btn.gold{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--gold2) 62%,#000),
+    color-mix(in srgb,var(--gold) 76%,#000));
+  border-color:transparent;
+}
+.btn.primary,.dhikr-item.done .dhikr-count,.qc-card.listen .qc-go{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--sage2) 62%,#000),
+    color-mix(in srgb,var(--sage) 78%,#000));
+  border-color:transparent;
+}
+.gender-row label:has(input:checked){
+  background:color-mix(in srgb,var(--emerald2) 82%,#000);
+}
+.prayer-card.next::after{
+  background:color-mix(in srgb,var(--heart) 68%,#000);
+}
+.surah-num,.md-item .md-num{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--heart) 72%,#000),
+    color-mix(in srgb,var(--heart-deep) 86%,#000));
+}
+
+/* Icons are the part that follows the theme. */
+.tab svg,.chip svg,.btn svg,.hero-tools .theme-btn,.ornament,
+.qc-card .qc-icon,.qc-card.listen .qc-icon,.ayah-menu .am-icon,
+.ayah-menu button:nth-child(even) .am-icon,.pv-popup .pp-icon,
+.duas-search .ds-icon,.duas-search .ds-clear,.reciter-search .rs-icon,
+.dua-fav,.dua-fav[aria-pressed="true"],.reciter-row .rr-dl,
+.player .pl-btn,.md-close,.panel-close,.mushaf-topbar .mt-btn{
+  color:var(--icon);
+}
+.qc-card .qc-icon,.ayah-menu .am-icon,.pv-popup .pp-icon{
+  background:color-mix(in srgb,var(--icon) 14%,var(--card));
+}
+.tab[aria-selected="true"] svg,.chip[aria-pressed="true"] svg,
+.btn.primary svg,.btn.gold svg,.toast .btn svg,.ded-actions .btn svg{
+  color:var(--fixed-white);
+}
+.prayer-card::before,.ornament span{filter:var(--icon-filter)}
+.prayer-card.next::before{filter:var(--icon-filter-next)}
+.shape-prev::after{
+  background:linear-gradient(140deg,var(--icon),var(--heart));
+}
+.compass-wrap.aligned .compass-pointer{border-top-color:var(--icon)}
+.reciter-row .rr-photo,.chip-reciter .chip-photo{border-color:var(--icon)}
+
+/* The Mushaf top bar and ayah popup sit on the cream printed page in
+   both modes: fixed dark wording there, themed icons. */
+.mushaf-topbar .mt-surah,.mushaf-topbar .mt-juz,.mushaf-topbar .mt-cartouche,
+.pv-popup button,.mushaf-src,.mushaf-zoom-reset{
+  color:#2f2a26;
+}
+.mushaf-topbar .mt-btn,.pv-popup .pp-icon{color:var(--icon)}
+
+/* Beat the older dark-mode gold-text rules: headings and numbers are
+   wording too, so they stay fixed white in dark mode. */
+html[data-theme][data-mode="dark"] .splash-name,
+html[data-theme][data-mode="dark"] h2.section-title,
+html[data-theme][data-mode="dark"] .live-now-head h2,
+html[data-theme][data-mode="dark"] .qibla-angle,
+html[data-theme][data-mode="dark"] .khatma-stat b,
+html[data-theme][data-mode="dark"] .count-num,
+html[data-theme][data-mode="dark"] .ded-count-num,
+html[data-theme][data-mode="dark"] .qc-card h3,
+html[data-theme][data-mode="dark"] .pv-sheet h3,
+html[data-theme][data-mode="dark"] .md-head h3,
+html[data-theme] footer .copyright .hamed{
+  color:var(--surface-text);
+}
+html[data-theme] .prayer-card.next .p-name,
+html[data-theme] .prayer-card.next .p-time{
+  color:var(--surface-text);
+}
+html[data-theme] .prayer-card.next .p-period{color:var(--surface-muted)}
+html[data-theme][data-mode="dark"] .btn.primary,
+html[data-theme][data-mode="dark"] .dhikr-item.done .dhikr-count{
+  color:var(--fixed-white);
+}
+/* Beat the older dark-mode pale-gold fills as well. */
+html[data-theme] .tab[aria-selected="true"]{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--heart) 68%,#000),
+    color-mix(in srgb,var(--heart-deep) 82%,#000));
+  color:var(--fixed-white);border-color:transparent;
+}
+html[data-theme] .chip[aria-pressed="true"],
+html[data-theme] .btn.gold,
+html[data-theme] .theme-modes button[aria-pressed="true"],
+html[data-theme] .dhikr-count,
+html[data-theme] .qc-card .qc-go,
+html[data-theme] .play-main,
+html[data-theme] .listen-play .lp-btn,
+html[data-theme] .player .pl-btn.main,
+html[data-theme] .player .pl-btn[aria-pressed="true"],
+html[data-theme] .ayah.playing .ayah-num,
+html[data-theme] .toast .btn.gold,
+html[data-theme] .ded-actions .btn.gold{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--gold2) 62%,#000),
+    color-mix(in srgb,var(--gold) 76%,#000));
+  color:var(--fixed-white);border-color:transparent;
+}
+html[data-theme] .btn.primary,
+html[data-theme] .dhikr-item.done .dhikr-count,
+html[data-theme] .qc-card.listen .qc-go{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--sage2) 62%,#000),
+    color-mix(in srgb,var(--sage) 78%,#000));
+  color:var(--fixed-white);border-color:transparent;
+}
+/* Occasion-card wording is white; only its glow follows the theme. */
+.ramadan-card .rc-title .rc-occ,.ramadan-card .rc-date b,
+.ramadan-card .rc-box b,.ramadan-card .rc-dua{
+  color:var(--fixed-white);
+  text-shadow:0 0 10px color-mix(in srgb,var(--icon) 55%,transparent);
+}
+
+/* Desktop columns (Hamed, 26 Dec): on a computer the adhkar/duas cards
+   sat in one long column beside a big empty space under the tasbeeh.
+   The tasbeeh stays beside them (sticky while scrolling) and the cards
+   flow in two columns; hadith, ayah-search results and the reciter
+   list likewise use the width instead of one long column. Mobile and
+   tablet keep the single column. */
+@media (min-width:1024px){
+  .tasbeeh-layout{
+    grid-template-columns:minmax(340px,380px) minmax(0,1fr);
+    align-items:start;
+  }
+  .tasbeeh-card{position:sticky;top:92px}
+  #adhkarList{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;align-items:start;
+  }
+  #adhkarList .dhikr-item{margin-bottom:0}
+  #hadithList{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;align-items:start;
+  }
+  #hadithList .dhikr-item{margin-bottom:0}
+  #hadithList .loading{grid-column:1/-1}
+  .search-results{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;align-items:start;
+  }
+  .search-results .result-item{margin-bottom:0}
+  .reciter-list{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;align-items:start;
+  }
+}
+@media (min-width:1280px){
+  #hadithList{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -2845,7 +3116,7 @@ adhanAudios.forEach(function(a){
 });
 function hideToast(){ $("toast").classList.remove("show"); }
 $("toastStop").addEventListener("click", function(){ stopAdhan(); hideToast(); });
-$("toastClose").addEventListener("click", hideToast);
+$("toastClose").addEventListener("click", function(){ stopAdhan(); hideToast(); });
 reflectAdhanToggle();
 
 /* ================= Daily ayah / hadith ================= */
