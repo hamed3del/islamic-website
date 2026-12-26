@@ -231,18 +231,18 @@ var cornerSvg =
   }
   var OCCASIONS = [
     {kind:"ramadan", cls:"rc-ramadan", name:"رمضان",
-     img:"assets/occasion-ramadan.jpg", fs:5.8,
-     pos:[[15.44,68.6],[38.46,68.6],[61.4,68.6],[84.43,68.6]],
+     img:"assets/occasion-ramadan.jpg", fs:7.4,
+     pos:[[15.5,71],[38.5,71],[61.5,71],[84.5,71]],
      dua:"اللهم بلغنا رمضان", duaDuring:"تقبل الله صيامكم وقيامكم",
      left:lanternSvg, right:lanternSvg, mid:crescentSvg},
     {kind:"fitr", cls:"rc-fitr", name:"عيد الفطر",
-     img:"assets/occasion-fitr.jpg", fs:5.6,
-     pos:[[13.65,67.2],[37.97,67.2],[61.85,67.2],[85.83,67.2]],
+     img:"assets/occasion-fitr.jpg", fs:7.4,
+     pos:[[15.5,71],[38.5,71],[61.5,71],[84.5,71]],
      dua:"عيد فطر مبارك، تقبل الله منا ومنكم صالح الأعمال", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:balloonSvg("#e8a07a"), right:balloonSvg("#1f9d74"), mid:crescentSvg},
     {kind:"adha", cls:"rc-adha", name:"عيد الأضحى",
-     img:"assets/occasion-adha.jpg", fs:5.6,
-     pos:[[14.07,69.1],[38.0,69.1],[61.92,69.1],[85.84,69.1]],
+     img:"assets/occasion-adha.jpg", fs:7.4,
+     pos:[[15.5,71],[38.5,71],[61.5,71],[84.5,71]],
      dua:"عيد أضحى مبارك، تقبل الله منا ومنكم", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:sheepSvg, right:sheepSvg, mid:kaabaSvg}
   ];
@@ -373,7 +373,14 @@ var cornerSvg =
       '</span>' +
       '<span class="rc-dua"></span>' +
       '<span class="rc-photo"><img alt="" draggable="false" src="' +
-        ((window.OCCASION_DESIGNS && window.OCCASION_DESIGNS[o.kind]) || o.img) + '">' +
+        ((window.OCCASION_DESIGNS && window.OCCASION_DESIGNS[o.kind] &&
+          (window.OCCASION_DESIGNS[o.kind].base || window.OCCASION_DESIGNS[o.kind])) || o.img) + '">' +
+        ((window.OCCASION_DESIGNS && window.OCCASION_DESIGNS[o.kind] &&
+          window.OCCASION_DESIGNS[o.kind].parts) || []).map(function(p){
+          return '<img class="rc-part rc-part-' + p.cls + '" alt="" draggable="false" src="' + p.src +
+            '" style="left:' + p.left + '%;top:' + p.top + '%;width:' + p.width +
+            '%;transform-origin:' + p.origin + '">';
+        }).join("") +
         o.pos.map(function(xy, j){
           return '<span class="rc-live" id="rc' + i + "DHMS"[j] +
             '" style="left:' + xy[0] + '%;top:' + xy[1] +
@@ -1194,6 +1201,8 @@ if(surahBrowser){
   }
   /* return-to-bookmark: the «أكمل من حيث توقفت» card opens the
      mushaf page of the saved ayah, highlighted */
+  /* khatma wird button opens the full mushaf at the wird position */
+  window.__mataabOpenMushaf = function(surah, ayah){ openMushaf(surah, ayah, true); };
   window.__mataabOpenBookmark = function(){
     var bm = null;
     try{ bm = JSON.parse(localStorage.getItem("pv_bookmark") || "null"); }catch(e){}

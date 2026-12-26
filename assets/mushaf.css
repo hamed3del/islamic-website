@@ -1834,10 +1834,28 @@ html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::after{
 }
 .occasion-wrap .ramadan-card .rc-live{
   position:absolute;transform:translate(-50%,-50%);line-height:1;
-  font-family:"Naskh Arabic","Amiri",serif;font-weight:700;
-  color:#ffe9b0;font-variant-numeric:tabular-nums;white-space:nowrap;
-  text-shadow:0 0 .35em rgba(255,214,140,.95),0 0 .8em rgba(255,196,96,.65),
-    0 0 1.6em rgba(255,180,70,.45);
+  font-family:"Naskh Arabic","Amiri",serif;font-weight:900;letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+  /* golden glowing numerals in the designs' own spirit */
+  background:linear-gradient(180deg,#fffbe9 0%,#fff0bd 30%,#ffd97e 58%,#f0b34e 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 .14em rgba(255,214,140,.85))
+         drop-shadow(0 .02em .3em rgba(255,180,70,.5));
+}
+/* Lanterns/balloons cut from Hamed's artwork itself, moving in place
+   over the repaired background; shape unchanged. */
+.occasion-wrap .ramadan-card .rc-photo .rc-part{
+  position:absolute;height:auto;pointer-events:none;will-change:transform;
+}
+@keyframes rcSwing{from{transform:rotate(2.6deg)}to{transform:rotate(-2.6deg)}}
+@keyframes rcBob{from{transform:translateY(0) rotate(1.6deg)}
+                 to{transform:translateY(-1.6%) rotate(-1.6deg)}}
+.occasion-wrap .rc-part-swing{animation:rcSwing 3.6s ease-in-out infinite alternate}
+.occasion-wrap .rc-part-swing-b{animation:rcSwing 4.3s ease-in-out -1.7s infinite alternate-reverse}
+.occasion-wrap .rc-part-bob{animation:rcBob 3.8s ease-in-out infinite alternate}
+.occasion-wrap .rc-part-bob-b{animation:rcBob 4.5s ease-in-out -2.1s infinite alternate-reverse}
+@media (prefers-reduced-motion:reduce){
+  .occasion-wrap .ramadan-card .rc-photo .rc-part{animation:none}
 }
 
 /* Partial reciter (e.g. Abdul Rahman Mossad, 13 surahs): picker above
@@ -1986,3 +2004,21 @@ html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-lantern svg{width
 /* Hamed's designs as-is, a bit smaller (2026-12-26) */
 body .occasion-wrap{max-width:480px}
 @media (min-width:701px){body .occasion-wrap{max-width:min(580px,94vw)}}
+
+/* Hadith: daily card, categories, favourite + share (2026-12-26) */
+.hadith-cats{margin:0 0 14px}
+.hadith-item{padding-inline-end:104px}
+.hadith-item .hadith-share{inset-inline-end:58px}
+.hadith-item .hadith-share svg{width:19px;height:19px}
+.hadith-cat-tag{
+  display:inline-block;font-size:12px;font-weight:900;padding:1px 10px;
+  border-radius:99px;border:1px solid var(--line);color:var(--muted);
+  vertical-align:1px;margin-inline-start:6px;white-space:nowrap;
+}
+#hadithDaily{margin:0 0 16px}
+.hadith-daily-tag{
+  font-weight:900;color:var(--gold);margin:0 0 8px;font-size:16px;
+}
+#hadithDaily .hadith-daily-card{
+  border-color:var(--gold2);background:var(--gold-soft);
+}

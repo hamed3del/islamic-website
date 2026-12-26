@@ -29,7 +29,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226n" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226p" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -2211,9 +2211,11 @@ html[data-theme] .qc-card.listen .qc-go{
 <section class="panel" id="panel-hadith" role="tabpanel" aria-labelledby="tab-hadith">
   <h2 class="section-title">أحاديث نبوية</h2>
   <p class="section-sub">أحاديث صحيحة من كلام النبي صلى الله عليه وسلم، مع راويها وتخريجها. ابحث بكلمة من الحديث أو باسم الراوي.</p>
+  <div id="hadithDaily"></div>
   <div class="quran-tools">
     <input type="search" id="hadithSearch" placeholder="ابحث في الأحاديث… مثال: النية" aria-label="بحث في الأحاديث" />
   </div>
+  <div class="chip-row hadith-cats" id="hadithCats" role="group" aria-label="تصنيفات الأحاديث"></div>
   <div id="hadithList"></div>
 </section>
 
@@ -2350,6 +2352,63 @@ function esc(s){
 }
 /* ================= Hadith ================= */
 var HADITH = [{"t": "إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى", "r": "عمر بن الخطاب", "s": "متفق عليه"}, {"t": "الدين النصيحة", "r": "تميم الداري", "s": "رواه مسلم"}, {"t": "الطهور شطر الإيمان، والحمد لله تملأ الميزان، وسبحان الله والحمد لله تملآن ما بين السماوات والأرض، والصلاة نور، والصدقة برهان، والصبر ضياء، والقرآن حجة لك أو عليك", "r": "أبو مالك الأشعري", "s": "رواه مسلم"}, {"t": "من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت، ومن كان يؤمن بالله واليوم الآخر فليكرم جاره، ومن كان يؤمن بالله واليوم الآخر فليكرم ضيفه", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه", "r": "أنس بن مالك", "s": "متفق عليه"}, {"t": "المسلم من سلم المسلمون من لسانه ويده، والمهاجر من هجر ما نهى الله عنه", "r": "عبد الله بن عمرو", "s": "متفق عليه"}, {"t": "من غدا إلى المسجد أو راح أعد الله له في الجنة نزلا كلما غدا أو راح", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "إن الله طيب لا يقبل إلا طيبا", "r": "أبو هريرة", "s": "رواه مسلم"}, {"t": "دع ما يريبك إلى ما لا يريبك", "r": "الحسن بن علي", "s": "رواه الترمذي والنسائي"}, {"t": "من حسن إسلام المرء تركه ما لا يعنيه", "r": "أبو هريرة", "s": "رواه الترمذي"}, {"t": "لا تغضب", "r": "أبو هريرة", "s": "رواه البخاري"}, {"t": "أحب الأعمال إلى الله أدومها وإن قل", "r": "عائشة", "s": "متفق عليه"}, {"t": "من صلى البردين دخل الجنة", "r": "أبو موسى الأشعري", "s": "متفق عليه"}, {"t": "الصلوات الخمس، والجمعة إلى الجمعة، كفارات لما بينهن ما لم تغش الكبائر", "r": "أبو هريرة", "s": "رواه مسلم"}, {"t": "من قرأ حرفا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها، لا أقول الم حرف، ولكن ألف حرف، ولام حرف، وميم حرف", "r": "عبد الله بن مسعود", "s": "رواه الترمذي"}, {"t": "خيركم من تعلم القرآن وعلمه", "r": "عثمان بن عفان", "s": "رواه البخاري"}, {"t": "اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعا لأصحابه", "r": "أبو أمامة", "s": "رواه مسلم"}, {"t": "مثل الذي يقرأ القرآن وهو حافظ له مع السفرة الكرام البررة، ومثل الذي يقرأ القرآن وهو يتعاهده وهو عليه شديد فله أجران", "r": "عائشة", "s": "متفق عليه"}, {"t": "كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "من قال سبحان الله وبحمده في يوم مائة مرة حطت خطاياه وإن كانت مثل زبد البحر", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "من بنى مسجدا يبتغي به وجه الله بنى الله له مثله في الجنة", "r": "عثمان بن عفان", "s": "متفق عليه"}, {"t": "إنما مثل الجليس الصالح والجليس السوء كحامل المسك ونافخ الكير", "r": "أبو موسى الأشعري", "s": "متفق عليه"}, {"t": "المرء مع من أحب", "r": "عبد الله بن مسعود", "s": "متفق عليه"}, {"t": "من دل على خير فله مثل أجر فاعله", "r": "أبو مسعود الأنصاري", "s": "رواه مسلم"}, {"t": "إذا مات الإنسان انقطع عمله إلا من ثلاث: صدقة جارية، أو علم ينتفع به، أو ولد صالح يدعو له", "r": "أبو هريرة", "s": "رواه مسلم"}, {"t": "من نفس عن مؤمن كربة من كرب الدنيا نفس الله عنه كربة من كرب يوم القيامة، ومن يسر على معسر يسر الله عليه في الدنيا والآخرة، والله في عون العبد ما كان العبد في عون أخيه", "r": "أبو هريرة", "s": "رواه مسلم"}, {"t": "اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن", "r": "أبو ذر الغفاري", "s": "رواه الترمذي"}, {"t": "احفظ الله يحفظك، احفظ الله تجده تجاهك، إذا سألت فاسأل الله، وإذا استعنت فاستعن بالله", "r": "عبد الله بن عباس", "s": "رواه الترمذي"}, {"t": "ازهد في الدنيا يحبك الله، وازهد فيما عند الناس يحبك الناس", "r": "سهل بن سعد", "s": "رواه ابن ماجه"}, {"t": "لا ضرر ولا ضرار", "r": "أبو سعيد الخدري", "s": "رواه ابن ماجه والدارقطني"}, {"t": "من رأى منكم منكرا فليغيره بيده، فإن لم يستطع فبلسانه، فإن لم يستطع فبقلبه، وذلك أضعف الإيمان", "r": "أبو سعيد الخدري", "s": "رواه مسلم"}, {"t": "كلكم راع وكلكم مسؤول عن رعيته", "r": "عبد الله بن عمر", "s": "متفق عليه"}, {"t": "اليد العليا خير من اليد السفلى، واليد العليا هي المنفقة، والسفلى هي السائلة", "r": "عبد الله بن عمر", "s": "متفق عليه"}, {"t": "سبق المفردون، قالوا: وما المفردون يا رسول الله؟ قال: الذاكرون الله كثيرا والذاكرات", "r": "أبو هريرة", "s": "رواه مسلم"}, {"t": "من صام رمضان إيمانا واحتسابا غفر له ما تقدم من ذنبه", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "من قام ليلة القدر إيمانا واحتسابا غفر له ما تقدم من ذنبه", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "العمرة إلى العمرة كفارة لما بينهما، والحج المبرور ليس له جزاء إلا الجنة", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "من حج فلم يرفث ولم يفسق رجع كيوم ولدته أمه", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "تبسمك في وجه أخيك لك صدقة", "r": "أبو ذر الغفاري", "s": "رواه الترمذي"}, {"t": "الكلمة الطيبة صدقة، وإماطة الأذى عن الطريق صدقة", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "من توضأ فأحسن الوضوء خرجت خطاياه من جسده حتى تخرج من تحت أظفاره", "r": "عثمان بن عفان", "s": "رواه مسلم"}, {"t": "السواك مطهرة للفم مرضاة للرب", "r": "عائشة", "s": "رواه النسائي وابن خزيمة"}, {"t": "أحب البلاد إلى الله مساجدها، وأبغض البلاد إلى الله أسواقها", "r": "أبو هريرة", "s": "رواه مسلم"}, {"t": "صلاة الجماعة تفضل صلاة الفذ بسبع وعشرين درجة", "r": "عبد الله بن عمر", "s": "متفق عليه"}, {"t": "من صلى العشاء في جماعة فكأنما قام نصف الليل، ومن صلى الصبح في جماعة فكأنما صلى الليل كله", "r": "عثمان بن عفان", "s": "رواه مسلم"}, {"t": "ركعتا الفجر خير من الدنيا وما فيها", "r": "عائشة", "s": "رواه مسلم"}, {"t": "من حافظ على أربع ركعات قبل الظهر وأربع بعدها حرمه الله على النار", "r": "أم حبيبة", "s": "رواه أبو داود والترمذي"}, {"t": "سبعة يظلهم الله في ظله يوم لا ظل إلا ظله: إمام عادل، وشاب نشأ في عبادة الله، ورجل قلبه معلق في المساجد، ورجلان تحابا في الله اجتمعا عليه وتفرقا عليه، ورجل دعته امرأة ذات منصب وجمال فقال إني أخاف الله، ورجل تصدق بصدقة فأخفاها حتى لا تعلم شماله ما تنفق يمينه، ورجل ذكر الله خاليا ففاضت عيناه", "r": "أبو هريرة", "s": "متفق عليه"}, {"t": "من يرد الله به خيرا يفقهه في الدين", "r": "معاوية بن أبي سفيان", "s": "متفق عليه"}, {"t": "بلغوا عني ولو آية", "r": "عبد الله بن عمرو", "s": "رواه البخاري"}];
+var HADITH_CATS = ["إيمان", "أخلاق", "صلاة", "أخلاق", "أخلاق", "أخلاق", "صلاة", "أخلاق", "أخلاق", "أخلاق", "أخلاق", "إيمان", "صلاة", "صلاة", "قرآن وذكر", "قرآن وذكر", "قرآن وذكر", "قرآن وذكر", "قرآن وذكر", "قرآن وذكر", "صدقة وعلم", "أخلاق", "أخلاق", "صدقة وعلم", "صدقة وعلم", "أخلاق", "أخلاق", "إيمان", "أخلاق", "أخلاق", "أخلاق", "أخلاق", "صدقة وعلم", "قرآن وذكر", "صيام وحج", "صيام وحج", "صيام وحج", "صيام وحج", "أخلاق", "صدقة وعلم", "صلاة", "صلاة", "صلاة", "صلاة", "صلاة", "صلاة", "صلاة", "إيمان", "صدقة وعلم", "صدقة وعلم"];
+var HADITH_CAT_LIST = ["الكل","المفضلة","صلاة","أخلاق","قرآن وذكر","إيمان","صيام وحج","صدقة وعلم"];
+var hadithCat = "الكل";
+var hadithFavs = store("hadithFavs") || [];
+var H_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg>';
+var H_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>';
+function hadithCard(h, i, extra){
+  var isF = hadithFavs.indexOf(i) !== -1;
+  return '<article class="dhikr-item dua-item hadith-item' + (extra || "") + '">' +
+    '<button class="dua-fav" type="button" data-hfav="' + i + '" aria-pressed="' + isF + '" ' +
+      'aria-label="' + (isF ? "إزالة من المفضلة" : "إضافة إلى المفضلة") + '">' + H_STAR + '</button>' +
+    '<button class="dua-fav hadith-share" type="button" data-hshare="' + i + '" aria-label="مشاركة الحديث">' + H_SHARE + '</button>' +
+    '<span class="dhikr-text">قال رسول الله صلى الله عليه وسلم: «' + esc(h.t) + '»</span>' +
+    '<span class="dua-title" style="margin:10px 0 0">عن ' + esc(h.r) + ' رضي الله عنه — ' + esc(h.s) +
+      ' <span class="hadith-cat-tag">' + esc(HADITH_CATS[i]) + '</span></span>' +
+  '</article>';
+}
+function hadithToast(msg){
+  var t = document.getElementById("hadithToast");
+  if(!t){ t = document.createElement("div"); t.id = "hadithToast"; t.className = "pv-toast";
+    document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+function bindHadithActions(root){
+  if(!root) return;
+  root.querySelectorAll("[data-hfav]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = +btn.getAttribute("data-hfav"), at = hadithFavs.indexOf(i);
+      if(at === -1) hadithFavs.push(i); else hadithFavs.splice(at, 1);
+      store("hadithFavs", hadithFavs);
+      renderHadithDaily();
+      renderHadith(($("hadithSearch") || {}).value || "");
+    });
+  });
+  root.querySelectorAll("[data-hshare]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var h = HADITH[+btn.getAttribute("data-hshare")];
+      var text = "قال رسول الله صلى الله عليه وسلم: «" + h.t + "»\nعن " + h.r +
+        " رضي الله عنه — " + h.s + "\nمن موقع متاب: https://mataab-official.vercel.app";
+      if(navigator.share){
+        navigator.share({title: "حديث نبوي", text: text}).catch(function(){});
+      }else if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ hadithToast("اتنسخ الحديث، الصقه وشاركه"); },
+          function(){ hadithToast("ما قدرناش ننسخ، جرّب تاني"); });
+      }else hadithToast("المشاركة مش متاحة على المتصفح ده");
+    });
+  });
+}
+function renderHadithDaily(){
+  var box = $("hadithDaily"); if(!box) return;
+  var now = new Date();
+  var dayNum = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  var i = (dayNum + now.getFullYear()) % HADITH.length;
+  box.innerHTML = '<div class="hadith-daily-tag">حديث اليوم</div>' + hadithCard(HADITH[i], i, " hadith-daily-card");
+  bindHadithActions(box);
+}
 function renderHadith(q){
   var list = $("hadithList");
   if(!list) return;
@@ -2360,18 +2419,41 @@ function renderHadith(q){
     return w.replace(/^ال/, "");
   });
   var html = "", shown = 0;
-  HADITH.forEach(function(h){
-    var hay = norm(h.t + " " + h.r + " " + h.s);
+  HADITH.forEach(function(h, i){
+    if(hadithCat === "المفضلة" && hadithFavs.indexOf(i) === -1) return;
+    if(hadithCat !== "الكل" && hadithCat !== "المفضلة" && HADITH_CATS[i] !== hadithCat) return;
+    var hay = norm(h.t + " " + h.r + " " + h.s + " " + HADITH_CATS[i]);
     hay += " " + hay.replace(/يات/g, "يه").replace(/وات/g, "اه");
     if(tokens.length && !tokens.every(function(w){ return hay.indexOf(w) !== -1; })) return;
     shown++;
-    html += '<article class="dhikr-item dua-item">' +
-      '<span class="dhikr-text">قال رسول الله صلى الله عليه وسلم: «' + esc(h.t) + '»</span>' +
-      '<span class="dua-title" style="margin:10px 0 0">عن ' + esc(h.r) + ' رضي الله عنه — ' + esc(h.s) + '</span>' +
-    '</article>';
+    html += hadithCard(h, i);
   });
-  list.innerHTML = html || '<div class="loading">لا يوجد حديث مطابق لبحثك.</div>';
+  list.innerHTML = html || (hadithCat === "المفضلة" && !tokens.length
+    ? '<div class="loading">لسه ما فيش أحاديث في المفضلة، دوس على النجمة جنب أي حديث عشان يظهر هنا.</div>'
+    : '<div class="loading">لا يوجد حديث مطابق لبحثك.</div>');
+  bindHadithActions(list);
 }
+(function(){
+  var catsEl = $("hadithCats");
+  if(catsEl){
+    catsEl.innerHTML = HADITH_CAT_LIST.map(function(c){
+      return '<button class="chip" type="button" data-hcat="' + c + '" aria-pressed="' +
+        (c === hadithCat) + '">' + (c === "المفضلة"
+          ? '<svg class="chip-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg>' : "") +
+        c + '</button>';
+    }).join("");
+    catsEl.querySelectorAll("[data-hcat]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        hadithCat = btn.getAttribute("data-hcat");
+        catsEl.querySelectorAll("[data-hcat]").forEach(function(x){
+          x.setAttribute("aria-pressed", x === btn ? "true" : "false");
+        });
+        renderHadith(($("hadithSearch") || {}).value || "");
+      });
+    });
+  }
+})();
+renderHadithDaily();
 renderHadith("");
 var hadithSearchEl = $("hadithSearch");
 if(hadithSearchEl) hadithSearchEl.addEventListener("input", function(){ renderHadith(this.value); });
@@ -5011,7 +5093,8 @@ $("khatmaArea").addEventListener("click", function(e){
       var where = globalToSurahAyah(pos);
       if(!where) return;
       goTab("panel-quran", false);
-      openSurah(where.surah, where.ayah);
+      if(window.__mataabOpenMushaf) window.__mataabOpenMushaf(where.surah, where.ayah);
+      else openSurah(where.surah, where.ayah);
     });
   }
 });
@@ -5456,7 +5539,7 @@ if(openedDedication){
 <script src="assets/mushaf-tafsir-sample.js"></script>
 <script src="assets/mushaf-douri-data.js"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
-<script src="assets/occasion-designs.js?v=20261226o"></script>
-<script src="assets/mushaf.js?v=20261226o"></script>
+<script src="assets/occasion-designs.js?v=20261226p"></script>
+<script src="assets/mushaf.js?v=20261226p"></script>
 </body>
 </html>
