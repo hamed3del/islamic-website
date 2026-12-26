@@ -417,15 +417,30 @@ function figure(pose){
       '<path d="M50 126c3 3 7 3 10 1" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round"/>' +
       '<circle cx="66" cy="118" r="3.4" fill="' + SKIN + '"/>' +
       '</svg>';
-  /* sit: tashahhud — sitting on the feet, hands on the thighs,
-     right index finger raised */
+  /* sit: tashahhud — sitting on the feet, gaze lowered. The right
+     hand (viewer's left) rests on the right thigh as a calm closed
+     fist with ONLY the index finger raised straight up, drawn large
+     and outlined so it cannot be misread as any other sign (Hamed,
+     26 Dec); the left hand lies flat and open on the left thigh. */
   return open +
     '<path d="M64 132c6-12 20-18 36-18s30 6 36 18c2 5-2 9-8 9H72c-6 0-10-4-8-9Z" fill="' + PANTS + '"/>' +
     shoe(66, 132, true) + shoe(134, 132, false) +
     '<path d="M79 58c0-6 9-9 21-9s21 3 21 9l3 52c0 5-4 8-9 8H85c-5 0-9-3-9-8Z" fill="' + SHIRT + '"/>' +
     '<path d="M92 50h16l-8 9Z" fill="#fff8ea"/>' +
-    arm(81, 62, 72, 96, 80, 120) + arm(119, 62, 128, 96, 120, 120) +
-    '<path d="M120 120v-13" stroke="' + SKIN + '" stroke-width="5" stroke-linecap="round"/>' +
+    arm(81, 62, 70, 94, 78, 116) + arm(119, 62, 130, 94, 122, 118) +
+    /* left hand flat on the left thigh, fingers together pointing
+       toward the knee */
+    '<ellipse cx="122" cy="122" rx="11" ry="7" fill="' + SKIN + '" stroke="' + SKIN_D + '" stroke-width="1.8"/>' +
+    '<g stroke="' + SKIN_D + '" stroke-width="1.8" stroke-linecap="round">' +
+    '<path d="M116 126v3M122 127v3M128 126v3"/></g>' +
+    /* right index finger: one clear capsule rising from the fist */
+    '<rect x="70.5" y="90" width="7" height="24" rx="3.5" fill="' + SKIN + '" stroke="' + SKIN_D + '" stroke-width="1.8"/>' +
+    /* right fist resting on the right thigh, curled fingers shown
+       as three calm knuckle arcs, thumb tucked at the side */
+    '<ellipse cx="78" cy="121" rx="11" ry="8.5" fill="' + SKIN + '" stroke="' + SKIN_D + '" stroke-width="1.8"/>' +
+    '<g fill="none" stroke="' + SKIN_D + '" stroke-width="1.8" stroke-linecap="round">' +
+    '<path d="M71 118c1.6-2 4.4-2 6 0"/><path d="M78 119c1.6-2 4.4-2 6 0"/>' +
+    '<path d="M74.5 124c1.6-2 4.4-2 6 0"/></g>' +
     head(100, 36, 16) + '</svg>';
 }
 var SALAH_STEPS = [
@@ -624,7 +639,8 @@ function renderCalendar(){
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>' +
     '<div class="cal-title"><b>' + GREG_MONTHS[calMonth] + ' ' + ar(calYear) + '</b><span>' + hijriTitle + '</span></div>' +
     '<button class="cal-nav" type="button" id="calNext" aria-label="الشهر اللي بعده">' +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>';
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>' +
+    '<div class="cal-today-row"><button class="cal-today-btn" type="button" id="calToday">النهاردة</button></div>';
   html += '<div class="cal-week">' + WEEK.map(function(w){ return '<span>' + w + '</span>'; }).join("") + '</div>';
   html += '<div class="cal-grid">';
   var cells = lead + daysInMonth, rows = Math.ceil(cells / 7) * 7, occList = [];
@@ -650,13 +666,11 @@ function renderCalendar(){
   html += '<div class="cal-legend">' +
     '<span class="lg-today"><i></i>النهارده</span>' +
     '<span class="lg-ramadan"><i></i>رمضان</span>' +
-    '<span class="lg-white"><i></i>الأيام البيض</span>' +
     '<span class="lg-occ"><i></i>مناسبة إسلامية</span></div>';
   var sh = hijriOf(selDate), socc = occasionOf(sh);
   html += '<div class="cal-card"><div class="cc-day">' + fmtGreg(selDate) +
     (sh ? '<br>' + fmtHijri(sh) : '') + '</div>' +
     (socc ? '<div class="cc-occ">' + socc + '</div>' : '') +
-    (isWhiteDay(sh) ? '<div class="cc-white">من الأيام البيض — يستحب صيامها</div>' : '') +
     '</div>';
   html += '<div class="cal-occ-list"><h3>مناسبات ' + GREG_MONTHS[calMonth] + '</h3>';
   if(occList.length){
@@ -671,6 +685,11 @@ function renderCalendar(){
   });
   $id("calNext").addEventListener("click", function(){
     calMonth++; if(calMonth > 11){ calMonth = 0; calYear++; } renderCalendar();
+  });
+  $id("calToday").addEventListener("click", function(){
+    calYear = today.getFullYear(); calMonth = today.getMonth();
+    selDate = new Date(today);
+    renderCalendar();
   });
   calView.querySelectorAll("[data-date]").forEach(function(b){
     b.addEventListener("click", function(){
