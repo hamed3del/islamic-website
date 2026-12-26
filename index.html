@@ -86,7 +86,7 @@ try{
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226ruqyahdl1" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226offline1" />
 <link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc34" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
@@ -3025,6 +3025,26 @@ var RUQYAH_TRACKS = [
   {name:"ياسر سلامة", file:"007.mp3", size:13599245}
 ];
 var ruqyahCurrent = -1, ruqyahRepeat = false;
+/* Hamed, 26 Dec (website, mobile + computer): a ruqyah downloaded
+   once must stay inside the site and play afterwards without net,
+   and must not be downloadable again. The file is stored in Cache
+   Storage on this device/browser; playback reads it from there. */
+var RUQYAH_CACHE = "mataab-ruqyah-v1";
+function ruqyahCacheKey(i){
+  return new URL("ruqyah-offline/" + RUQYAH_TRACKS[i].file,
+    window.location.href).href;
+}
+function ruqyahCachedBlob(i){
+  if(!window.caches) return Promise.resolve(null);
+  return caches.open(RUQYAH_CACHE).then(function(cache){
+    return cache.match(ruqyahCacheKey(i));
+  }).then(function(res){
+    return res ? res.blob() : null;
+  }).then(function(blob){
+    return blob && blob.size > 0 ? blob : null;
+  }).catch(function(){ return null; });
+}
+var ruqyahPlayToken = 0, ruqyahObjectUrl = null;
 function ruqyahFmt(sec){
   if(!isFinite(sec) || sec < 0) sec = 0;
   var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
@@ -3055,28 +3075,47 @@ function playRuqyahTrack(i){
     return;
   }
   ruqyahCurrent = i;
-  audio.src = "https://quran.tv/mp3/roqya/files/" +
-    RUQYAH_TRACKS[i].file;
+  var token = ++ruqyahPlayToken;
   $("ruqyahPlayer").hidden = false;
   $("ruqyahNow").textContent = "الرقية الشرعية بصوت " + RUQYAH_TRACKS[i].name;
   $("ruqyahSeek").value = 0;
   $("ruqyahCur").textContent = ruqyahFmt(0);
   $("ruqyahDur").textContent = ruqyahFmt(0);
-  audio.play().catch(function(){
-    hadithToast("ما قدرناش نشغل الصوت، اتأكد من النت وجرّب تاني");
-  });
   ruqyahReflect();
+  /* downloaded once = stored inside the site: play it from there,
+     with no net at all; otherwise stream it as before */
+  ruqyahCachedBlob(i).then(function(blob){
+    if(token !== ruqyahPlayToken || ruqyahCurrent !== i) return;
+    if(ruqyahObjectUrl){ URL.revokeObjectURL(ruqyahObjectUrl); ruqyahObjectUrl = null; }
+    if(blob){
+      ruqyahObjectUrl = URL.createObjectURL(blob);
+      audio.src = ruqyahObjectUrl;
+    } else {
+      audio.src = "https://quran.tv/mp3/roqya/files/" +
+        RUQYAH_TRACKS[i].file;
+    }
+    audio.play().catch(function(){
+      hadithToast(blob
+        ? "ما قدرناش نشغل الرقية المحمّلة، جرّب تاني"
+        : "ما قدرناش نشغل الصوت، اتأكد من النت وجرّب تاني");
+    });
+    ruqyahReflect();
+  });
 }
 (function(){
   var box = $("ruqyahTracks"), audio = $("ruqyahAudio");
   if(!box || !audio) return;
   /* Download mark beside every reciter, like the Quran listening
-     (Hamed, 26 Dec): it downloads the ruqyah in his voice onto the
-     device so it can be heard later without internet; while
+     (Hamed, 26 Dec): it downloads the ruqyah in his voice into the
+     site once, so it plays later without internet and cannot be
+     downloaded again; while
      downloading it becomes a stop button, like the Quran download. */
   var RT_DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7.2 10.2 4.8 4.8 4.8-4.8"/><path d="M4.5 19.5h15"/></svg>';
   var RT_STOP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
-  box.innerHTML = '<p class="ruqyah-dl-note">علامة التحميل بتنزّل الرقية الشرعية بصوت الشيخ على جهازك، عشان تسمعها بعد كده من غير نت. اللي عايز يسمعها من غير نت لازم يحوّلها ويحمّلها الأول على جهازه من علامة التحميل.</p>' +
+  var RT_CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg>';
+  var RT_NOTE = "علامة التحميل بتنزّل الرقية بصوته جوه الموقع مرة واحدة، وبعد كده تشتغل من غير نت ومش هتحتاج تحمّلها تاني";
+  var RT_DONE_NOTE = "محمّلة جوه الموقع — تشتغل من غير نت (دوس علامة الصح لو عايز تحذفها)";
+  box.innerHTML = '<p class="ruqyah-dl-note">علامة التحميل بتنزّل الرقية الشرعية بصوت الشيخ جوه الموقع مرة واحدة، وبعد كده تشتغل من غير نت ومش هتحتاج تحمّلها تاني.</p>' +
   RUQYAH_TRACKS.map(function(t, i){
     return '<div class="ruqyah-track" data-rrow="' + i + '">' +
       '<button class="rt-play-btn" type="button" data-rtrack="' + i +
@@ -3084,13 +3123,33 @@ function playRuqyahTrack(i){
       '<span class="rt-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span></button>' +
       '<span class="rt-main"><span class="rt-name">الرقية الشرعية — ' + esc(t.name) + '</span>' +
       '<span class="rt-meta">الرقية الشرعية كاملة <span class="rt-state"></span></span>' +
-      '<span class="rt-dl-note">علامة التحميل بتنزّل الرقية بصوته على جهازك، عشان تسمعها بعد كده من غير نت</span>' +
+      '<span class="rt-dl-note">' + RT_NOTE + '</span>' +
       '<span class="rt-prog"><i></i></span></span>' +
       '<button class="rt-dl" type="button" data-rdl="' + i +
       '" aria-label="تحميل الرقية بصوت ' + esc(t.name) + '">' + RT_DL_ICON + '</button>' +
     '</div>';
   }).join("");
   var ruqyahDl = null;
+  function paintRuqyahDownloaded(i, downloaded){
+    var row = box.querySelector('[data-rrow="' + i + '"]');
+    if(!row) return;
+    var btn = row.querySelector("[data-rdl]");
+    var note = row.querySelector(".rt-dl-note");
+    var bar = row.querySelector(".rt-prog i");
+    btn.dataset.downloaded = downloaded ? "1" : "";
+    btn.innerHTML = downloaded ? RT_CHECK_ICON : RT_DL_ICON;
+    btn.classList.toggle("done", !!downloaded);
+    btn.setAttribute("aria-label", downloaded
+      ? "الرقية بصوت " + RUQYAH_TRACKS[i].name + " محمّلة جوه الموقع، دوس لحذفها"
+      : "تحميل الرقية بصوت " + RUQYAH_TRACKS[i].name);
+    note.textContent = downloaded ? RT_DONE_NOTE : RT_NOTE;
+    bar.style.width = downloaded ? "100%" : "0%";
+  }
+  RUQYAH_TRACKS.forEach(function(t, i){
+    ruqyahCachedBlob(i).then(function(blob){
+      if(blob) paintRuqyahDownloaded(i, true);
+    });
+  });
   box.querySelectorAll("[data-rdl]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var i = +btn.getAttribute("data-rdl");
@@ -3099,6 +3158,19 @@ function playRuqyahTrack(i){
       var note = row.querySelector(".rt-dl-note");
       if(ruqyahDl && ruqyahDl.i === i){
         ruqyahDl.controller.abort();
+        return;
+      }
+      if(btn.dataset.downloaded === "1"){
+        /* already inside the site: never download it again;
+           tapping the check only deletes the stored copy */
+        if(!window.confirm("الرقية بصوت " + RUQYAH_TRACKS[i].name +
+          " محمّلة جوه الموقع وبتشتغل من غير نت. تحذفها من الموقع؟")) return;
+        if(window.caches) caches.open(RUQYAH_CACHE).then(function(cache){
+          return cache.delete(ruqyahCacheKey(i));
+        }).then(function(){
+          paintRuqyahDownloaded(i, false);
+          hadithToast("اتحذفت الرقية من الموقع");
+        }).catch(function(){});
         return;
       }
       if(ruqyahDl){
@@ -3114,10 +3186,11 @@ function playRuqyahTrack(i){
       note.textContent = "جار تحميل الرقية بصوت " + RUQYAH_TRACKS[i].name + "… دوس علامة الإيقاف لو عايز توقف التحميل";
       var done = function(msg){
         ruqyahDl = null;
-        btn.innerHTML = RT_DL_ICON;
         btn.classList.remove("downloading");
-        btn.setAttribute("aria-label", "تحميل الرقية بصوت " + RUQYAH_TRACKS[i].name);
         row.classList.remove("downloading");
+        if(msg === true){ paintRuqyahDownloaded(i, true); return; }
+        btn.innerHTML = RT_DL_ICON;
+        btn.setAttribute("aria-label", "تحميل الرقية بصوت " + RUQYAH_TRACKS[i].name);
         note.textContent = msg;
       };
       fetch("/api/ruqyah?file=" + RUQYAH_TRACKS[i].file, {signal: controller.signal})
@@ -3139,33 +3212,45 @@ function playRuqyahTrack(i){
             });
           }
           return pump().then(function(){
-            return new Blob(parts, {type:"audio/mpeg"});
+            var blob = new Blob(parts, {type:"audio/mpeg"});
+            if(total > 0 && blob.size < total * 0.98)
+              throw new Error("incomplete download");
+            return blob;
           });
         })
         .then(function(blob){
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "الرقية الشرعية - " + RUQYAH_TRACKS[i].name + ".mp3";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
-          bar.style.width = "100%";
-          done("اتحمّلت الرقية على جهازك، تقدر تسمعها من غير نت");
+          if(!window.caches){
+            /* very old browser with no in-site storage: save the
+               file itself, and say so plainly */
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "الرقية الشرعية - " + RUQYAH_TRACKS[i].name + ".mp3";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+            bar.style.width = "0%";
+            done("متصفحك مش بيدعم التخزين جوه الموقع، فنزّلنا الرقية ملف على جهازك");
+            return null;
+          }
+          return caches.open(RUQYAH_CACHE).then(function(cache){
+            return cache.put(ruqyahCacheKey(i), new Response(blob, {
+              headers: {"Content-Type":"audio/mpeg",
+                "Content-Length": String(blob.size)}
+            }));
+          }).then(function(){
+            if(navigator.storage && navigator.storage.persist)
+              navigator.storage.persist().catch(function(){});
+            done(true);
+            hadithToast("اتحمّلت الرقية جوه الموقع، هتشتغل بعد كده من غير نت");
+          });
         })
         .catch(function(err){
           bar.style.width = "0%";
           if(err && (err.name === "AbortError" || controller.signal.aborted)){
-            done("وقّفت التحميل. علامة التحميل بتنزّل الرقية بصوته على جهازك، عشان تسمعها بعد كده من غير نت");
+            done("وقّفت التحميل. " + RT_NOTE);
           } else {
-            /* in-page download failed: fall back to the source's own
-               download link, which still saves the file */
-            var a = document.createElement("a");
-            a.href = "https://quran.tv/wp-admin/admin-ajax.php?action=download_surah&file_url=" +
-              encodeURIComponent("https://quran.tv/mp3/roqya/files/" + RUQYAH_TRACKS[i].file);
-            a.target = "_blank"; a.rel = "noopener";
-            document.body.appendChild(a); a.click(); a.remove();
-            done("بدأ تحميل الرقية على جهازك، تقدر تسمعها بعد كده من غير نت");
+            done("حصلت مشكلة في التحميل، اتأكد من النت ودوس علامة التحميل تجرب تاني");
           }
         });
     });
@@ -6470,7 +6555,7 @@ if(openedDedication){
 <script src="assets/mushaf-medina-data.js?v=medina1"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
 <script src="assets/occasion-designs.js?v=20261226occ6"></script>
-<script src="assets/mushaf.js?v=20261226star1"></script>
+<script src="assets/mushaf.js?v=20261226offline1"></script>
 <script src="assets/kids-art.js?v=20261226kc34"></script>
 <script src="assets/kids-calendar.js?v=20261226kc34"></script>
 <script>

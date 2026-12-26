@@ -2493,3 +2493,4 @@ body .occasion-wrap .ramadan-card.rc-adha .rc-stars{display:none!important}
 .rt-dl:hover{background:var(--gold-soft)}
 .rt-dl svg{width:26px;height:26px}
 .rt-dl.downloading{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;border-color:var(--gold)}
+.rt-dl.done{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;border-color:var(--gold)}

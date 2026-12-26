@@ -3039,19 +3039,37 @@ if(surahBrowser){
      Either way the page must stay open until it finishes; the stop
      button aborts at once. One download at a time. */
   var webDlActive = null;
-  var CRC_TABLE = null;
+  var CRC_TABLES = null;
   function crc32Update(crc, chunk){
-    if(!CRC_TABLE){
-      CRC_TABLE = [];
-      for(var n = 0; n < 256; n++){
-        var c = n;
-        for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-        CRC_TABLE[n] = c >>> 0;
+    if(!CRC_TABLES){
+      CRC_TABLES = [];
+      for(var t = 0; t < 8; t++){
+        var table = new Uint32Array(256);
+        for(var n = 0; n < 256; n++){
+          var c = t === 0 ? n : CRC_TABLES[t - 1][n];
+          if(t === 0){
+            for(var k = 0; k < 8; k++)
+              c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          } else {
+            c = (c >>> 8) ^ CRC_TABLES[0][c & 0xFF];
+          }
+          table[n] = c >>> 0;
+        }
+        CRC_TABLES.push(table);
       }
     }
-    crc = crc ^ 0xFFFFFFFF;
-    for(var i = 0; i < chunk.length; i++)
-      crc = CRC_TABLE[(crc ^ chunk[i]) & 0xFF] ^ (crc >>> 8);
+    crc = (crc ^ 0xFFFFFFFF) >>> 0;
+    var i = 0, len = chunk.length;
+    for(; i + 8 <= len; i += 8){
+      var x = (crc ^ (chunk[i] | (chunk[i + 1] << 8) |
+        (chunk[i + 2] << 16) | (chunk[i + 3] << 24))) >>> 0;
+      crc = (CRC_TABLES[7][x & 0xFF] ^ CRC_TABLES[6][(x >>> 8) & 0xFF] ^
+        CRC_TABLES[5][(x >>> 16) & 0xFF] ^ CRC_TABLES[4][(x >>> 24) & 0xFF] ^
+        CRC_TABLES[3][chunk[i + 4]] ^ CRC_TABLES[2][chunk[i + 5]] ^
+        CRC_TABLES[1][chunk[i + 6]] ^ CRC_TABLES[0][chunk[i + 7]]) >>> 0;
+    }
+    for(; i < len; i++)
+      crc = (CRC_TABLES[0][(crc ^ chunk[i]) & 0xFF] ^ (crc >>> 8)) >>> 0;
     return (crc ^ 0xFFFFFFFF) >>> 0;
   }
   function surahFileName(n, ext){
@@ -3341,72 +3359,94 @@ if(surahBrowser){
         feedPcm(mono, ab.sampleRate);
       }).catch(function(){ /* a broken segment is skipped, not fatal */ });
     }
-    var buf = new Uint8Array(0), id3Skipped = false, frameTs = 0;
+    /* Hamed, 26 Dec: reciter downloads took far too long. The old
+       loop copied the whole remaining buffer for every MP3 frame
+       and chained a promise per frame (millions of frames per
+       reciter). Now frames are walked with an offset in a plain
+       loop, pausing only when the decode/encode queues are full. */
+    var buf = new Uint8Array(0), bufOff = 0, id3Skipped = false, frameTs = 0;
     function append(chunk){
+      if(bufOff > 0){ buf = buf.slice(bufOff); bufOff = 0; }
       var nb = new Uint8Array(buf.length + chunk.length);
       nb.set(buf, 0); nb.set(chunk, buf.length);
       buf = nb;
     }
     function processFrames(final){
-      var chain = Promise.resolve();
-      function step(){
-        if(signal.aborted) throw new DOMException("aborted", "AbortError");
-        if(encErr) throw encErr;
-        if(decErr) throw decErr;
-        if(emitErr) throw emitErr;
-        if(!id3Skipped){
-          if(buf.length < 10 && !final) return Promise.resolve();
-          if(buf.length >= 10 && buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33){
-            var sz = ((buf[6] & 0x7F) << 21) | ((buf[7] & 0x7F) << 14) |
-                     ((buf[8] & 0x7F) << 7) | (buf[9] & 0x7F);
-            var total = 10 + sz + ((buf[5] & 0x10) ? 10 : 0);
-            if(buf.length < total && !final) return Promise.resolve();
-            buf = buf.slice(Math.min(total, buf.length));
+      function loop(){
+        while(true){
+          if(signal.aborted) throw new DOMException("aborted", "AbortError");
+          if(encErr) throw encErr;
+          if(decErr) throw decErr;
+          if(emitErr) throw emitErr;
+          var avail = buf.length - bufOff;
+          if(!id3Skipped){
+            if(avail < 10 && !final) return Promise.resolve();
+            if(avail >= 10 && buf[bufOff] === 0x49 &&
+               buf[bufOff + 1] === 0x44 && buf[bufOff + 2] === 0x33){
+              var sz = ((buf[bufOff + 6] & 0x7F) << 21) |
+                       ((buf[bufOff + 7] & 0x7F) << 14) |
+                       ((buf[bufOff + 8] & 0x7F) << 7) | (buf[bufOff + 9] & 0x7F);
+              var total = 10 + sz + ((buf[bufOff + 5] & 0x10) ? 10 : 0);
+              if(avail < total && !final) return Promise.resolve();
+              bufOff += Math.min(total, avail);
+              avail = buf.length - bufOff;
+            }
+            id3Skipped = true;
           }
-          id3Skipped = true;
-        }
-        var info = mp3FrameInfo(buf, 0);
-        if(!info){
-          /* resync: drop bytes until the next frame sync */
-          var idx = -1;
-          for(var i = 1; i + 1 < buf.length; i++)
-            if(buf[i] === 0xFF && (buf[i + 1] & 0xE0) === 0xE0){ idx = i; break; }
-          if(idx < 0){
-            if(final){ buf = new Uint8Array(0); return Promise.resolve(); }
-            if(buf.length > 65536) buf = buf.slice(buf.length - 3);
+          if(avail < 4){
+            if(final){ buf = new Uint8Array(0); bufOff = 0; }
             return Promise.resolve();
           }
-          buf = buf.slice(idx);
-          return step();
-        }
-        if(buf.length < info.len){
-          if(final){ buf = new Uint8Array(0); return Promise.resolve(); }
-          return Promise.resolve();
-        }
-        var frame = buf.slice(0, info.len);
-        buf = buf.slice(info.len);
-        var ts = Math.round(frameTs * 1e6 / info.sr);
-        frameTs += info.samples;
-        return ensureDecoder(info).then(function(ok){
-          if(ok){
+          var info = mp3FrameInfo(buf, bufOff);
+          if(!info){
+            var idx = -1;
+            for(var i = bufOff + 1; i + 1 < buf.length; i++)
+              if(buf[i] === 0xFF && (buf[i + 1] & 0xE0) === 0xE0){ idx = i; break; }
+            if(idx < 0){
+              if(final){ buf = new Uint8Array(0); bufOff = 0; }
+              else if(avail > 65536) bufOff = buf.length - 3;
+              return Promise.resolve();
+            }
+            bufOff = idx;
+            continue;
+          }
+          if(avail < info.len){
+            if(final){ buf = new Uint8Array(0); bufOff = 0; }
+            return Promise.resolve();
+          }
+          var frame = buf.slice(bufOff, bufOff + info.len);
+          bufOff += info.len;
+          if(bufOff > 262144){ buf = buf.slice(bufOff); bufOff = 0; }
+          var ts = Math.round(frameTs * 1e6 / info.sr);
+          frameTs += info.samples;
+          if(useDecoder){
             decoder.decode(new EncodedAudioChunk(
               {type:"key", timestamp:ts, data:frame}));
           } else {
             segParts.push(frame); segBytes += frame.length;
             if(segBytes >= (mode === "mp3wasm" ? 131072 : 524288))
-              return decodeSegment();
+              return decodeSegment().then(loop);
           }
-        }).then(function(){
-          var waits = [];
-          if(decoder && decoder.decodeQueueSize > 60)
-            waits.push(sleepMs(20));
-          if(encoder && encoder.encodeQueueSize > 60)
-            waits.push(sleepMs(20));
-          return Promise.all(waits);
-        }).then(step);
+          if((decoder && decoder.decodeQueueSize > 60) ||
+             (encoder && encoder.encodeQueueSize > 60))
+            return sleepMs(10).then(loop);
+        }
       }
-      chain = step();
-      return chain;
+      if(decChecked) return loop();
+      /* first frame decides the decoder configuration */
+      var avail0 = buf.length - bufOff;
+      var peekOff = bufOff;
+      if(avail0 >= 10 && buf[bufOff] === 0x49 && buf[bufOff + 1] === 0x44 &&
+         buf[bufOff + 2] === 0x33){
+        var id3Len = 10 + (((buf[bufOff + 6] & 0x7F) << 21) |
+          ((buf[bufOff + 7] & 0x7F) << 14) | ((buf[bufOff + 8] & 0x7F) << 7) |
+          (buf[bufOff + 9] & 0x7F)) + ((buf[bufOff + 5] & 0x10) ? 10 : 0);
+        if(avail0 > id3Len) peekOff = bufOff + id3Len;
+      }
+      var info0 = avail0 >= 4 ? mp3FrameInfo(buf, peekOff) : null;
+      if(!info0 && !final && avail0 < 65536) return Promise.resolve();
+      if(!info0) return loop();
+      return ensureDecoder(info0).then(loop);
     }
     var reader = res.body && res.body.getReader ? res.body.getReader() : null;
     var readAll;
@@ -3475,13 +3515,13 @@ if(surahBrowser){
         : "تحميل القرآن كله (١١٤ سورة) بصوت " + r.name + " — ") +
       reciterSizeTxt(r.id) + ".\n" +
       (compress
-        ? "الصوت هيتضغط أثناء التحميل زي التطبيق عشان المساحة تبقى أصغر، والجودة أقل حاجة بسيطة وهياخد وقت أطول شوية.\n"
+        ? "الصوت هيتضغط أثناء التحميل زي التطبيق عشان المساحة تبقى أصغر، والجودة أقل حاجة بسيطة. وكذا سورة هتنزل مع بعض عشان التحميل يخلص بسرعة.\n"
         : mode === "none" && r.id !== "ar.abdulbasitmurattal"
           ? "متصفحك مش بيدعم ضغط الصوت، فهينزل بالحجم الأصلي الكبير.\n"
           : "") +
       (zipMode
         ? "هينزل في ملف مضغوط واحد تختار مكانه.\n"
-        : "هينزل " + arN(trackCount) + " ملف صوت ورا بعض، والمتصفح ممكن يطلب منك السماح بالتحميلات المتعددة.\n") +
+        : "هينزل " + arN(trackCount) + " ملف صوت، كذا سورة مع بعض عشان يخلص بسرعة، والمتصفح ممكن يطلب منك السماح بالتحميلات المتعددة.\n") +
       "خلي الصفحة دي مفتوحة لحد ما يخلص، وتقدر توقفه في أي وقت من زرار الإيقاف.\n\nنبدأ التحميل؟";
     if(!window.confirm(msg)) return;
     var active = {reciter:r, tracks:tracks, controller:new AbortController(), surah:0,
@@ -3512,6 +3552,77 @@ if(surahBrowser){
           return res;
         });
     }
+    /* Hamed, 26 Dec: the sheikhs took far too long to download.
+       Surahs now download (and compress) several at a time instead
+       of one after another. The wasm MP3 encoder is a single shared
+       instance, so that path stays one at a time. A surah that
+       fails is retried once instead of killing the whole download. */
+    var dlList = tracks ||
+      Array.from({length:114}, function(_, i){ return i + 1; });
+    var dlConc = (compress && mode === "mp3wasm") ? 1 : 4;
+    function produceSurah(n, wantCrc){
+      var attemptBytes = 0;
+      function attempt(){
+        attemptBytes = 0;
+        return fetchSurah(n).then(function(res){
+          if(!compress){
+            return res.blob().then(function(blob){
+              attemptBytes = blob.size;
+              active.bytes += blob.size;
+              progress(n, active.bytes);
+              return blob;
+            });
+          }
+          var parts = [];
+          return compressSurahStream(res, mode, function(bytes){
+            parts.push(bytes);
+            return Promise.resolve();
+          }, function(nb){
+            attemptBytes += nb;
+            active.bytes += nb;
+            progress(n, active.bytes);
+          }, active.controller.signal).then(function(){
+            return new Blob(parts, {type: mode === "opus" ? "audio/ogg"
+              : mode === "aac" ? "audio/aac" : "audio/mpeg"});
+          });
+        }).catch(function(err){
+          active.bytes -= attemptBytes;
+          throw err;
+        });
+      }
+      return attempt().catch(function(err){
+        if(active.controller.signal.aborted) throw err;
+        return sleepMs(800).then(attempt);
+      }).then(function(blob){
+        if(!wantCrc) return {n:n, blob:blob, crc:0, size:blob.size};
+        return blob.arrayBuffer().then(function(ab){
+          var u8 = new Uint8Array(ab), crc = 0;
+          for(var off = 0; off < u8.length; off += 1048576)
+            crc = crc32Update(crc, u8.subarray(off, off + 1048576));
+          return {n:n, blob:blob, crc:crc, size:blob.size};
+        });
+      });
+    }
+    function runParallel(onDone){
+      var next = 0, failed = null;
+      function worker(){
+        if(failed || next >= dlList.length) return Promise.resolve();
+        var n = dlList[next++];
+        return produceSurah(n, zipMode).then(function(item){
+          return onDone(item);
+        }).then(worker).catch(function(err){
+          if(!failed) failed = err;
+          active.surah = n;
+          try{ active.controller.abort(); }catch(e){}
+        });
+      }
+      var workers = [];
+      for(var w = 0; w < Math.min(dlConc, dlList.length); w++)
+        workers.push(worker());
+      return Promise.all(workers).then(function(){
+        if(failed) throw failed;
+      });
+    }
     var run;
     if(zipMode){
       run = window.showSaveFilePicker({
@@ -3527,63 +3638,47 @@ if(surahBrowser){
           written += chunk.length || chunk.byteLength || 0;
           return writer.write(chunk);
         }
-        var chain = Promise.resolve();
-        (tracks || Array.from({length:114}, function(_, i){ return i + 1; })).forEach(function(n){
-          chain = chain.then(function(){
-            var nameBytes = enc.encode(surahFileName(n, ext));
-            var offset = written, crc = 0, size = 0;
-            var hb = new ArrayBuffer(30), hd = new DataView(hb);
-            hd.setUint32(0, 0x04034b50, true);
-            hd.setUint16(4, 20, true); hd.setUint16(6, 0x0808, true);
-            hd.setUint16(8, 0, true);
-            hd.setUint16(10, dosTime, true); hd.setUint16(12, dosDate, true);
-            hd.setUint16(26, nameBytes.length, true);
-            return write(new Uint8Array(hb)).then(function(){ return write(nameBytes); })
-            .then(function(){ return fetchSurah(n); })
-            .then(function(res){
-              if(compress){
-                var srcBytes = 0;
-                return compressSurahStream(res, mode, function(bytes){
-                  crc = crc32Update(crc, bytes); size += bytes.length;
-                  return write(bytes);
-                }, function(nb){
-                  srcBytes += nb;
-                  progress(n, active.bytes + srcBytes);
-                }, active.controller.signal).then(function(){
-                  active.bytes += srcBytes;
+        /* finished surahs wait here and are written in order */
+        var ready = {}, writeIdx = 0, writeChain = Promise.resolve();
+        function flushReady(){
+          while(ready[dlList[writeIdx]]){
+            var item = ready[dlList[writeIdx]];
+            delete ready[dlList[writeIdx]];
+            writeIdx++;
+            writeChain = writeChain.then((function(it){
+              return function(){
+                var nameBytes = enc.encode(surahFileName(it.n, ext));
+                var offset = written;
+                var hb = new ArrayBuffer(30), hd = new DataView(hb);
+                hd.setUint32(0, 0x04034b50, true);
+                hd.setUint16(4, 20, true); hd.setUint16(6, 0x0808, true);
+                hd.setUint16(8, 0, true);
+                hd.setUint16(10, dosTime, true); hd.setUint16(12, dosDate, true);
+                hd.setUint16(26, nameBytes.length, true);
+                return write(new Uint8Array(hb))
+                .then(function(){ return write(nameBytes); })
+                .then(function(){ return it.blob.arrayBuffer(); })
+                .then(function(ab){ return write(new Uint8Array(ab)); })
+                .then(function(){
+                  var db = new ArrayBuffer(16), dd = new DataView(db);
+                  dd.setUint32(0, 0x08074b50, true);
+                  dd.setUint32(4, it.crc, true);
+                  dd.setUint32(8, it.size, true);
+                  dd.setUint32(12, it.size, true);
+                  central.push({nameBytes:nameBytes, crc:it.crc,
+                    size:it.size, offset:offset});
+                  return write(new Uint8Array(db));
                 });
-              }
-              if(!res.body || !res.body.getReader)
-                return res.arrayBuffer().then(function(ab){
-                  var u8 = new Uint8Array(ab);
-                  crc = crc32Update(crc, u8); size += u8.length;
-                  progress(n, active.bytes + u8.length);
-                  return write(u8);
-                });
-              var reader = res.body.getReader();
-              function pump(){
-                return reader.read().then(function(part){
-                  if(part.done) return null;
-                  crc = crc32Update(crc, part.value);
-                  size += part.value.length;
-                  progress(n, active.bytes + part.value.length);
-                  return write(part.value).then(pump);
-                });
-              }
-              return pump();
-            })
-            .then(function(){
-              var db = new ArrayBuffer(16), dd = new DataView(db);
-              dd.setUint32(0, 0x08074b50, true);
-              dd.setUint32(4, crc, true);
-              dd.setUint32(8, size, true);
-              dd.setUint32(12, size, true);
-              central.push({nameBytes:nameBytes, crc:crc, size:size, offset:offset});
-              return write(new Uint8Array(db));
-            });
-          });
-        });
-        return chain.then(function(){
+              };
+            })(item));
+          }
+          return writeChain;
+        }
+        return runParallel(function(item){
+          ready[item.n] = item;
+          return flushReady();
+        }).then(function(){ return writeChain; })
+        .then(function(){
           var cdStart = written, cd = Promise.resolve();
           central.forEach(function(e){
             cd = cd.then(function(){
@@ -3614,40 +3709,21 @@ if(surahBrowser){
         });
       });
     } else {
-      var chain2 = Promise.resolve();
-      (tracks || Array.from({length:114}, function(_, i){ return i + 1; })).forEach(function(n){
-        chain2 = chain2.then(function(){
-          return fetchSurah(n).then(function(res){
-            if(!compress) return res.blob().then(function(blob){
-              progress(n, active.bytes + blob.size);
-              return blob;
-            });
-            var parts = [], srcBytes = 0;
-            return compressSurahStream(res, mode, function(bytes){
-              parts.push(bytes);
-              return Promise.resolve();
-            }, function(nb){
-              srcBytes += nb;
-              progress(n, active.bytes + srcBytes);
-            }, active.controller.signal).then(function(){
-              active.bytes += srcBytes;
-              return new Blob(parts, {type: mode === "opus" ? "audio/ogg"
-                : mode === "aac" ? "audio/aac" : "audio/mpeg"});
-            });
-          })
-          .then(function(blob){
-            var a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
-            a.download = surahFileName(n, ext);
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
-            return new Promise(function(res){ setTimeout(res, 500); });
-          });
+      var clickChain = Promise.resolve();
+      run = runParallel(function(item){
+        /* queue the file save without blocking the download
+           workers, or the saves would throttle the parallelism */
+        clickChain = clickChain.then(function(){
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(item.blob);
+          a.download = surahFileName(item.n, ext);
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+          return sleepMs(250);
         });
-      });
-      run = chain2;
+      }).then(function(){ return clickChain; });
     }
     run.then(function(){
       active.pct = 100; webDlPaint(active);
