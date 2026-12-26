@@ -755,7 +755,8 @@ if(surahBrowser){
     $("qmRead").setAttribute("aria-pressed", mode === "read" ? "true" : "false");
     $("qmListen").setAttribute("aria-pressed", mode === "listen" ? "true" : "false");
     var showList = !!mode;
-    ["bookmarkCard"].forEach(function(id){ if($(id)) $(id).style.display = showList ? "" : "none"; });
+    if($("bookmarkCard")) $("bookmarkCard").style.display = "";
+    if(window.__mataabBookmarkCard) window.__mataabBookmarkCard();
     surahBrowser.querySelector(".quran-tools").style.display = showList ? "" : "none";
     $("searchResults").style.display = showList ? "" : "none";
     $("surahArea").style.display = showList ? "" : "none";
@@ -819,6 +820,7 @@ if(surahBrowser){
      the further down the page the line is. The old fixed
      (left+2%, band centre) put the glow below/right of the number
      near the top of a page and at a line end (An-Nisa 163). */
+  window.__bookmarkGlowPos = bookmarkGlowPos;
   function bookmarkGlowPos(left, top, height){
     return {
       x: left + Math.min(2.8, 0.21 + left * 0.04),
@@ -1777,20 +1779,35 @@ window.__mataabBookmarkCard = function(){
   var bm = loadBookmark();
   if(bm && window.QURAN_DATA && window.QURAN_DATA[bm.surah - 1]){
     var where = document.getElementById("bookmarkWhere");
-    var name = window.QURAN_DATA[bm.surah - 1].name.replace(/^سورة\s+/, "");
+    var name = window.QURAN_DATA[bm.surah - 1].name.replace(/^(?:سُورَةُ|سورة)\s+/, "");
     if(where) where.textContent = "سورة " + name + " — الآية " +
       String(bm.ayah).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; });
     card.classList.add("show");
   } else if(bm){
     card.classList.add("show");
+  } else {
+    var old = null;
+    try{ old = JSON.parse(localStorage.getItem("nur_bookmark") || "null"); }catch(e){}
+    if(old && window.QURAN_DATA && window.QURAN_DATA[old.surah - 1]){
+      var w2 = document.getElementById("bookmarkWhere");
+      if(w2) w2.textContent = cleanSurahName(window.QURAN_DATA[old.surah - 1].name) +
+        " — الآية " + String(old.ayah).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; });
+      card.classList.add("show");
+    } else card.classList.remove("show");
   }
 };
 document.addEventListener("click", function(e){
   var card = e.target.closest ? e.target.closest("#bookmarkCard") : null;
   if(!card) return;
-  if(loadBookmark() && window.__mataabOpenBookmark){
+  var pv = loadBookmark();
+  var oldBm = null;
+  try{ oldBm = JSON.parse(localStorage.getItem("nur_bookmark") || "null"); }catch(err){}
+  if(pv && window.__mataabOpenBookmark){
     e.stopPropagation(); e.preventDefault();
     window.__mataabOpenBookmark();
+  } else if(oldBm && window.__mataabOpenMushaf){
+    e.stopPropagation(); e.preventDefault();
+    window.__mataabOpenMushaf(oldBm.surah, oldBm.ayah);
   }
 }, true);
 if(document.readyState === "loading")
@@ -1925,7 +1942,7 @@ function openAyahMenu(s, ayah, btn){
         var glow2 = document.createElement("div");
         glow2.className = "bookmark-glow";
         glow2.setAttribute("aria-hidden", "true");
-        var gp2 = bookmarkGlowPos(parseFloat(lastSeg.style.left),
+        var gp2 = window.__bookmarkGlowPos(parseFloat(lastSeg.style.left),
           parseFloat(lastSeg.style.top), parseFloat(lastSeg.style.height));
         glow2.style.left = gp2.x + "%";
         glow2.style.top = gp2.y + "%";

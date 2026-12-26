@@ -29,7 +29,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226q" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226r" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -189,7 +189,7 @@ select,input[type="search"],input[type="text"]{
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:18px}
 .controls .field{display:flex;flex-direction:column;gap:5px}
 .controls label{font-size:13.5px;font-weight:800;color:var(--muted)}
-.prayer-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+.prayer-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .prayer-card{
   padding:20px 8px 16px;text-align:center;border-radius:var(--radius);
   background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);position:relative;
@@ -3750,7 +3750,7 @@ var repeatPlaysDone = 0; /* completed plays of the current ayah in this run */
 var surahListScrollY = null; /* where the visitor was in the surah list */
 
 function revelationAr(t){ return t === "Meccan" ? "مكية" : "مدنية"; }
-function cleanSurahName(name){ return String(name).replace(/^سورة\s*/, "سورة "); }
+function cleanSurahName(name){ return String(name).replace(/^(?:سُورَةُ|سورة)\s*/, "سورة "); }
 
 /* The Quran text and the Muyassar tafsir ship inside the site
    (assets/quran-data.js). It starts loading immediately when the site
@@ -3840,8 +3840,12 @@ function renderBookmark(){
   }
 }
 $("bookmarkCard").addEventListener("click", function(){
-  var bm = store("bookmark");
-  if(bm){ openSurah(bm.surah, bm.ayah); }
+  var bm = null;
+  try{ bm = JSON.parse(localStorage.getItem("pv_bookmark") || "null"); }catch(e){}
+  if(bm && window.__mataabOpenBookmark){ window.__mataabOpenBookmark(); return; }
+  bm = store("bookmark");
+  if(bm && window.__mataabOpenMushaf){ window.__mataabOpenMushaf(bm.surah, bm.ayah); }
+  else if(bm){ openSurah(bm.surah, bm.ayah); }
 });
 
 /* Search in ayahs */
@@ -5539,7 +5543,7 @@ if(openedDedication){
 <script src="assets/mushaf-tafsir-sample.js"></script>
 <script src="assets/mushaf-douri-data.js"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
-<script src="assets/occasion-designs.js?v=20261226q"></script>
-<script src="assets/mushaf.js?v=20261226q"></script>
+<script src="assets/occasion-designs.js?v=20261226r"></script>
+<script src="assets/mushaf.js?v=20261226r"></script>
 </body>
 </html>
