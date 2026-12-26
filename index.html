@@ -34,7 +34,7 @@
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
 <link rel="stylesheet" href="assets/mushaf.css?v=20261226ruqyahdl1" />
-<link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc29" />
+<link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc30" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -122,6 +122,7 @@ button,input,select{min-height:2.25rem}
 .ornament::before,.ornament::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
 .ornament span{width:9px;height:9px;background:var(--gold2);transform:rotate(45deg);flex:none}
 .date-line{color:#ebd9be;font-size:15px;margin-top:8px}
+@media (max-width:380px){.date-line{font-size:13px;line-height:1.9;padding:0 6px}}
 .date-line b{color:#f6dfae;font-weight:800}
 .next-prayer{margin-top:14px}
 .next-prayer .label{font-size:15px;color:#d8be9c;letter-spacing:.02em}
@@ -214,7 +215,8 @@ select,input[type="search"],input[type="text"]{
 .adhan-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 0}
 .adhan-row .hint{color:var(--muted);font-size:14px;flex:1;min-width:220px}
 /* Adhan voice choice (Haram / Egyptian) beside «سماع الأذان الآن» */
-.adhan-voice{align-items:center}
+.adhan-voice{align-items:center;max-width:100%}
+.adhan-voice select{min-width:0;max-width:100%;flex:1 1 160px}
 .adhan-voice-label{font-weight:800;color:var(--muted);font-size:14.5px}
 
 .daily{margin-top:26px;padding:26px 24px;text-align:center;position:relative;overflow:hidden}
@@ -6409,7 +6411,7 @@ if(openedDedication){
 <script src="assets/reciters-photos.js?v=20261226j"></script>
 <script src="assets/occasion-designs.js?v=20261226occ6"></script>
 <script src="assets/mushaf.js?v=20261226star1"></script>
-<script src="assets/kids-art.js?v=20261226kc29"></script>
-<script src="assets/kids-calendar.js?v=20261226kc29"></script>
+<script src="assets/kids-art.js?v=20261226kc30"></script>
+<script src="assets/kids-calendar.js?v=20261226kc30"></script>
 </body>
 </html>

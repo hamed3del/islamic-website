@@ -380,3 +380,37 @@ html[data-mode="light"] .cal-day.today .cd-g{color:#9a6414}
 .kids-quiz-msg{font-weight:900;font-size:18px;min-height:30px;margin:18px 0 0}
 .kids-quiz-msg.ok{color:#2fae6a}
 .kids-quiz-msg.bad{color:#d9534f}
+
+/* Small phones + tablet fit (Hamed, 26 Dec): nothing clipped on
+   any phone size, kids cards balanced on tablet. */
+@media (min-width:641px) and (max-width:900px){
+  .kids-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:380px){
+  .kids-grid{gap:10px}
+  .kids-card{padding:16px 4px 14px;min-height:150px}
+  .kids-card img.kids-card-art{width:72px;height:64px}
+  .kids-card b{font-size:14.5px}
+  .kids-card b.kids-card-title-long{font-size:11.5px}
+  .kids-card-title{gap:4px}
+  .kids-card-title .kids-sec-icon img{width:20px;height:20px}
+  .kids-card span.kids-card-sub{font-size:11.5px}
+  .kids-card span.kids-card-sub-long{font-size:10px}
+  .cal-week span{font-size:10.5px}
+  .kids-h{font-size:23px}
+  .kids-sec-icon-h img{width:34px;height:34px}
+}
+@media (max-width:900px){
+  .kids-card b.kids-card-title-long{font-size:16.5px}
+  .kids-card span.kids-card-sub-long{font-size:12.5px}
+}
+@media (max-width:640px){
+  .kids-card b.kids-card-title-long{font-size:12px}
+  .kids-card span.kids-card-sub-long{font-size:10.5px}
+}
+@media (max-width:380px){
+  .kids-card b.kids-card-title-long{font-size:10.5px}
+  .kids-card-title .kids-sec-icon img{width:18px;height:18px}
+  .kids-card span.kids-card-sub-long{font-size:9.5px}
+  .kids-card span.kids-card-sub{font-size:11px}
+}
