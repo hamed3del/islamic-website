@@ -2454,8 +2454,18 @@ function openShareSheet(s, ayah, hafsAyah){
     var img = $("shareImg");
     if(!img) return;
     img.src = cv.toDataURL("image/png");
+    var fileName = "mataab-ayah-" + s.n + "-" + ayah + ".png";
+    /* Pre-build the share File now: iOS Safari only opens the
+       system share sheet (which carries «Save Image» into Photos)
+       from inside the tap itself, so no async work may sit
+       between the tap and navigator.share. */
+    var shareFile = null;
+    cv.toBlob(function(blob){
+      if(blob) shareFile = new File([blob], fileName, {type:"image/png"});
+    }, "image/png");
+    var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     $("shareSave").addEventListener("click", function(){
-      var fileName = "mataab-ayah-" + s.n + "-" + ayah + ".png";
       var pl = null;
       try{
         pl = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Recitation;
@@ -2474,6 +2484,21 @@ function openShareSheet(s, ayah, hafsAyah){
         });
         return;
       }
+      if(isIOS && shareFile && navigator.canShare &&
+         navigator.canShare({files:[shareFile]})){
+        /* iPhone/iPad Safari: an <a download> never reaches the
+           Photos gallery. The system share sheet does — its
+           «Save Image» action saves straight into Photos. */
+        navigator.share({files:[shareFile]}).catch(function(err){
+          if(err && err.name === "AbortError") return;
+          var a = document.createElement("a");
+          a.href = cv.toDataURL("image/png");
+          a.download = fileName;
+          a.click();
+        });
+        showToast("اختار «حفظ الصورة» عشان تنزل في المعرض");
+        return;
+      }
       var a = document.createElement("a");
       a.href = cv.toDataURL("image/png");
       a.download = fileName;
@@ -2481,15 +2506,12 @@ function openShareSheet(s, ayah, hafsAyah){
       showToast("اتحفظت الصورة");
     });
     $("shareWa").addEventListener("click", function(){
-      cv.toBlob(function(blob){
-        var file = new File([blob], "mataab-ayah.png", {type:"image/png"});
-        if(navigator.canShare && navigator.canShare({files:[file]})){
-          navigator.share({files:[file], title: ayahRef(s, ayah)}).catch(function(){});
-        }else{
-          window.open("https://wa.me/?text=" +
-            encodeURIComponent(ayahText(s, hafsAyah || ayah) + "\n" + ayahRef(s, ayah)), "_blank");
-        }
-      }, "image/png");
+      if(shareFile && navigator.canShare && navigator.canShare({files:[shareFile]})){
+        navigator.share({files:[shareFile], title: ayahRef(s, ayah)}).catch(function(){});
+      }else{
+        window.open("https://wa.me/?text=" +
+          encodeURIComponent(ayahText(s, hafsAyah || ayah) + "\n" + ayahRef(s, ayah)), "_blank");
+      }
     });
   });
 }

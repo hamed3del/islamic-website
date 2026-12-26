@@ -191,6 +191,8 @@ html[data-mode="dark"] .pv-sheet h3{color:#f6dfae}
 .share-img-wrap img{
   width:min(78vw,340px);aspect-ratio:1;border-radius:18px;
   border:1px solid var(--line);box-shadow:var(--shadow);
+  /* iOS: long-press on the image must offer «Save to Photos» */
+  -webkit-touch-callout:default;
 }
 .share-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .share-actions button,.share-actions a{
