@@ -100,7 +100,16 @@ var KIDS_CARDS = [
   {id:"animals", title:"حيوانات", sub:"حيوانات ذكرت في القرآن",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="44" cy="56" rx="30" ry="22" fill="#8fd8f2"/><path d="M70 48c8-8 14-10 18-8-1 6-4 12-10 16Z" fill="#5cb8e0"/><circle cx="32" cy="50" r="3.4" fill="#173a4d"/><path d="M18 62c6 5 14 6 20 2" fill="none" stroke="#2b7fb8" stroke-width="3.4" stroke-linecap="round"/><path d="M14 84c8-5 16-5 24 0s16 5 24 0 14-5 20-1" fill="none" stroke="#2b8fc7" stroke-width="4.4" stroke-linecap="round"/></svg>'},
   {id:"morals", title:"أخلاق المسلم الصغير", sub:"اتناشر خلق جميل",
-   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 82C34 72 22 62 22 48c0-8 6-14 13-14 5 0 9 2.6 13 7 4-4.4 8-7 13-7 7 0 13 6 13 14 0 14-12 24-26 34Z" fill="#c94f3d"/><path d="M48 66c-5-4-8-7.6-8-11.4 0-3.2 2.4-5.6 5.2-5.6 1.6 0 2.8.8 3.6 2 .8-1.2 2-2 3.6-2 2.8 0 5.2 2.4 5.2 5.6C57.6 58.4 54.6 62 49.6 66l-1.6 1.2Z" fill="#fdf3dd" transform="translate(-.8,2)"/><path d="M78 12l2.2 4.6 5 .7-3.7 3.5.9 5-4.4-2.4-4.4 2.4.9-5-3.7-3.5 5-.7Z" fill="#f4b942"/></svg>'}
+   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 82C34 72 22 62 22 48c0-8 6-14 13-14 5 0 9 2.6 13 7 4-4.4 8-7 13-7 7 0 13 6 13 14 0 14-12 24-26 34Z" fill="#c94f3d"/><path d="M48 66c-5-4-8-7.6-8-11.4 0-3.2 2.4-5.6 5.2-5.6 1.6 0 2.8.8 3.6 2 .8-1.2 2-2 3.6-2 2.8 0 5.2 2.4 5.2 5.6C57.6 58.4 54.6 62 49.6 66l-1.6 1.2Z" fill="#fdf3dd" transform="translate(-.8,2)"/><path d="M78 12l2.2 4.6 5 .7-3.7 3.5.9 5-4.4-2.4-4.4 2.4.9-5-3.7-3.5 5-.7Z" fill="#f4b942"/></svg>'},
+  {id:"nasheed", title:"أناشيد أطفال إسلامية", sub:"أناشيد من غير موسيقى",
+   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#fdf3dd" stroke="#e8a33d" stroke-width="3"/><path d="M38 62c-6-2-14 0-18 6 6 2 10 0 13-4-1 6 1 12 6 16 1-7 0-13-1-18Z" fill="#2fae8f"/><ellipse cx="52" cy="50" rx="20" ry="15" fill="#5cb8e0"/><circle cx="68" cy="40" r="10" fill="#8fd8f2"/><path d="M77 40l10 3-10 4Z" fill="#f4b942"/><circle cx="70" cy="38" r="2" fill="#173a4d"/><path d="M46 48c6-6 14-7 20-3-4 7-12 10-20 8Z" fill="#2b8fc7"/><path d="M30 24c3-3 7-3 10 0M24 32c3-3 7-3 10 0" fill="none" stroke="#e8a33d" stroke-width="3" stroke-linecap="round"/></svg>'},
+  {id:"asma", title:"أسماء الله الحسنى", sub:"تسعة وتسعون اسمًا",
+   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 6l9 22 23-8-13 20 20 13-24 3 4 24-19-15-19 15 4-24-24-3 20-13-13-20 23 8Z" fill="#f4b942" stroke="#c47f1d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="48" cy="48" r="17" fill="#0d6e5c"/><path d="M56 38a12 12 0 1 0 4 16 14 14 0 0 1-4-16Z" fill="#fdf3dd"/></svg>'},
+  {id:"stories", title:"قصص الأنبياء", sub:"قصة قصيرة لكل نبي",
+   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 24c-9-7-21-8.6-30-6v50c9-2.6 21-1 30 6 9-7 21-8.6 30-6V18c-9-2.6-21-1-30 6Z" fill="#fdf6ec" stroke="#8e6cc8" stroke-width="3.4"/><path d="M48 24v50" stroke="#8e6cc8" stroke-width="3.4"/><path d="M62 30a9 9 0 1 0 3 12 11 11 0 0 1-3-12Z" fill="#f4b942"/><path d="M26 34h14M26 44h14M26 54h10" stroke="#c9b8e8" stroke-width="3.4" stroke-linecap="round"/></svg>'},
+  {id:"quiz", title:"لعبة أسئلة دينية", sub:"جاوب وخد نجمة",
+   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#e2f4dc" stroke="#2fae6a" stroke-width="3"/><path d="M38 36c0-7 5-12 11-12s11 4.4 11 11c0 8-10 9-10 17" fill="none" stroke="#0d6e5c" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="66" r="5" fill="#e8a33d"/></svg>'}
+
 ];
 
 
@@ -118,6 +127,11 @@ var KIDS_ICONS = {
   "أخلاق المسلم الصغير":'<img src="data:image/png;base64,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" alt="" aria-hidden="true">'
 };
 KIDS_ICONS["اختار سورة تحفظها"] = KIDS_ICONS["حفظ القرآن"];
+KIDS_ICONS["أناشيد أطفال إسلامية"] = KIDS_CARDS[9].art;
+KIDS_ICONS["أسماء الله الحسنى"] = KIDS_CARDS[10].art;
+KIDS_ICONS["قصص الأنبياء"] = KIDS_CARDS[11].art;
+KIDS_ICONS["لعبة أسئلة دينية"] = KIDS_CARDS[12].art;
+
 function kidsIconFor(title){ return KIDS_ICONS[title] || ""; }
 function kidsHome(){
   stopKidsAudio();
@@ -151,6 +165,10 @@ function kidsHome(){
       else if(id === "prophets") kidsProphets();
       else if(id === "animals") kidsAnimals();
       else if(id === "morals") kidsMorals();
+      else if(id === "nasheed") kidsNasheed();
+      else if(id === "asma") kidsAsma();
+      else if(id === "stories") kidsStories();
+      else if(id === "quiz") kidsQuiz();
       else kidsAdhkar();
     });
   });
@@ -757,6 +775,417 @@ function kidsSteps(steps, title, key){
         $id("kcHome").addEventListener("click", kidsHome);
       }
     });
+  }
+  render();
+}
+
+
+/* ---------- أناشيد أطفال إسلامية (من غير موسيقى) ----------
+   Vocal-only nasheeds streamed from archive.org (the same files
+   anasheed.info lists as بدون موسيقى), verified 26 Dec 2026. */
+var KIDS_NASHEED = [
+  {t:"طلع البدر علينا", by:"مشاري راشد العفاسي",
+   url:"https://archive.org/download/alkayedalhareth_gmail_Badr_201505/badr.mp3"},
+  {t:"قلبي الصغير", by:"مشاري راشد العفاسي",
+   url:"https://archive.org/download/afassy_qalby_sghir/qalby_sghir.mp3"},
+  {t:"يا طيبة", by:"مشاري راشد العفاسي",
+   url:"https://archive.org/download/Anachid-Afasy-Up-By-mUSLEm/taiba.mp3"},
+  {t:"طالب العلم", by:"أحمد أبو خاطر",
+   url:"https://archive.org/download/Islamic_Tape-760_uP_bY_mUSLEm/012-.mp3"},
+  {t:"لننطلق", by:"أحمد أبو خاطر",
+   url:"https://archive.org/download/Islamic_Tape-760_uP_bY_mUSLEm/021-.mp3"},
+  {t:"أمي", by:"أحمد أبو خاطر",
+   url:"https://archive.org/download/Islamic_Tape-760_uP_bY_mUSLEm/040-.mp3"}
+];
+var nasheedCurrent = -1;
+function nasheedFmt(sec){
+  if(!isFinite(sec) || sec < 0) sec = 0;
+  var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return ar(m) + ":" + ar((s < 10 ? "0" : "") + s);
+}
+function nasheedPaint(){
+  kidsView.querySelectorAll("[data-nasheed]").forEach(function(btn){
+    var i = +btn.getAttribute("data-nasheed");
+    var on = i === nasheedCurrent && kidsAudio && !kidsAudio.paused && !kidsAudio.ended;
+    btn.classList.toggle("playing", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    var ic = btn.querySelector(".kn-play svg");
+    if(ic) ic.innerHTML = on
+      ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'
+      : '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>';
+    var st = btn.querySelector(".kn-state");
+    if(st) st.textContent = i === nasheedCurrent
+      ? (kidsAudio && kidsAudio.paused ? "متوقفة مؤقتا" : "بتشتغل دلوقتي") : "";
+  });
+}
+function kidsNasheed(){
+  stopKidsAudio();
+  nasheedCurrent = -1;
+  var html = kidsBack("لأطفال متاب") +
+    '<h3 class="kids-h">أناشيد أطفال إسلامية</h3>' +
+    '<p class="kids-new-sub">أناشيد جميلة من غير موسيقى، دوس على الأنشودة عشان تسمعها، ودوس تاني عشان توقفها.</p>' +
+    '<div class="kids-nasheed-list">';
+  KIDS_NASHEED.forEach(function(t, i){
+    html += '<button class="kids-nasheed" type="button" data-nasheed="' + i +
+      '" aria-pressed="false" aria-label="تشغيل أو إيقاف أنشودة ' + escH(t.t) + '">' +
+      '<span class="kn-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>' +
+      '<span class="kn-main"><span class="kn-name">' + t.t + '</span>' +
+      '<span class="kn-meta">بصوت ' + t.by + ' <span class="kn-state"></span></span>' +
+      '<span class="kn-prog"><i></i></span></span>' +
+      '<span class="kn-time"></span></button>';
+  });
+  html += '</div>';
+  kidsView.innerHTML = html;
+  bindBack(kidsHome);
+  kidsView.querySelectorAll("[data-nasheed]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = +btn.getAttribute("data-nasheed");
+      if(!kidsAudio) return;
+      if(i === nasheedCurrent && kidsAudio.src){
+        if(kidsAudio.paused) kidsAudio.play().catch(function(){});
+        else kidsAudio.pause();
+        nasheedPaint();
+        return;
+      }
+      nasheedCurrent = i;
+      repeatLeft = 0;
+      kidsAudio.src = KIDS_NASHEED[i].url;
+      kidsAudio.play().catch(function(){
+        var st = btn.querySelector(".kn-state");
+        if(st) st.textContent = "ما قدرناش نشغلها، اتأكد من النت وجرّب تاني";
+      });
+      nasheedPaint();
+    });
+  });
+}
+if(kidsAudio){
+  kidsAudio.addEventListener("timeupdate", function(){
+    if(nasheedCurrent < 0) return;
+    var btn = kidsView.querySelector('[data-nasheed="' + nasheedCurrent + '"]');
+    if(!btn) return;
+    var bar = btn.querySelector(".kn-prog i"), tm = btn.querySelector(".kn-time");
+    if(bar && isFinite(kidsAudio.duration) && kidsAudio.duration > 0)
+      bar.style.width = (kidsAudio.currentTime / kidsAudio.duration * 100) + "%";
+    if(tm) tm.textContent = nasheedFmt(kidsAudio.currentTime) +
+      (isFinite(kidsAudio.duration) && kidsAudio.duration > 0
+        ? " / " + nasheedFmt(kidsAudio.duration) : "");
+  });
+  ["play","pause"].forEach(function(ev){
+    kidsAudio.addEventListener(ev, function(){ if(nasheedCurrent >= 0) nasheedPaint(); });
+  });
+  kidsAudio.addEventListener("ended", function(){
+    if(nasheedCurrent < 0) return;
+    awardDone("nasheed-" + nasheedCurrent);
+    var btn = kidsView.querySelector('[data-nasheed="' + nasheedCurrent + '"]');
+    if(btn){
+      var st = btn.querySelector(".kn-state");
+      if(st) st.textContent = "خلصتها، خدت نجمة";
+      var bar = btn.querySelector(".kn-prog i");
+      if(bar) bar.style.width = "100%";
+    }
+    nasheedCurrent = -1;
+    nasheedPaint();
+  });
+}
+
+/* ---------- أسماء الله الحسنى للأطفال ---------- */
+var KIDS_ASMA = [
+["الرحمن","اللي رحمته واسعة وبتوصل لكل خلقه."],
+["الرحيم","اللي بيرحم عباده المؤمنين رحمة خاصة."],
+["الملك","الملك الحقيقي لكل شيء في الدنيا والآخرة."],
+["القدوس","الطاهر المنزه عن كل نقص."],
+["السلام","اللي بيسلم عباده من كل شر وأذى."],
+["المؤمن","اللي بيأمن عباده وبيصدق وعده."],
+["المهيمن","الرقيب الحافظ على كل شيء."],
+["العزيز","القوي الغالب اللي محدش يقدر عليه."],
+["الجبار","اللي بيجبر الكسير وبيصلح أحوال عباده."],
+["المتكبر","العظيم المتعالي عن صفات الخلق."],
+["الخالق","اللي خلق كل شيء من العدم."],
+["البارئ","اللي خلق الخلق من غير مثال سابق."],
+["المصور","اللي صور الخلق في أجمل صورة."],
+["الغفار","اللي بيغفر ذنوب عباده مهما كترت."],
+["القهار","الغالب لكل شيء بقدرته."],
+["الوهاب","اللي بيدي العطايا الكتير من غير مقابل."],
+["الرزاق","اللي بيرزق كل مخلوق رزقه."],
+["الفتاح","اللي بيفتح أبواب الرحمة والرزق لعباده."],
+["العليم","اللي يعلم كل شيء، الظاهر والخفي."],
+["القابض","اللي بيضيق الرزق على من يشاء بحكمته."],
+["الباسط","اللي بيوسع الرزق على من يشاء."],
+["الخافض","اللي بيخفض المتكبرين الظالمين."],
+["الرافع","اللي بيرفع المؤمنين الطائعين درجات."],
+["المعز","اللي بيدي العزة لمن يشاء."],
+["المذل","اللي بيذل من يشاء بعدله."],
+["السميع","اللي يسمع كل شيء، حتى دعاءنا الخفي."],
+["البصير","اللي يشوف كل شيء، حتى في الضلمة."],
+["الحكم","العدل اللي بيحكم بين عباده بالحق."],
+["العدل","المنزه عن الظلم، عدله كامل."],
+["اللطيف","اللي بيلطف بعباده ويرفق بيهم."],
+["الخبير","اللي يعلم بواطن الأمور وخفاياها."],
+["الحليم","اللي ما بيعجلش بالعقوبة ويدي فرصة للتوبة."],
+["العظيم","العظيم في ذاته وصفاته وأفعاله."],
+["الغفور","اللي بيستر ذنوب عباده وبيغفرها."],
+["الشكور","اللي بيجازي على العمل القليل بالثواب الكتير."],
+["العلي","المتعالي فوق كل خلقه."],
+["الكبير","الأكبر من كل شيء."],
+["الحفيظ","اللي بيحفظ السماوات والأرض وكل شيء."],
+["المقيت","اللي بيوصل لكل مخلوق رزقه وقوته."],
+["الحسيب","الكافي عباده، والمحاسب لهم يوم القيامة."],
+["الجليل","العظيم الجليل صاحب الكمال."],
+["الكريم","اللي بيدي من غير ما يطلب مقابل."],
+["الرقيب","اللي شايف كل شيء وما بيغيبش عنه شيء."],
+["المجيب","اللي بيستجيب دعاء اللي يدعيه."],
+["الواسع","اللي وسع كل شيء رحمة وعلمًا."],
+["الحكيم","اللي بيحط كل شيء في مكانه الصح."],
+["الودود","اللي بيحب عباده الصالحين وبيحبوه."],
+["المجيد","الشريف العظيم الكريم."],
+["الباعث","اللي بيبعث الناس يوم القيامة للحساب."],
+["الشهيد","الحاضر اللي ما بيغيبش عنه شيء."],
+["الحق","الثابت اللي وجوده حق لا شك فيه."],
+["الوكيل","اللي بنتوكل عليه في كل أمورنا."],
+["القوي","كامل القوة، ما بيعجزوش شيء."],
+["المتين","شديد القوة الثابت."],
+["الولي","الناصر الحافظ لعباده المؤمنين."],
+["الحميد","المستحق للحمد والثناء دايمًا."],
+["المحصي","اللي أحصى كل شيء وعدّه."],
+["المبدئ","اللي بدأ الخلق أول مرة."],
+["المعيد","اللي بيعيد الخلق بعد الموت."],
+["المحيي","اللي بيحيي الموتى وبيهب الحياة."],
+["المميت","اللي كتب الموت على كل مخلوق."],
+["الحي","الحي دايمًا، لا يموت أبدًا."],
+["القيوم","القائم بنفسه، والقائم على تدبير كل شيء."],
+["الواجد","الغني اللي ما يحتاجش لحد."],
+["الماجد","الشريف الكريم العظيم."],
+["الواحد","الواحد الأحد، لا شريك له."],
+["الأحد","المنفرد بالكمال، لا مثيل له ولا شريك."],
+["الصمد","اللي كل الخلق يحتاجوه وهو ما يحتاجش لحد."],
+["القادر","كامل القدرة على كل شيء."],
+["المقتدر","تام القدرة، لا يمتنع عليه شيء."],
+["المقدم","اللي بيقدم من يشاء بحكمته."],
+["المؤخر","اللي بيؤخر من يشاء بحكمته."],
+["الأول","اللي كان قبل كل شيء."],
+["الآخر","اللي بيبقى بعد كل شيء."],
+["الظاهر","الظاهر بآياته فوق كل شيء."],
+["الباطن","اللي ما فيش شيء أقرب منه لعباده."],
+["الوالي","المالك المدبر لأمور الخلق كلها."],
+["المتعالي","المنزه المتعالي عن كل نقص."],
+["البر","اللطيف بعباده، المحسن إليهم."],
+["التواب","اللي بيقبل توبة عباده مهما رجعوا."],
+["المنتقم","اللي بينتقم من الظالمين بعدله."],
+["العفو","اللي بيعفو عن الذنوب ويمحوها."],
+["الرؤوف","شديد الرحمة والرأفة بعباده."],
+["مالك الملك","اللي الملك كله بيده، يديه لمن يشاء."],
+["ذو الجلال والإكرام","صاحب العظمة والكرم والفضل."],
+["المقسط","العدل اللي بينصف المظلوم."],
+["الجامع","اللي بيجمع الناس ليوم القيامة."],
+["الغني","الغني عن كل الخلق."],
+["المغني","اللي بيغني من يشاء من عباده."],
+["المانع","اللي بيمنع العطاء عمن يشاء بحكمته."],
+["الضار","اللي بيقدر الضر على من يشاء بعدله."],
+["النافع","اللي بيقدر النفع لمن يشاء."],
+["النور","نور السماوات والأرض وهادي أهلها."],
+["الهادي","اللي بيهدي عباده للطريق الصح."],
+["البديع","اللي خلق كل شيء على غير مثال."],
+["الباقي","الباقي دايمًا بعد فناء كل شيء."],
+["الوارث","اللي بيرث الأرض ومن عليها."],
+["الرشيد","اللي بيرشد الخلق لمصالحهم."],
+["الصبور","اللي ما بيعجلش بعقوبة العاصين."]
+];
+function kidsAsma(){
+  stopKidsAudio();
+  var learned = load("kidsAsma", []);
+  function render(){
+    var html = kidsBack("لأطفال متاب") +
+      '<h3 class="kids-h">أسماء الله الحسنى</h3>' +
+      '<p class="kids-new-sub">دوس على الاسم لما تحفظه، وكل ما تحفظ مجموعة تاخد نجمة. حفظت ' +
+      ar(learned.length) + ' من ' + ar(KIDS_ASMA.length) + ' اسم.</p>' +
+      '<div class="kids-asma-grid">';
+    KIDS_ASMA.forEach(function(a, i){
+      var on = learned.indexOf(i) !== -1;
+      html += '<button class="kids-asma' + (on ? " learned" : "") +
+        '" type="button" data-asma="' + i + '" aria-pressed="' + on + '">' +
+        '<span class="ka-num">' + ar(i + 1) + '</span>' +
+        (on ? '<span class="ka-check">' + STAR + '</span>' : '') +
+        '<b>' + a[0] + '</b><span class="ka-mean">' + a[1] + '</span></button>';
+    });
+    html += '</div>';
+    kidsView.innerHTML = html;
+    bindBack(kidsHome);
+    kidsView.querySelectorAll("[data-asma]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var i = +btn.getAttribute("data-asma");
+        var at = learned.indexOf(i);
+        if(at === -1) learned.push(i); else learned.splice(at, 1);
+        save("kidsAsma", learned);
+        [11,22,33,44,55,66,77,88,99].forEach(function(m){
+          if(learned.length >= m) awardDone("asma-" + m);
+        });
+        render();
+      });
+    });
+  }
+  render();
+}
+
+/* ---------- قصص الأنبياء للأطفال ---------- */
+var KIDS_STORIES = [
+"خلق الله سيدنا آدم من طين، ونفخ فيه من روحه، وعلّمه أسماء كل شيء. عاش آدم وحواء في الجنة، وحذّرهما الله من شجرة واحدة. وسوس لهما الشيطان فأكلا منها، فتابا إلى الله فغفر لهما. نزل آدم إلى الأرض وصار أبو البشر كلهم، وعلّم أولاده عبادة الله وحده.",
+"سيدنا إدريس كان نبيًا صالحًا يحب العلم، وكان أول من كتب بالقلم وعلّم الناس الكتابة والحساب. كان خياطًا يعمل بيده ويأكل من كسبه، وكان كثير العبادة والذكر. رفعه الله مكانًا عليًا جزاء صلاحه وعبادته.",
+"سيدنا نوح دعا قومه لعبادة الله وحده سنين طويلة، فلم يؤمن معه إلا قليل. أمره الله أن يبني سفينة كبيرة، فبناها وهو يدعو قومه. جاء الطوفان فغرق الكافرون، ونجا نوح ومن آمن معه في السفينة. تعلمنا من قصته الصبر وعدم اليأس من دعوة الناس للخير.",
+"سيدنا هود أرسله الله إلى قوم عاد، وكانوا أقوياء يبنون بيوتًا عظيمة ويتكبرون على الناس. دعاهم هود إلى عبادة الله وترك الظلم، فكذبوه وسخروا منه. أرسل الله عليهم ريحًا شديدة أهلكتهم، ونجا هود ومن آمن معه. تعلمنا أن القوة الحقيقية في طاعة الله لا في التكبر.",
+"سيدنا صالح أرسله الله إلى قوم ثمود، وكانوا ينحتون بيوتهم في الجبال. طلبوا منه معجزة، فأخرج الله لهم ناقة عظيمة من الصخر، وأمرهم ألا يؤذوها. لكنهم عقروا الناقة وكذبوا صالحًا، فأخذتهم الصيحة فهلكوا، ونجا صالح والمؤمنون. تعلمنا أن نطيع الله ولا نؤذي خلقه.",
+"سيدنا إبراهيم خليل الله، كان وهو صغير يفكر: من خلق الشمس والقمر؟ فعرف أن الله هو الخالق وحده. كسر الأصنام التي كان قومه يعبدونها، فألقوه في النار، فجعلها الله بردًا وسلامًا عليه. بنى إبراهيم وابنه إسماعيل الكعبة، ودعا الناس للحج. تعلمنا الشجاعة في قول الحق والتوكل على الله.",
+"سيدنا لوط دعا قومه إلى ترك الأعمال القبيحة والرجوع إلى الله، فلم يستجيبوا له وأصروا على معصيتهم. أرسل الله الملائكة إلى لوط فخرج هو وأهله المؤمنون من القرية ليلًا، ثم عذب الله قومه وقلب قريتهم. تعلمنا أن نبتعد عن المعاصي ونتمسك بالطاعة.",
+"سيدنا إسماعيل ابن إبراهيم عليهما السلام، كان صابرًا مطيعًا. لما أمر الله أباه أن يذبحه في المنام، قال إسماعيل: افعل ما تؤمر يا أبي ستجدني صابرًا. ففداه الله بكبش عظيم. ساعد إسماعيل أباه في بناء الكعبة، وكان صادق الوعد. تعلمنا طاعة الله وبر الوالدين.",
+"سيدنا إسحاق ابن إبراهيم وسارة، بشّرت الملائكة أمه به وهي عجوز. كان نبيًا كريمًا مطيعًا لله، ودعا قومه إلى عبادة الله وحده. رزقه الله بولدين، يعقوب والعيص. تعلمنا أن الله قادر على كل شيء، وأن الدعاء لا يضيع عند الله.",
+"سيدنا يعقوب ابن إسحاق، كان يحب أولاده ويدعو لهم بالخير. فقد ابنه يوسف سنين طويلة فصبر صبرًا جميلًا ولم ييأس من رحمة الله. في النهاية جمع الله شمله بيوسف وبأولاده كلهم. تعلمنا الصبر الجميل وحسن الظن بالله.",
+"سيدنا يوسف رأى في المنام أحد عشر كوكبًا والشمس والقمر يسجدون له. حسده إخوته وألقوه في البئر، فأخذه مسافرون وباعوه في مصر. صبر يوسف على السجن والظلم، وعلّمه الله تفسير الأحلام، فصار عزيز مصر وخزائنها بيده. عفا يوسف عن إخوته وقال: لا تثريب عليكم اليوم. تعلمنا العفو والصبر وأن الله يجازي المحسنين.",
+"سيدنا أيوب ابتلاه الله بمرض طويل وفقد ماله وأولاده، فصبر ولم يشتكِ إلا إلى الله. دعا أيوب ربه: أني مسني الضر وأنت أرحم الراحمين. فشفاه الله ورد إليه صحته وأهله وماله. تعلمنا الصبر عند المرض والشدة، وأن الفرج قريب لمن يصبر ويدعو.",
+"سيدنا شعيب أرسله الله إلى أهل مدين، وكانوا يغشون في الميزان وينقصون حقوق الناس. دعاهم شعيب إلى عبادة الله والعدل في البيع والشراء، فكذبوه وهددوه. أهلكهم الله بالرجفة والصيحة، ونجا شعيب والمؤمنون. تعلمنا الأمانة والصدق في التعامل مع الناس.",
+"سيدنا موسى كليم الله، ألقته أمه في النهر وهو رضيع خوفًا من فرعون، فربّاه الله في قصر فرعون نفسه. كلّمه الله عند جبل الطور وأعطاه العصا التي صارت ثعبانًا، وشق له البحر فنجا هو وبنو إسرائيل وغرق فرعون. أنزل الله عليه التوراة. تعلمنا أن الله يحفظ من يتوكل عليه وينصر الحق.",
+"سيدنا هارون أخو موسى، كان فصيح الكلام، فدعا موسى ربه أن يجعله وزيرًا يعينه في دعوة فرعون. ذهب هارون مع موسى إلى فرعون يدعوانه إلى الله. كان هارون حليمًا رحيمًا بقومه. تعلمنا أن نساعد إخوتنا ونقف جنبهم في الخير.",
+"سيدنا ذو الكفل كان نبيًا صالحًا صبورًا، تكفّل أن يحكم بين الناس بالعدل ويصوم النهار ويقوم الليل فوفّى بما وعد. كان أمينًا حسن الخلق، فمدحه الله في القرآن مع الصابرين الأخيار. تعلمنا الوفاء بالوعد والصبر على الطاعة.",
+"سيدنا داود كان نبيًا وملكًا عادلًا، آتاه الله الزبور وصوتًا جميلًا كانت الجبال والطير تسبح معه. قتل داود وهو شاب جالوت الجبار بحجر صغير لأنه توكل على الله. كان يصنع الدروع بيده ويأكل من كسبه. تعلمنا الشجاعة والتوكل وأن الله ينصر من يثق به.",
+"سيدنا سليمان ابن داود، آتاه الله ملكًا عظيمًا وعلّمه كلام الطير والحيوان، وسخّر له الجن والريح. جاءه الهدهد بخبر ملكة سبأ، فدعاها إلى الإسلام فأسلمت. كان سليمان يشكر الله على نعمه دايمًا. تعلمنا شكر الله على النعم واستعمالها في الخير.",
+"سيدنا إلياس دعا قومه إلى عبادة الله وترك عبادة صنم اسمه بعل. كذبه أكثر قومه، فصبر على دعوتهم ولم ييأس. مدح الله إلياس في القرآن وجعله من عباده المؤمنين. تعلمنا الثبات على الحق حتى لو خالفنا أكثر الناس.",
+"سيدنا اليسع كان تلميذ إلياس وواصل دعوة قومه بعده إلى عبادة الله. كان نبيًا صالحًا صبورًا، وذكره الله في القرآن مع الأخيار. تعلمنا أن نكمل عمل الخير الذي بدأه من قبلنا.",
+"سيدنا يونس دعا قومه في نينوى فلم يستجيبوا، فتركهم غاضبًا وركب سفينة. هاج البحر فألقوه في الماء فابتلعه حوت عظيم. دعا يونس في بطن الحوت: لا إله إلا أنت سبحانك إني كنت من الظالمين، فنجاه الله. رجع يونس إلى قومه فآمنوا كلهم. تعلمنا أن دعاء الله ينجينا من كل كرب.",
+"سيدنا زكريا كان نبيًا صالحًا يكفل مريم عليها السلام، وكان شيخًا كبيرًا لم يرزق بولد. دعا ربه سرًا أن يهبه ذرية طيبة، فبشّرته الملائكة بيحيى. تعلمنا ألا نيأس من الدعاء، فالله قادر على كل شيء.",
+"سيدنا يحيى ابن زكريا، آتاه الله الحكمة وهو صغير، وكان طاهرًا زاهدًا يحب الخير ويأمر الناس بالطاعة. كان بارًا بوالديه ولم يكن متكبرًا ولا عاصيًا. تعلمنا حب القرآن والطاعة من الصغر وبر الوالدين.",
+"سيدنا عيسى ابن مريم، خلقه الله بكلمة كن من غير أب، وتكلم وهو رضيع في المهد دفاعًا عن أمه. أيده الله بمعجزات: كان يشفي المرضى بإذن الله ويحيي الموتى بإذن الله. دعا عيسى الناس إلى عبادة الله وحده، وأنزل الله عليه الإنجيل. تعلمنا أن الله قادر على كل شيء.",
+"سيدنا محمد صلى الله عليه وسلم خاتم الأنبياء والرسل، أرسله الله رحمة للعالمين. كان صادقًا أمينًا منذ صغره، ودعا الناس إلى عبادة الله وحده والأخلاق الحسنة. صبر على الأذى وهاجر إلى المدينة وبنى مجتمعًا قائمًا على العدل والمحبة. أنزل الله عليه القرآن. تعلمنا من سيرته الصدق والأمانة والرحمة بالناس كلهم."
+];
+function kidsStories(){
+  stopKidsAudio();
+  var html = kidsBack("لأطفال متاب") +
+    '<h3 class="kids-h">قصص الأنبياء</h3>' +
+    '<p class="kids-new-sub">اختار نبي واقرأ قصته القصيرة، ولما تخلصها خد نجمة.</p>' +
+    '<div class="kids-stories-grid">';
+  KIDS_PROPHETS.forEach(function(p, i){
+    var done = !!stars.done["story-" + i];
+    html += '<button class="kids-story-btn" type="button" data-story="' + i + '">' +
+      (done ? '<span class="ksb-star">' + STAR + '</span>' : '') +
+      '<b>' + p[0] + '</b><span>' + (i < 24 ? "عليه السلام" : "صلى الله عليه وسلم") + '</span></button>';
+  });
+  html += '</div>';
+  kidsView.innerHTML = html;
+  bindBack(kidsHome);
+  kidsView.querySelectorAll("[data-story]").forEach(function(btn){
+    btn.addEventListener("click", function(){ kidsStory(+btn.getAttribute("data-story")); });
+  });
+}
+function kidsStory(i){
+  stopKidsAudio();
+  var art = (window.KIDS_ART && KIDS_ART.prophets) || [];
+  kidsView.innerHTML = kidsBack("لأطفال متاب") +
+    '<h3 class="kids-h">قصص الأنبياء</h3>' +
+    '<div class="kids-story-card">' +
+    (art[i] ? '<img class="kids-story-img" src="' + art[i] + '" alt="" aria-hidden="true">' : '') +
+    '<h4>قصة سيدنا ' + KIDS_PROPHETS[i][0] + '</h4>' +
+    '<span class="kids-peace">' + (i < 24 ? "عليه السلام" : "صلى الله عليه وسلم") + '</span>' +
+    '<p>' + KIDS_STORIES[i] + '</p>' +
+    '<div class="kids-actions">' +
+    '<button class="kids-btn primary" type="button" id="storyDone">خلصت القصة</button>' +
+    '<button class="kids-btn" type="button" id="storyList">رجوع للقصص</button>' +
+    '</div></div>';
+  bindBack(kidsHome);
+  $id("storyList").addEventListener("click", kidsStories);
+  $id("storyDone").addEventListener("click", function(){
+    awardDone("story-" + i);
+    kidsView.innerHTML = '<div class="kids-celebrate"><div class="kc-star">' + STAR + '</div>' +
+      '<h3>أحسنت يا بطل</h3><p>خلصت قصة سيدنا ' + KIDS_PROPHETS[i][0] +
+      ' — نجومك بقت ' + ar(starTotal()) + '</p>' +
+      '<div class="kids-actions">' +
+      '<button class="kids-btn primary" type="button" id="storyMore">قصة تانية</button>' +
+      '<button class="kids-btn" type="button" id="storyHome">الرجوع للقائمة الرئيسية</button>' +
+      '</div></div>';
+    $id("storyMore").addEventListener("click", kidsStories);
+    $id("storyHome").addEventListener("click", kidsHome);
+  });
+}
+
+/* ---------- لعبة أسئلة دينية للأطفال ---------- */
+var KIDS_QUIZ = [
+["كام عدد أركان الإسلام؟",["أربعة","خمسة","ستة"],1],
+["أول سورة في القرآن الكريم هي سورة…",["البقرة","الفاتحة","الإخلاص"],1],
+["كام عدد الصلوات المفروضة في اليوم؟",["ثلاث صلوات","أربع صلوات","خمس صلوات"],2],
+["من هو أول الأنبياء؟",["سيدنا نوح","سيدنا آدم","سيدنا إبراهيم"],1],
+["في أي شهر بنصوم؟",["شعبان","رمضان","محرم"],1],
+["من هو النبي اللي بنى السفينة؟",["سيدنا هود","سيدنا صالح","سيدنا نوح"],2],
+["إيه أول حاجة بنعملها قبل الصلاة؟",["الوضوء","النوم","الأكل"],0],
+["كام عدد سور القرآن الكريم؟",["١٠٠ سورة","١١٤ سورة","١٢٠ سورة"],1],
+["من هو خاتم الأنبياء والرسل؟",["سيدنا عيسى","سيدنا موسى","سيدنا محمد صلى الله عليه وسلم"],2],
+["أطول سورة في القرآن هي سورة…",["آل عمران","البقرة","النساء"],1],
+["من هو النبي اللي ابتلعه الحوت؟",["سيدنا يونس","سيدنا يوسف","سيدنا أيوب"],0],
+["إيه اسم الملك اللي بينزل بالوحي على الأنبياء؟",["ميكائيل","جبريل","إسرافيل"],1],
+["في أي مدينة اتولد سيدنا محمد صلى الله عليه وسلم؟",["المدينة المنورة","مكة المكرمة","الطائف"],1],
+["كام عدد أسماء الله الحسنى؟",["٩٠ اسم","٩٩ اسم","١٠٠ اسم"],1],
+["من هو النبي اللي كلمه الله؟",["سيدنا موسى","سيدنا داود","سيدنا سليمان"],0]
+];
+function kidsQuiz(){
+  stopKidsAudio();
+  var i = 0, score = 0, answered = false;
+  function render(){
+    answered = false;
+    var q = KIDS_QUIZ[i];
+    var html = kidsBack("لأطفال متاب") +
+      '<h3 class="kids-h">لعبة أسئلة دينية</h3>' +
+      '<div class="kids-quiz-card">' +
+      '<span class="kstep-num">سؤال ' + ar(i + 1) + ' من ' + ar(KIDS_QUIZ.length) +
+      ' — نجومك في اللعبة: ' + ar(score) + '</span>' +
+      '<h4>' + q[0] + '</h4><div class="kids-quiz-opts">';
+    q[1].forEach(function(opt, j){
+      html += '<button class="kids-quiz-opt" type="button" data-opt="' + j + '">' + opt + '</button>';
+    });
+    html += '</div><p class="kids-quiz-msg" id="quizMsg"></p>' +
+      '<div class="kids-actions" id="quizNextWrap" hidden>' +
+      '<button class="kids-btn primary" type="button" id="quizNext">' +
+      (i < KIDS_QUIZ.length - 1 ? "السؤال اللي بعده" : "شوف النتيجة") +
+      '</button></div></div>';
+    kidsView.innerHTML = html;
+    bindBack(kidsHome);
+    kidsView.querySelectorAll("[data-opt]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(answered) return;
+        answered = true;
+        var pick = +btn.getAttribute("data-opt"), right = q[2];
+        kidsView.querySelectorAll("[data-opt]").forEach(function(b){
+          var j = +b.getAttribute("data-opt");
+          b.disabled = true;
+          if(j === right) b.classList.add("right");
+          else if(j === pick) b.classList.add("wrong");
+        });
+        var msg = $id("quizMsg");
+        if(pick === right){
+          score++;
+          awardDone("quiz-" + i);
+          msg.textContent = "إجابة صح، أحسنت يا بطل، خدت نجمة";
+          msg.className = "kids-quiz-msg ok";
+        } else {
+          msg.textContent = "مش صح، الإجابة الصح هي: " + q[1][right];
+          msg.className = "kids-quiz-msg bad";
+        }
+        $id("quizNextWrap").hidden = false;
+        $id("quizNext").addEventListener("click", function(){
+          if(i < KIDS_QUIZ.length - 1){ i++; render(); }
+          else finish();
+        });
+      });
+    });
+  }
+  function finish(){
+    var praise = score === KIDS_QUIZ.length ? "ممتاز، جاوبت كل الأسئلة صح"
+      : score >= 10 ? "رائع، معلوماتك الدينية جميلة"
+      : score >= 5 ? "كويس، كمّل تعلم وهتبقى أحسن"
+      : "محاولة حلوة، العب تاني وهتتعلم أكتر";
+    kidsView.innerHTML = '<div class="kids-celebrate"><div class="kc-star">' + STAR + '</div>' +
+      '<h3>نتيجتك: ' + ar(score) + ' من ' + ar(KIDS_QUIZ.length) + '</h3>' +
+      '<p>' + praise + ' — نجومك كلها بقت ' + ar(starTotal()) + '</p>' +
+      '<div class="kids-actions">' +
+      '<button class="kids-btn primary" type="button" id="quizAgain">العب تاني</button>' +
+      '<button class="kids-btn" type="button" id="quizHome">الرجوع للقائمة الرئيسية</button>' +
+      '</div></div>';
+    $id("quizAgain").addEventListener("click", kidsQuiz);
+    $id("quizHome").addEventListener("click", kidsHome);
   }
   render();
 }

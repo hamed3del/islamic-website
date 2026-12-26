@@ -2479,3 +2479,17 @@ body.pv-scrolling .occasion-wrap .rc-photo-stars i{animation-play-state:paused}
 /* Twinkling stars are Ramadan-only in the coded fallback too. */
 body .occasion-wrap .ramadan-card.rc-fitr .rc-stars,
 body .occasion-wrap .ramadan-card.rc-adha .rc-stars{display:none!important}
+
+/* Ruqyah download mark (Hamed, 26 Dec): like the Quran reciter
+   download — becomes a stop button while downloading. */
+.ruqyah-dl-note{color:var(--muted);font-weight:800;font-size:15.5px;line-height:1.9;margin:0 2px 14px}
+.rt-play-btn{flex:none;background:none;border:none;padding:0;cursor:pointer;font-family:inherit}
+.rt-main{flex:1}
+.rt-dl-note{color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.7}
+.rt-prog{display:none;height:8px;border-radius:99px;background:var(--gold-soft);overflow:hidden;margin-top:6px}
+.rt-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:99px;transition:width .2s}
+.ruqyah-track.downloading .rt-prog{display:block}
+.rt-dl{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--gold2);color:var(--gold);cursor:pointer;font-family:inherit}
+.rt-dl:hover{background:var(--gold-soft)}
+.rt-dl svg{width:26px;height:26px}
+.rt-dl.downloading{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;border-color:var(--gold)}

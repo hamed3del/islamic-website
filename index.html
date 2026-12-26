@@ -33,8 +33,8 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226tabs1" />
-<link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc25" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226ruqyahdl1" />
+<link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc26" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -2976,7 +2976,8 @@ function ruqyahReflect(){
     : '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>';
   document.querySelectorAll("[data-rtrack]").forEach(function(btn){
     var on = +btn.getAttribute("data-rtrack") === ruqyahCurrent;
-    btn.classList.toggle("playing", on && !audio.paused);
+    var row = btn.closest ? btn.closest(".ruqyah-track") : null;
+    if(row) row.classList.toggle("playing", on && !audio.paused);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     var st = btn.querySelector(".rt-state");
     if(st) st.textContent = on ? (audio.paused ? "متوقفة مؤقتا" : "بتشتغل دلوقتي") : "";
@@ -3007,14 +3008,106 @@ function playRuqyahTrack(i){
 (function(){
   var box = $("ruqyahTracks"), audio = $("ruqyahAudio");
   if(!box || !audio) return;
-  box.innerHTML = RUQYAH_TRACKS.map(function(t, i){
-    return '<button class="ruqyah-track" type="button" data-rtrack="' + i +
+  /* Download mark beside every reciter, like the Quran listening
+     (Hamed, 26 Dec): it downloads the ruqyah in his voice onto the
+     device so it can be heard later without internet; while
+     downloading it becomes a stop button, like the Quran download. */
+  var RT_DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7.2 10.2 4.8 4.8 4.8-4.8"/><path d="M4.5 19.5h15"/></svg>';
+  var RT_STOP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+  box.innerHTML = '<p class="ruqyah-dl-note">علامة التحميل بتنزّل الرقية الشرعية بصوت الشيخ على جهازك، عشان تسمعها بعد كده من غير نت. اللي عايز يسمعها من غير نت لازم يحوّلها ويحمّلها الأول على جهازه من علامة التحميل.</p>' +
+  RUQYAH_TRACKS.map(function(t, i){
+    return '<div class="ruqyah-track" data-rrow="' + i + '">' +
+      '<button class="rt-play-btn" type="button" data-rtrack="' + i +
       '" aria-pressed="false" aria-label="استماع الرقية بصوت ' + esc(t.name) + '">' +
-      '<span class="rt-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>' +
+      '<span class="rt-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span></button>' +
       '<span class="rt-main"><span class="rt-name">الرقية الشرعية — ' + esc(t.name) + '</span>' +
-      '<span class="rt-meta">الرقية الشرعية كاملة <span class="rt-state"></span></span></span>' +
-    '</button>';
+      '<span class="rt-meta">الرقية الشرعية كاملة <span class="rt-state"></span></span>' +
+      '<span class="rt-dl-note">علامة التحميل بتنزّل الرقية بصوته على جهازك، عشان تسمعها بعد كده من غير نت</span>' +
+      '<span class="rt-prog"><i></i></span></span>' +
+      '<button class="rt-dl" type="button" data-rdl="' + i +
+      '" aria-label="تحميل الرقية بصوت ' + esc(t.name) + '">' + RT_DL_ICON + '</button>' +
+    '</div>';
   }).join("");
+  var ruqyahDl = null;
+  box.querySelectorAll("[data-rdl]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = +btn.getAttribute("data-rdl");
+      var row = box.querySelector('[data-rrow="' + i + '"]');
+      var bar = row.querySelector(".rt-prog i");
+      var note = row.querySelector(".rt-dl-note");
+      if(ruqyahDl && ruqyahDl.i === i){
+        ruqyahDl.controller.abort();
+        return;
+      }
+      if(ruqyahDl){
+        hadithToast("في تحميل شغال دلوقتي، استنى يخلص أو وقّفه الأول");
+        return;
+      }
+      var controller = new AbortController();
+      ruqyahDl = {i:i, controller:controller};
+      btn.innerHTML = RT_STOP_ICON;
+      btn.classList.add("downloading");
+      btn.setAttribute("aria-label", "إيقاف تحميل الرقية بصوت " + RUQYAH_TRACKS[i].name);
+      row.classList.add("downloading");
+      note.textContent = "جار تحميل الرقية بصوت " + RUQYAH_TRACKS[i].name + "… دوس علامة الإيقاف لو عايز توقف التحميل";
+      var done = function(msg){
+        ruqyahDl = null;
+        btn.innerHTML = RT_DL_ICON;
+        btn.classList.remove("downloading");
+        btn.setAttribute("aria-label", "تحميل الرقية بصوت " + RUQYAH_TRACKS[i].name);
+        row.classList.remove("downloading");
+        note.textContent = msg;
+      };
+      fetch("/api/ruqyah?file=" + RUQYAH_TRACKS[i].file, {signal: controller.signal})
+        .then(function(res){
+          if(!res.ok || !res.body) throw new Error("bad response");
+          var total = +res.headers.get("content-length") || 0;
+          var reader = res.body.getReader(), parts = [], got = 0;
+          function pump(){
+            return reader.read().then(function(r){
+              if(r.done) return;
+              parts.push(r.value); got += r.value.length;
+              if(total > 0){
+                var pct = Math.round(got / total * 100);
+                bar.style.width = pct + "%";
+                note.textContent = "جار تحميل الرقية بصوت " + RUQYAH_TRACKS[i].name +
+                  "… " + arNum(pct) + "٪ — دوس علامة الإيقاف لو عايز توقف التحميل";
+              }
+              return pump();
+            });
+          }
+          return pump().then(function(){
+            return new Blob(parts, {type:"audio/mpeg"});
+          });
+        })
+        .then(function(blob){
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "الرقية الشرعية - " + RUQYAH_TRACKS[i].name + ".mp3";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+          bar.style.width = "100%";
+          done("اتحمّلت الرقية على جهازك، تقدر تسمعها من غير نت");
+        })
+        .catch(function(err){
+          bar.style.width = "0%";
+          if(err && (err.name === "AbortError" || controller.signal.aborted)){
+            done("وقّفت التحميل. علامة التحميل بتنزّل الرقية بصوته على جهازك، عشان تسمعها بعد كده من غير نت");
+          } else {
+            /* in-page download failed: fall back to the source's own
+               download link, which still saves the file */
+            var a = document.createElement("a");
+            a.href = "https://quran.tv/wp-admin/admin-ajax.php?action=download_surah&file_url=" +
+              encodeURIComponent("https://quran.tv/mp3/roqya/files/" + RUQYAH_TRACKS[i].file);
+            a.target = "_blank"; a.rel = "noopener";
+            document.body.appendChild(a); a.click(); a.remove();
+            done("بدأ تحميل الرقية على جهازك، تقدر تسمعها بعد كده من غير نت");
+          }
+        });
+    });
+  });
   box.querySelectorAll("[data-rtrack]").forEach(function(btn){
     btn.addEventListener("click", function(){
       playRuqyahTrack(+btn.getAttribute("data-rtrack"));
@@ -6316,7 +6409,7 @@ if(openedDedication){
 <script src="assets/reciters-photos.js?v=20261226j"></script>
 <script src="assets/occasion-designs.js?v=20261226occ6"></script>
 <script src="assets/mushaf.js?v=20261226star1"></script>
-<script src="assets/kids-art.js?v=20261226kc25"></script>
-<script src="assets/kids-calendar.js?v=20261226kc25"></script>
+<script src="assets/kids-art.js?v=20261226kc26"></script>
+<script src="assets/kids-calendar.js?v=20261226kc26"></script>
 </body>
 </html>

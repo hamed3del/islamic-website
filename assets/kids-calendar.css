@@ -54,7 +54,7 @@
   padding:8px 18px;font-weight:800;font-size:16px;color:var(--ink);min-height:46px;
 }
 .kids-back:hover{border-color:var(--gold2)}
-.kids-h{font-family:"Amiri",serif;font-size:30px;margin:0 0 14px;text-align:center}
+.kids-h{font-family:"Amiri",serif;font-size:clamp(24px,6.4vw,30px);margin:0 0 14px;text-align:center}
 
 /* ---------- Kids: surah list ---------- */
 .kids-surahs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -337,3 +337,48 @@ html[data-mode="light"] .cal-day.today .cd-g{color:#9a6414}
 .kids-h-icon{display:flex;align-items:center;justify-content:center;gap:10px}
 .kids-sec-icon-h svg{width:42px;height:42px}
 .kids-sec-icon-h img{width:42px;height:42px}
+
+/* New Kids sections (Hamed, 26 Dec): nasheed, asma, stories, quiz */
+.kids-new-sub{text-align:center;color:var(--muted);font-weight:800;font-size:17px;margin:0 auto 18px;max-width:640px;line-height:1.8}
+.kids-nasheed-list{display:grid;gap:12px;max-width:760px;margin:0 auto}
+.kids-nasheed{display:flex;align-items:center;gap:14px;width:100%;text-align:right;padding:16px 18px;background:var(--card);border:2px solid var(--line);border-radius:22px;color:var(--ink);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kids-nasheed:hover{border-color:var(--gold2)}
+.kids-nasheed.playing{border-color:var(--gold2);background:var(--gold-soft)}
+.kn-play{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410}
+.kn-play svg{width:24px;height:24px}
+.kn-main{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.kn-name{font-weight:900;font-size:19px}
+.kn-meta{color:var(--muted);font-size:14.5px;font-weight:700}
+.kn-state{color:var(--gold);font-weight:900}
+.kn-prog{display:block;height:8px;border-radius:99px;background:var(--gold-soft);overflow:hidden;margin-top:4px}
+.kn-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:99px}
+.kn-time{flex:none;color:var(--muted);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.kids-asma-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.kids-asma{position:relative;background:linear-gradient(170deg,#fffdf4,#fdf3dd);border:2px solid #e8d9ae;border-radius:24px;padding:22px 14px 16px;text-align:center;color:#4a3a1e;font-family:inherit;cursor:pointer}
+.kids-asma b{font-family:"Amiri",serif;font-size:27px;display:block;margin-bottom:6px}
+.kids-asma .ka-mean{display:block;font-size:15.5px;font-weight:700;line-height:1.8;color:#6b5626}
+.kids-asma .ka-num{position:absolute;top:10px;inset-inline-start:10px;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;font-weight:900;border-radius:999px;min-width:34px;height:34px;line-height:34px;padding:0 8px}
+.kids-asma .ka-check{position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px}
+.kids-asma.learned{border-color:var(--gold);background:linear-gradient(170deg,var(--gold-soft),#fdf3dd)}
+@media (max-width:480px){.kids-asma-grid{grid-template-columns:1fr 1fr;gap:11px}.kids-asma b{font-size:22px}.kids-asma .ka-mean{font-size:13.5px}}
+.kids-stories-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.kids-story-btn{position:relative;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 10px 16px;text-align:center;color:var(--ink);font-family:inherit;cursor:pointer}
+.kids-story-btn:hover{border-color:var(--gold2)}
+.kids-story-btn b{font-family:"Amiri",serif;font-size:25px;display:block}
+.kids-story-btn span{color:var(--muted);font-weight:800;font-size:14px}
+.kids-story-btn .ksb-star{position:absolute;top:8px;inset-inline-end:10px;width:26px;height:26px}
+@media (max-width:480px){.kids-stories-grid{grid-template-columns:1fr 1fr 1fr;gap:10px}.kids-story-btn b{font-size:20px}}
+.kids-story-card{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:26px 22px;text-align:center;max-width:760px;margin:0 auto}
+.kids-story-img{width:min(240px,64vw);height:auto;border-radius:18px;display:block;margin:0 auto 12px;object-fit:contain}
+.kids-story-card h4{font-family:"Amiri",serif;font-size:32px;margin:6px 0 2px}
+.kids-story-card p{font-size:19px;font-weight:700;line-height:2.05;text-align:right;margin:14px auto 4px;max-width:640px}
+.kids-quiz-card{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:26px 22px;text-align:center;max-width:700px;margin:0 auto}
+.kids-quiz-card h4{font-size:25px;font-weight:900;line-height:1.7;margin:10px 0 20px}
+.kids-quiz-opts{display:grid;gap:12px;max-width:520px;margin:0 auto}
+.kids-quiz-opt{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:15px 18px;font-weight:900;font-size:19px;font-family:inherit;cursor:pointer;min-height:60px}
+.kids-quiz-opt:hover:not(:disabled){border-color:var(--gold2)}
+.kids-quiz-opt.right{background:#dff3e2;border-color:#2fae6a;color:#14532d}
+.kids-quiz-opt.wrong{background:#fde3e3;border-color:#d9534f;color:#7a1f1f}
+.kids-quiz-msg{font-weight:900;font-size:18px;min-height:30px;margin:18px 0 0}
+.kids-quiz-msg.ok{color:#2fae6a}
+.kids-quiz-msg.bad{color:#d9534f}
