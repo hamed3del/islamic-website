@@ -2,6 +2,20 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
+<script>
+/* Hamed, 26 Dec: refreshing the site opens it from the top again,
+   not from wherever he was standing. */
+try{
+  if("scrollRestoration" in history) history.scrollRestoration = "manual";
+  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  if(nav && nav.type === "reload"){
+    var toTop = function(){ window.scrollTo(0, 0); };
+    document.addEventListener("DOMContentLoaded", toTop);
+    window.addEventListener("load", toTop);
+    window.addEventListener("pageshow", toTop);
+  }
+}catch(e){}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
