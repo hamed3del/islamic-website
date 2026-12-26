@@ -640,7 +640,15 @@ html[data-mode="dark"] .live-now-head h2{color:#f6dfae}
 @media (max-width:640px){.live-grid,.live-grid.three{grid-template-columns:1fr}}
 
 /* ---------- Tabs: eight sections ---------- */
-.tabs-inner{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.tabs-inner{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.tab{min-width:0}
+@media (min-width:641px) and (max-width:1023px){
+  /* Tablet: eight tabs must fit the screen width (no sideways overflow);
+     icon above the name, name wraps inside its own tab. */
+  .tabs-inner{gap:6px}
+  .tab{flex-direction:column;gap:4px;font-size:13.5px;line-height:1.35;padding:9px 4px;min-height:70px;text-align:center}
+  .tab svg{width:23px;height:23px}
+}
 @media (max-width:640px){
   /* Bigger section tabs in a sideways-swipeable strip (Hamed, 26 Dec):
      each tab is as wide as its full name — «الرقية الشرعية» shows whole —
