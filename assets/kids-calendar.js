@@ -310,14 +310,38 @@ function figure(pose){
   var bg = '<circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' +
     '<circle cx="46" cy="40" r="3" fill="#f4b942"/><circle cx="156" cy="34" r="2.5" fill="#f4b942"/>' +
     '<circle cx="164" cy="66" r="2" fill="#f4b942"/><circle cx="38" cy="72" r="2" fill="#f4b942"/>';
-  function head(cx, cy, r){
+  function head(cx, cy, r, side){
+    /* The gaze is always lowered in prayer (Hamed, 26 Dec): the
+       child copies the drawing, so no face looks out at the viewer.
+       Standing and sitting heads bow toward the place of sujud;
+       in ruku the head is in profile looking down at the rug. */
+    if(side){
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + SKIN + '"/>' +
+        '<path d="M' + (cx - r * .92) + ' ' + (cy - r * .25) + 'a' + r + ' ' + r + ' 0 0 1 ' + (r * 1.55) + ' ' + (-r * .72) +
+        'c' + (r * .55) + ' ' + (r * .18) + ' ' + (r * .72) + ' ' + (r * .72) + ' ' + (r * .55) + ' ' + (r * 1.3) +
+        'c-' + (r * .3) + '-' + (r * .48) + '-' + (r * .78) + '-' + (r * .72) + '-' + (r * 1.28) + '-' + (r * .72) +
+        'c-' + (r * .42) + ' 0-' + (r * .74) + ' ' + (r * .14) + '-' + (r * .82) + ' ' + (r * .14) + 'Z" fill="' + HAIR + '"/>' +
+        '<circle cx="' + (cx + r * .34) + '" cy="' + (cy + r * .12) + '" r="' + (r * .2) + '" fill="' + SKIN + '"/>' +
+        '<path d="M' + (cx - r * .68) + ' ' + (cy + r * .2) + 'c' + (r * .16) + ' ' + (r * .18) + ' ' + (r * .36) + ' ' + (r * .2) + ' ' + (r * .54) + ' ' + (r * .1) +
+        '" fill="none" stroke="#333" stroke-width="' + (r * .13) + '" stroke-linecap="round"/>' +
+        '<circle cx="' + (cx - r * .42) + '" cy="' + (cy + r * .34) + '" r="' + (r * .1) + '" fill="#333"/>' +
+        '<path d="M' + (cx - r * .82) + ' ' + (cy + r * .34) + 'c-' + (r * .14) + ' ' + (r * .14) + '-' + (r * .14) + ' ' + (r * .3) + ' ' + (r * .02) + ' ' + (r * .42) +
+        '" fill="none" stroke="' + SKIN_D + '" stroke-width="' + (r * .13) + '" stroke-linecap="round"/>' +
+        '<circle cx="' + (cx - r * .34) + '" cy="' + (cy + r * .58) + '" r="' + (r * .18) + '" fill="' + CHEEK + '" opacity=".8"/>' +
+        '<path d="M' + (cx - r * .62) + ' ' + (cy + r * .72) + 'c' + (r * .14) + ' ' + (r * .12) + ' ' + (r * .3) + ' ' + (r * .12) + ' ' + (r * .44) + ' ' + (r * .02) +
+        '" fill="none" stroke="#b06a3b" stroke-width="' + (r * .12) + '" stroke-linecap="round"/>';
+    }
     return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + SKIN + '"/>' +
-      '<path d="M' + (cx - r) + ' ' + (cy - 2) + 'a' + r + ' ' + r + ' 0 0 1 ' + (2 * r) + ' 0c-3-' + Math.round(r * .75) + '-' + Math.round(r * .55) + '-' + Math.round(r * .95) + '-' + r + '-' + Math.round(r * .95) + 's-' + Math.round(r * .45) + ' ' + Math.round(r * .2) + '-' + r + ' ' + Math.round(r * .95) + 'Z" fill="' + HAIR + '"/>' +
-      '<circle cx="' + (cx - r * .38) + '" cy="' + (cy + r * .12) + '" r="' + (r * .11) + '" fill="#333"/>' +
-      '<circle cx="' + (cx + r * .38) + '" cy="' + (cy + r * .12) + '" r="' + (r * .11) + '" fill="#333"/>' +
-      '<circle cx="' + (cx - r * .62) + '" cy="' + (cy + r * .42) + '" r="' + (r * .2) + '" fill="' + CHEEK + '" opacity=".8"/>' +
-      '<circle cx="' + (cx + r * .62) + '" cy="' + (cy + r * .42) + '" r="' + (r * .2) + '" fill="' + CHEEK + '" opacity=".8"/>' +
-      '<path d="M' + (cx - r * .3) + ' ' + (cy + r * .45) + 'c' + (r * .2) + ' ' + (r * .22) + ' ' + (r * .4) + ' ' + (r * .22) + ' ' + (r * .6) + ' 0" fill="none" stroke="#b06a3b" stroke-width="' + (r * .14) + '" stroke-linecap="round"/>';
+      '<path d="M' + (cx - r) + ' ' + (cy + r * .08) + 'a' + r + ' ' + r + ' 0 0 1 ' + (2 * r) + ' 0c-' + (r * .22) + '-' + (r * .48) + '-' + (r * .58) + '-' + (r * .72) + '-' + r + '-' + (r * .72) +
+      's-' + (r * .78) + ' ' + (r * .24) + '-' + r + ' ' + (r * .72) + 'Z" fill="' + HAIR + '"/>' +
+      '<g fill="none" stroke="#333" stroke-linecap="round">' +
+      '<path d="M' + (cx - r * .56) + ' ' + (cy + r * .2) + 'c' + (r * .12) + ' ' + (r * .16) + ' ' + (r * .28) + ' ' + (r * .16) + ' ' + (r * .4) + ' ' + (r * .04) + '" stroke-width="' + (r * .13) + '"/>' +
+      '<path d="M' + (cx + r * .16) + ' ' + (cy + r * .24) + 'c' + (r * .12) + ' ' + (r * .12) + ' ' + (r * .28) + ' ' + (r * .12) + ' ' + (r * .4) + '-' + (r * .04) + '" stroke-width="' + (r * .13) + '"/></g>' +
+      '<circle cx="' + (cx - r * .36) + '" cy="' + (cy + r * .34) + '" r="' + (r * .09) + '" fill="#333"/>' +
+      '<circle cx="' + (cx + r * .36) + '" cy="' + (cy + r * .34) + '" r="' + (r * .09) + '" fill="#333"/>' +
+      '<circle cx="' + (cx - r * .6) + '" cy="' + (cy + r * .56) + '" r="' + (r * .18) + '" fill="' + CHEEK + '" opacity=".8"/>' +
+      '<circle cx="' + (cx + r * .6) + '" cy="' + (cy + r * .56) + '" r="' + (r * .18) + '" fill="' + CHEEK + '" opacity=".8"/>' +
+      '<path d="M' + (cx - r * .24) + ' ' + (cy + r * .62) + 'c' + (r * .16) + ' ' + (r * .14) + ' ' + (r * .32) + ' ' + (r * .14) + ' ' + (r * .48) + ' 0" fill="none" stroke="#b06a3b" stroke-width="' + (r * .12) + '" stroke-linecap="round"/>';
   }
   function shoe(x, y, flip){
     return '<path d="M' + x + ' ' + y + 'h' + (flip ? -17 : 17) + 'a6 6 0 0 1 ' + (flip ? -6 : 6) + ' 6v2h' + (flip ? 23 : -23) + 'Z" fill="#7a4a21"/>';
@@ -355,19 +379,41 @@ function figure(pose){
       '<circle cx="126" cy="87" r="7.5" fill="' + SKIN + '"/>' +
       '<path d="M98 78 140 86" stroke="' + SHIRT + '" stroke-width="12" stroke-linecap="round"/>' +
       '<circle cx="144" cy="87" r="7.5" fill="' + SKIN + '"/>' +
-      head(44, 62, 16) + '</svg>';
-  if(pose === "sujud") /* forehead and palms on the rug, elbows raised */
+      head(44, 62, 16, true) + '</svg>';
+  if(pose === "sujud") /* proper sujud, redrawn from scratch (Hamed,
+     26 Dec): forehead and nose on the rug, palms flat beside the
+     face, elbows raised, knees on the ground, toes pointing back,
+     back sloping naturally from the hips down to the head. */
     return open +
-      '<path d="M118 96c16 2 28 16 32 38l-22 4c-4-16-12-26-24-32Z" fill="' + PANTS + '"/>' +
-      '<path d="M146 128l22 8a6 6 0 0 1-2 10h-24Z" fill="#7a4a21"/>' +
-      '<path d="M52 122c10-24 34-38 62-36 10 1 16 8 15 16-1 9-9 14-19 14-22 0-40 4-50 12Z" fill="' + SHIRT + '"/>' +
-      '<path d="M70 104 52 126" stroke="#23876d" stroke-width="11" stroke-linecap="round"/>' +
-      '<path d="M88 100 74 128" stroke="' + SHIRT + '" stroke-width="11" stroke-linecap="round"/>' +
-      '<ellipse cx="48" cy="133" rx="11" ry="5.5" fill="' + SKIN + '"/>' +
-      '<ellipse cx="72" cy="134" rx="11" ry="5.5" fill="' + SKIN + '"/>' +
-      '<circle cx="42" cy="124" r="15" fill="' + SKIN + '"/>' +
-      '<path d="M28 118a15 15 0 0 1 24-9c-8 1-15 5-19 12Z" fill="' + HAIR + '"/>' +
-      '<path d="M34 130c3 2 7 2 10 0" fill="none" stroke="#b06a3b" stroke-width="2.6" stroke-linecap="round"/>' +
+      /* far shin and foot, toes bent on the rug behind */
+      '<path d="M126 126h38a8 8 0 0 1 8 8v4H126Z" fill="#2f4a73"/>' +
+      '<path d="M164 122c8 0 13 5 14 13l-14 3Z" fill="#6b3f1c"/>' +
+      /* far thigh down to a knee on the rug */
+      '<path d="M112 92c14 4 22 18 24 42l-20 4c-3-18-8-32-16-40Z" fill="#2f4a73"/>' +
+      '<ellipse cx="124" cy="137" rx="13" ry="6" fill="#2f4a73"/>' +
+      /* back sloping from the raised hips down to the shoulders */
+      '<path d="M66 116c14-20 38-32 64-34 12-1 20 6 20 16 0 11-9 18-22 19-20 2-38 6-50 13Z" fill="' + SHIRT + '"/>' +
+      '<path d="M128 84c10 0 18 6 20 15l-24 6c-2-8 0-16 4-21Z" fill="#23876d"/>' +
+      /* near thigh and knee on the ground */
+      '<path d="M124 90c15 5 24 20 26 44l-21 4c-3-19-9-34-18-42Z" fill="' + PANTS + '"/>' +
+      '<ellipse cx="139" cy="137" rx="14" ry="6.5" fill="' + PANTS + '"/>' +
+      /* near shin along the rug and toes pointing back */
+      '<path d="M139 126h39a8 8 0 0 1 8 8v4h-47Z" fill="' + PANTS + '"/>' +
+      '<path d="M178 121c8 1 12 6 12 14l-15 3Z" fill="#7a4a21"/>' +
+      /* arms: elbows raised, forearms down to palms beside the face */
+      '<path d="M82 102 66 116 52 134" fill="none" stroke="#23876d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M96 100 88 118 78 134" fill="none" stroke="' + SHIRT + '" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<ellipse cx="46" cy="139" rx="13" ry="5" fill="' + SKIN + '"/>' +
+      '<ellipse cx="74" cy="140" rx="13" ry="5" fill="' + SKIN + '"/>' +
+      '<g stroke="' + SKIN_D + '" stroke-width="2" stroke-linecap="round">' +
+      '<path d="M38 136v5M45 135v6M52 136v5M66 137v5M73 136v6M80 137v5"/></g>' +
+      /* head bowed: forehead and nose touching the rug, hair on top,
+         one closed eye looking down, no face toward the viewer */
+      '<circle cx="58" cy="122" r="16" fill="' + SKIN + '"/>' +
+      '<path d="M43 116a16 16 0 0 1 27-10c-9 0-17 4-22 11Z" fill="' + HAIR + '"/>' +
+      '<path d="M44 128c-3 3-3 7 1 9" fill="none" stroke="' + SKIN_D + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M50 126c3 3 7 3 10 1" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<circle cx="66" cy="118" r="3.4" fill="' + SKIN + '"/>' +
       '</svg>';
   /* sit: tashahhud — sitting on the feet, hands on the thighs,
      right index finger raised */
