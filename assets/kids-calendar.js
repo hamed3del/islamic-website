@@ -103,6 +103,22 @@ var KIDS_CARDS = [
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 82C34 72 22 62 22 48c0-8 6-14 13-14 5 0 9 2.6 13 7 4-4.4 8-7 13-7 7 0 13 6 13 14 0 14-12 24-26 34Z" fill="#c94f3d"/><path d="M48 66c-5-4-8-7.6-8-11.4 0-3.2 2.4-5.6 5.2-5.6 1.6 0 2.8.8 3.6 2 .8-1.2 2-2 3.6-2 2.8 0 5.2 2.4 5.2 5.6C57.6 58.4 54.6 62 49.6 66l-1.6 1.2Z" fill="#fdf3dd" transform="translate(-.8,2)"/><path d="M78 12l2.2 4.6 5 .7-3.7 3.5.9 5-4.4-2.4-4.4 2.4.9-5-3.7-3.5 5-.7Z" fill="#f4b942"/></svg>'}
 ];
 
+
+/* Realistic-style section symbols beside each Kids section name
+   (Hamed, 26 Dec: realistic, not cartoon drawings; Mushaf for
+   حفظ القرآن, faucet for الوضوء, prayer mat for الصلاة...). */
+var KIDS_ICONS = {
+  "حفظ القرآن":'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kiMushaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d8a5f"/><stop offset=".55" stop-color="#0d6e4a"/><stop offset="1" stop-color="#08402a"/></linearGradient><linearGradient id="kiGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#f4b942"/><stop offset="1" stop-color="#c47f1d"/></linearGradient></defs><ellipse cx="32" cy="58" rx="20" ry="3.4" fill="#000" opacity=".18"/><path d="M14 8h34a5 5 0 0 1 5 5v40H19a5 5 0 0 1-5-5Z" fill="url(#kiMushaf)"/><path d="M14 48a5 5 0 0 1 5-5h34v10H19a5 5 0 0 1-5-5Z" fill="#fdf3dd"/><path d="M17 50.5h33M17 54h33" stroke="#d9c9a3" stroke-width="1.4"/><path d="M14 8v40a5 5 0 0 0 5 5V13a5 5 0 0 0-5-5Z" fill="#062e1e"/><rect x="22" y="14" width="25" height="25" rx="3" fill="none" stroke="url(#kiGold)" stroke-width="2.4"/><path d="M34.5 18.5l2.5 5.1 5.6.7-4.1 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4.1-3.9 5.6-.7Z" fill="url(#kiGold)"/><path d="M44 43v13l-3.4-3-3.4 3V43Z" fill="#c0392b"/></svg>',
+  "الوضوء":'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kiChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8fa"/><stop offset=".45" stop-color="#b9c9d4"/><stop offset=".55" stop-color="#7e97a8"/><stop offset="1" stop-color="#d7e4ec"/></linearGradient><linearGradient id="kiWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aee6fb"/><stop offset="1" stop-color="#1d8fd1"/></linearGradient></defs><ellipse cx="32" cy="59" rx="18" ry="3" fill="#000" opacity=".15"/><path d="M18 54h28l-3 6H21Z" fill="url(#kiChrome)"/><path d="M28 54V30a8 8 0 0 1 8-8h8v8h-7a1 1 0 0 0-1 1v23Z" fill="url(#kiChrome)"/><rect x="40" y="20" width="9" height="12" rx="2" fill="url(#kiChrome)"/><path d="M20 14h16" stroke="url(#kiChrome)" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="14" r="4.4" fill="#2b8fc7"/><path d="M44.5 36c2.6 4 4.5 6.8 4.5 9.4a4.5 4.5 0 1 1-9 0c0-2.6 1.9-5.4 4.5-9.4Z" fill="url(#kiWater)"/><ellipse cx="42.8" cy="46" rx="1.2" ry="2" fill="#fff" opacity=".7"/></svg>',
+  "الصلاة":'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kiMat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8324a"/><stop offset="1" stop-color="#6e1830"/></linearGradient><linearGradient id="kiGold2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#c47f1d"/></linearGradient></defs><ellipse cx="32" cy="59" rx="19" ry="3" fill="#000" opacity=".16"/><path d="M18 6h28v46H18Z" fill="url(#kiMat)"/><rect x="18" y="6" width="28" height="46" fill="none" stroke="url(#kiGold2)" stroke-width="2.6"/><rect x="22.5" y="10.5" width="19" height="37" fill="none" stroke="#f4b942" stroke-width="1.4" opacity=".8"/><path d="M32 16c4.6 5 7 8.6 7 14v10H25V30c0-5.4 2.4-9 7-14Z" fill="#fdf3dd" opacity=".92"/><path d="M32 20.5c3.2 3.6 4.8 6.2 4.8 10V40h-9.6v-9.5c0-3.8 1.6-6.4 4.8-10Z" fill="url(#kiGold2)"/><path d="M20 52v5M26 52v5M32 52v5M38 52v5M44 52v5" stroke="#e8d9b8" stroke-width="2" stroke-linecap="round"/></svg>',
+  "أذكار سهلة":'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="kiBead" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#fff0c4"/><stop offset=".5" stop-color="#e8a33d"/><stop offset="1" stop-color="#8a5410"/></radialGradient></defs><ellipse cx="32" cy="59" rx="17" ry="3" fill="#000" opacity=".15"/><g fill="url(#kiBead)" stroke="#7a4a0d" stroke-width=".8"><circle cx="32" cy="10" r="5"/><circle cx="43" cy="14.5" r="5"/><circle cx="50" cy="24" r="5"/><circle cx="50" cy="36" r="5"/><circle cx="43" cy="45.5" r="5"/><circle cx="32" cy="50" r="5"/><circle cx="21" cy="45.5" r="5"/><circle cx="14" cy="36" r="5"/><circle cx="14" cy="24" r="5"/><circle cx="21" cy="14.5" r="5"/></g><path d="M32 55v3" stroke="#7a4a0d" stroke-width="2.4"/><path d="M26 62c1-3.6 3.2-5.4 6-6 2.8.6 5 2.4 6 6-2-1-4-1.5-6-1.5s-4 .5-6 1.5Z" fill="#c0392b"/></svg>',
+  "أركان الإسلام":'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kiKaaba" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3a42"/><stop offset=".5" stop-color="#17171c"/><stop offset="1" stop-color="#2c2c34"/></linearGradient><linearGradient id="kiGold3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#b97e14"/></linearGradient></defs><ellipse cx="32" cy="58" rx="21" ry="3.4" fill="#000" opacity=".2"/><path d="M12 22 32 12l20 10v30H12Z" fill="url(#kiKaaba)"/><path d="M12 22 32 12l20 10-20 8Z" fill="#45454f"/><path d="M12 28l20 8 20-8v7l-20 8-20-8Z" fill="url(#kiGold3)"/><path d="M32 30v22" stroke="#000" stroke-width="1.6" opacity=".5"/><rect x="38" y="38" width="8" height="14" rx="1" fill="url(#kiGold3)"/></svg>',
+  "أدعية الأطفال":'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kiSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c79b"/><stop offset="1" stop-color="#d99a63"/></linearGradient><radialGradient id="kiGlow" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="22" r="20" fill="url(#kiGlow)"/><path d="M30 12c-1.2 8-3 15-7.5 21.5C19 38.6 16 41 12.5 42l3.4 12.5c7.4-.6 13-4.6 16.1-11Z" fill="url(#kiSkin)"/><path d="M34 12c1.2 8 3 15 7.5 21.5C45 38.6 48 41 51.5 42l-3.4 12.5c-7.4-.6-13-4.6-16.1-11Z" fill="url(#kiSkin)"/><path d="M14 56h36l-2.5 5h-31Z" fill="#0d6e5c"/><path d="M32 6l1.7 3.6 4 .5-2.9 2.8.7 4L32 15l-3.5 1.9.7-4-2.9-2.8 4-.5Z" fill="#f4b942"/></svg>',
+  "الأنبياء والرسل":'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kiPage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f0dfbc"/></linearGradient></defs><ellipse cx="32" cy="57" rx="21" ry="3.2" fill="#000" opacity=".15"/><path d="M32 18c-6.5-5-15-6-22-4.4V48c7-1.6 15.5-.6 22 4.4 6.5-5 15-6 22-4.4V13.6c-7-1.6-15.5-.6-22 4.4Z" fill="url(#kiPage)" stroke="#0d6e5c" stroke-width="2.6"/><path d="M32 18v34.4" stroke="#0d6e5c" stroke-width="2.2"/><path d="M16 22c4-.8 8-.4 11 1.4M16 29c4-.8 8-.4 11 1.4M16 36c4-.8 8-.4 11 1.4M37 23.4c3-1.8 7-2.2 11-1.4M37 30.4c3-1.8 7-2.2 11-1.4M37 37.4c3-1.8 7-2.2 11-1.4" stroke="#b99b5f" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M46 4a9 9 0 1 0 6.4 14.6A11 11 0 0 1 46 4Z" fill="#f4b942"/></svg>',
+  "حيوانات في القرآن":'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kiCamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0aa6e"/><stop offset="1" stop-color="#b57a3e"/></linearGradient></defs><ellipse cx="32" cy="58" rx="21" ry="3" fill="#000" opacity=".14"/><path d="M8 50c8-3.4 16-3.4 24 0s16 3.4 24 0v6H8Z" fill="#ecd9ae"/><path d="M16 42V30c0-4 2.6-7 6.4-8.4C24 16 28 12.6 33 12.4c4.8-.2 8.4 2.8 10.4 7.2l7-5.4c1.8-1.4 4.4-.6 5.2 1.4l.8 2.2-6.8 4.6c-1 4.6-3.4 8-7 9.8V42h-4.6V34.6c-3.4.8-7 .8-10.4 0V42h-4.6V33c-1.4-.6-2.6-1.6-3.6-3L16 42Z" fill="url(#kiCamel)"/><circle cx="52.6" cy="16.6" r="1.3" fill="#3a2410"/><path d="M14 30c-2 4-2.6 8-2 12" stroke="#b57a3e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  "أخلاق المسلم الصغير":'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="kiHeart" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#ff9d9d"/><stop offset=".55" stop-color="#e5484d"/><stop offset="1" stop-color="#a51f2d"/></radialGradient></defs><ellipse cx="32" cy="58" rx="16" ry="3" fill="#000" opacity=".15"/><path d="M32 55C19 45 11 37.4 11 27.8 11 20.6 16.4 15 22.6 15c3.8 0 7.2 1.9 9.4 5 2.2-3.1 5.6-5 9.4-5C47.6 15 53 20.6 53 27.8 53 37.4 45 45 32 55Z" fill="url(#kiHeart)"/><ellipse cx="22" cy="24" rx="4.6" ry="7" fill="#fff" opacity=".45" transform="rotate(-24 22 24)"/></svg>'
+};
+function kidsIconFor(title){ return KIDS_ICONS[title] || ""; }
 function kidsHome(){
   stopKidsAudio();
   var total = starTotal(), row = "", i;
@@ -116,7 +132,7 @@ function kidsHome(){
     (total === 0 ? ' disabled' : '') + '>ابدأ من الأول</button></div><div class="kids-grid">';
   KIDS_CARDS.forEach(function(c){
     html += '<button class="kids-card" type="button" data-kids="' + c.id + '">' + c.art +
-      '<b>' + c.title + '</b><span>' + c.sub + '</span></button>';
+      '<b class="kids-card-title"><span class="kids-sec-icon">' + kidsIconFor(c.title) + '</span>' + c.title + '</b><span>' + c.sub + '</span></button>';
   });
   html += '</div>';
   kidsView.innerHTML = html;
@@ -594,14 +610,29 @@ var KIDS_MORALS = [
   ["أحب القراءة","أقرأ القرآن والكتب النافعة لأتعلم وأزداد معرفة."],
   ["أحافظ على الممتلكات","أحافظ على أشيائي وأشياء الآخرين."]
 ];
+var MORAL_ICONS = [
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C6 16.5 3 13.2 3 9.6 3 6.8 5.1 4.5 7.8 4.5c1.7 0 3.2.9 4.2 2.3 1-1.4 2.5-2.3 4.2-2.3 2.7 0 4.8 2.3 4.8 5.1 0 3.6-3 6.9-9 11.4Z" fill="#e5484d"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#2fae6a"/><path d="m7.5 12.5 3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#fff" stroke="#2b8fc7" stroke-width="2.4"/><path d="M12 6.5V12l4 2.6" fill="none" stroke="#2b8fc7" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C6 16.5 3 13.2 3 9.6 3 6.8 5.1 4.5 7.8 4.5c1.7 0 3.2.9 4.2 2.3 1-1.4 2.5-2.3 4.2-2.3 2.7 0 4.8 2.3 4.8 5.1 0 3.6-3 6.9-9 11.4Z" fill="#2fae6a"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4.5V5a1 1 0 0 1 1-1Z" fill="#f06ba8"/><circle cx="8.5" cy="10" r="1.5" fill="#fff"/><circle cx="12.5" cy="10" r="1.5" fill="#fff"/><circle cx="16.5" cy="10" r="1.5" fill="#fff"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9Z" fill="#f4b942"/><circle cx="19" cy="18.5" r="2" fill="#8fd8f2"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C6 16.5 3 13.2 3 9.6 3 6.8 5.1 4.5 7.8 4.5c1.7 0 3.2.9 4.2 2.3 1-1.4 2.5-2.3 4.2-2.3 2.7 0 4.8 2.3 4.8 5.1 0 3.6-3 6.9-9 11.4Z" fill="#2fae6a"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8Z" fill="#8e6cc8"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8Z" fill="#2b8fc7"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.5 5 9 4.6 17.6c-.1 1.5 1 2.5 2.4 2.4C15.6 19.6 19.5 13.6 20 4Z" fill="#2fae6a"/><path d="M5 20C8 14 12.5 9.5 18.5 5.5" fill="none" stroke="#0b5c3a" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5C9.8 3.8 6.4 3.4 3.5 4v14.5c2.9-.6 6.3-.2 8.5 1.5 2.2-1.7 5.6-2.1 8.5-1.5V4c-2.9-.6-6.3-.2-8.5 1.5Zm0 0V20" fill="#fdf6ec" stroke="#8e6cc8" stroke-width="2" stroke-linejoin="round"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" fill="#f4b942"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="#c47f1d" stroke-width="2.6"/><circle cx="12" cy="15" r="2" fill="#7a4a21"/></svg>'
+];
 function kidsMorals(){
   stopKidsAudio();
   var art = (window.KIDS_ART && KIDS_ART.morals) || [];
   var html = kidsBack("لأطفال متاب") + '<h3 class="kids-h">أخلاق المسلم الصغير</h3><div class="kids-duas-grid">';
   KIDS_MORALS.forEach(function(d, i){
     html += '<div class="kids-dua-card kids-moral-card">' +
+      '<span class="kids-poster-num">' + ar(i + 1) + '</span>' +
       (art[i] ? '<img class="kids-dua-img" src="' + art[i] + '" alt="">' : '') +
-      '<b>' + d[0] + '</b><p>' + d[1] + '</p></div>';
+      '<b><span class="kids-moral-icon">' + MORAL_ICONS[i] + '</span>' + d[0] + '</b><p>' + d[1] + '</p></div>';
   });
   html += '</div>';
   kidsView.innerHTML = html;
@@ -701,6 +732,7 @@ function kidsSteps(steps, title, key){
       b.addEventListener("click", function(){
         salahWho = b.getAttribute("data-who");
         save("kidsSalahWho", salahWho);
+        i = 0;
         render();
       });
     });
@@ -815,6 +847,23 @@ function kidsAdhkar(){
     });
   }
   render();
+}
+
+/* Put the realistic symbol beside the section name inside each
+   Kids activity too, whenever a heading is rendered. */
+if(kidsView && window.MutationObserver){
+  var decorateKidsHeading = function(){
+    var h = kidsView.querySelector(".kids-h");
+    if(!h || h.querySelector(".kids-sec-icon")) return;
+    var icon = kidsIconFor(h.textContent.trim());
+    if(!icon) return;
+    var span = document.createElement("span");
+    span.className = "kids-sec-icon kids-sec-icon-h";
+    span.innerHTML = icon;
+    h.insertBefore(span, h.firstChild);
+    h.classList.add("kids-h-icon");
+  };
+  new MutationObserver(decorateKidsHeading).observe(kidsView, {childList:true});
 }
 if(kidsView) kidsHome();
 
