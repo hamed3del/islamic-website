@@ -231,12 +231,18 @@ var cornerSvg =
   }
   var OCCASIONS = [
     {kind:"ramadan", cls:"rc-ramadan", name:"رمضان",
+     img:"assets/occasion-ramadan.jpg", fs:6.4,
+     pos:[[15.85,69.1],[38.51,69.1],[61.29,69.1],[84.06,69.1]],
      dua:"اللهم بلغنا رمضان", duaDuring:"تقبل الله صيامكم وقيامكم",
      left:lanternSvg, right:lanternSvg, mid:crescentSvg},
     {kind:"fitr", cls:"rc-fitr", name:"عيد الفطر",
+     img:"assets/occasion-fitr.jpg", fs:6.1,
+     pos:[[14.2,67.15],[37.98,67.15],[61.83,67.15],[85.67,67.15]],
      dua:"عيد فطر مبارك، تقبل الله منا ومنكم صالح الأعمال", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:balloonSvg("#e8a07a"), right:balloonSvg("#1f9d74"), mid:crescentSvg},
     {kind:"adha", cls:"rc-adha", name:"عيد الأضحى",
+     img:"assets/occasion-adha.jpg", fs:6.1,
+     pos:[[14.27,70.07],[38.1,70.07],[61.87,70.07],[85.76,70.07]],
      dua:"عيد أضحى مبارك، تقبل الله منا ومنكم", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:sheepSvg, right:sheepSvg, mid:kaabaSvg}
   ];
@@ -312,6 +318,11 @@ var cornerSvg =
     var titleHtml = title.replace(occWord,
       '<span class="rc-occ">' + occWord + '</span>');
     wrap.querySelectorAll("." + o.cls).forEach(function(card){
+      /* Hamed's ready designs (1448 AH) are the card itself, with
+         live numbers over the drawn ones; during the occasion or
+         in other years the drawn title/dates would be wrong, so
+         the coded card takes over again. */
+      card.classList.toggle("rc-photo-on", !st.during && st.hijriYear === 1448);
       var t = card.querySelector(".rc-title"); if(t) t.innerHTML = titleHtml;
       var d = card.querySelector(".rc-dates"); if(d) d.innerHTML = datesHtml;
       var du = card.querySelector(".rc-duration"); if(du) du.textContent = duration;
@@ -327,6 +338,14 @@ var cornerSvg =
     card.className = "ramadan-card " + o.cls;
     if(i === 0) card.id = "ramadanCard";
     card.innerHTML =
+      '<span class="rc-photo" dir="ltr">' +
+        '<img src="' + o.img + '" alt="" draggable="false">' +
+        ["D","H","M","S"].map(function(k, j){
+          return '<b class="rc-live" id="rc' + i + k + '" style="left:' +
+            o.pos[j][0] + '%;top:' + o.pos[j][1] + '%;font-size:' + o.fs +
+            'cqw">--</b>';
+        }).join("") +
+      '</span>' +
       '<span class="rc-frame" aria-hidden="true">' +
         '<i class="rc-corner rc-corner-tl">' + cornerSvg + '</i>' +
         '<i class="rc-corner rc-corner-tr">' + cornerSvg + '</i>' +
@@ -2518,6 +2537,9 @@ if(surahBrowser){
       "ea.fares": "fares-abbad/r1",
       "mp.islamsobhi": "islam-sobhi/r1"
     };
+    if(r.id === "ar.abdulrahmanmossad")
+      return "https://archive.org/download/AbdulrahmanMassaad/" +
+        ("00" + n).slice(-3) + ".mp3";
     var base = bases[r.id] || "mishary-alafasy/r1";
     return "https://cdn.mp3quran.net/audio/" + base + "/" +
       ("00" + n).slice(-3) + ".mp3";
@@ -2547,7 +2569,8 @@ if(surahBrowser){
     "ar.husary":2470000000, "ar.minshawi":1670000000,
     "ar.ahmedajamy":1850000000,
     "ea.basitmujawwad":3493000000, "ea.minshawimujawwad":4801000000,
-    "ea.fares":1669000000, "mp.islamsobhi":1709000000
+    "ea.fares":1669000000, "mp.islamsobhi":1709000000,
+    "ar.abdulrahmanmossad":86100000
   };
   var RECITER_BYTES_COMPRESSED = {
     "ar.alafasy":537000000, "ar.abdurrahmaansudais":382000000,
@@ -2557,7 +2580,8 @@ if(surahBrowser){
     "ar.husary":772000000, "ar.minshawi":522000000,
     "ar.ahmedajamy":462000000,
     "ea.basitmujawwad":1091000000, "ea.minshawimujawwad":1500000000,
-    "ea.fares":522000000, "mp.islamsobhi":534000000
+    "ea.fares":522000000, "mp.islamsobhi":534000000,
+    "ar.abdulrahmanmossad":22200000
   };
   var webCompressMode = null; /* null=unknown, "opus"|"aac"|"mp3wasm"|"none" */
   var webCompressDetect = null;
@@ -2743,13 +2767,13 @@ if(surahBrowser){
       ui.btn.setAttribute("aria-label", "تحميل القرآن كله بصوت " + active.reciter.name);
       ui.state.className = "rr-state" + (ok ? " done" : "");
       ui.state.textContent = ok
-        ? "خلص تحميل القرآن كله بصوته"
+        ? (active.tracks ? "خلص تحميل السور المتاحة بصوته" : "خلص تحميل القرآن كله بصوته")
         : stopped
-          ? "التحميل وقف عند سورة " + arN(active.surah) + " من ١١٤ — دوس التحميل لو عايز تبدأ من الأول"
+          ? "التحميل وقف عند سورة " + arN(active.surah) + " — دوس التحميل لو عايز تبدأ من الأول"
           : "حصلت مشكلة في التحميل عند سورة " + arN(active.surah) + " — دوس التحميل تجرب تاني";
       if(!ok) ui.bar.style.width = "0%";
     }
-    showToast(ok ? "خلص تحميل القرآن كله بصوت " + active.reciter.name
+    showToast(ok ? "خلص التحميل بصوت " + active.reciter.name
       : stopped ? "وقفنا التحميل" : "حصلت مشكلة في التحميل، جرّب تاني");
   }
   /* ---------- in-browser compression, like the beta ----------
@@ -3131,8 +3155,12 @@ if(surahBrowser){
     var ext = compress && mode !== "mp3wasm"
       ? (mode === "opus" ? "opus" : "aac") : "mp3";
     var total = RECITER_BYTES[r.id] || 0;
+    var tracks = r.partial || null;
+    var trackCount = tracks ? tracks.length : 114;
     var zipMode = typeof window.showSaveFilePicker === "function";
-    var msg = "تحميل القرآن كله (١١٤ سورة) بصوت " + r.name + " — " +
+    var msg = (tracks
+        ? "تحميل السور الكاملة المتاحة بصوت " + r.name + " (" + arN(trackCount) + " سورة بس، مصحفه مش كامل) — "
+        : "تحميل القرآن كله (١١٤ سورة) بصوت " + r.name + " — ") +
       reciterSizeTxt(r.id) + ".\n" +
       (compress
         ? "الصوت هيتضغط أثناء التحميل زي التطبيق عشان المساحة تبقى أصغر، والجودة أقل حاجة بسيطة وهياخد وقت أطول شوية.\n"
@@ -3141,10 +3169,10 @@ if(surahBrowser){
           : "") +
       (zipMode
         ? "هينزل في ملف مضغوط واحد تختار مكانه.\n"
-        : "هينزل ١١٤ ملف صوت ورا بعض، والمتصفح ممكن يطلب منك السماح بالتحميلات المتعددة.\n") +
+        : "هينزل " + arN(trackCount) + " ملف صوت ورا بعض، والمتصفح ممكن يطلب منك السماح بالتحميلات المتعددة.\n") +
       "خلي الصفحة دي مفتوحة لحد ما يخلص، وتقدر توقفه في أي وقت من زرار الإيقاف.\n\nنبدأ التحميل؟";
     if(!window.confirm(msg)) return;
-    var active = {reciter:r, controller:new AbortController(), surah:0,
+    var active = {reciter:r, tracks:tracks, controller:new AbortController(), surah:0,
       bytes:0, pct:0, text:"جارٍ التحميل… ٠٪", wakeLock:null,
       ui:{row:row, state:state, bar:bar, btn:btn}};
     webDlActive = active;
@@ -3159,9 +3187,9 @@ if(surahBrowser){
     var lastPaint = 0;
     function progress(surah, bytes){
       active.surah = surah; active.bytes = bytes;
-      active.pct = total ? Math.min(99, bytes / total * 100) : surah / 114 * 100;
+      active.pct = total ? Math.min(99, bytes / total * 100) : surah / trackCount * 100;
       active.text = (compress ? "جارٍ التحميل والضغط… " : "جارٍ التحميل… ") + arN(Math.floor(active.pct)) + "٪ — سورة " +
-        arN(surah) + " من ١١٤ (" + arN(Math.round(bytes / 1e6)) + " ميجابايت)";
+        arN(surah) + " من " + arN(trackCount) + " (" + arN(Math.round(bytes / 1e6)) + " ميجابايت)";
       var now = Date.now();
       if(now - lastPaint > 250){ lastPaint = now; webDlPaint(active); }
     }
@@ -3175,7 +3203,7 @@ if(surahBrowser){
     var run;
     if(zipMode){
       run = window.showSaveFilePicker({
-        suggestedName: "القرآن كامل - " + r.name + ".zip",
+        suggestedName: (tracks ? "سور " : "القرآن كامل - ") + r.name + ".zip",
         types: [{description:"ملف مضغوط", accept:{"application/zip":[".zip"]}}]
       }).then(function(handle){ return handle.createWritable(); })
       .then(function(writer){
@@ -3188,7 +3216,7 @@ if(surahBrowser){
           return writer.write(chunk);
         }
         var chain = Promise.resolve();
-        for(var n = 1; n <= 114; n++)(function(n){
+        (tracks || Array.from({length:114}, function(_, i){ return i + 1; })).forEach(function(n){
           chain = chain.then(function(){
             var nameBytes = enc.encode(surahFileName(n, ext));
             var offset = written, crc = 0, size = 0;
@@ -3242,7 +3270,7 @@ if(surahBrowser){
               return write(new Uint8Array(db));
             });
           });
-        })(n);
+        });
         return chain.then(function(){
           var cdStart = written, cd = Promise.resolve();
           central.forEach(function(e){
@@ -3275,7 +3303,7 @@ if(surahBrowser){
       });
     } else {
       var chain2 = Promise.resolve();
-      for(var m = 1; m <= 114; m++)(function(n){
+      (tracks || Array.from({length:114}, function(_, i){ return i + 1; })).forEach(function(n){
         chain2 = chain2.then(function(){
           return fetchSurah(n).then(function(res){
             if(!compress) return res.blob().then(function(blob){
@@ -3306,7 +3334,7 @@ if(surahBrowser){
             return new Promise(function(res){ setTimeout(res, 500); });
           });
         });
-      })(m);
+      });
       run = chain2;
     }
     run.then(function(){
@@ -3366,7 +3394,11 @@ if(surahBrowser){
             '<div class="rr-main"><div class="rr-name">' + esc(r.name) +
             '<span class="rr-size" data-reciter="' + r.id + '">' + reciterSizeTxt(r.id) + '</span></div>' +
             '<div class="rr-state' + (done ? " done" : "") + '">' +
-            "اسمع السورة بصوته، أو حمّل القرآن كله بصوته من علامة التحميل" + '</div>' +
+            (r.partial
+              ? (r.partial.indexOf(listenSurah.n) !== -1
+                  ? "اسمع السورة بصوته — متاح له " + arN(r.partial.length) + " سورة كاملة بس"
+                  : "مش متاحة السورة دي بصوته — متاح له " + arN(r.partial.length) + " سورة كاملة بس")
+              : "اسمع السورة بصوته، أو حمّل القرآن كله بصوته من علامة التحميل") + '</div>' +
             '<div class="rr-prog"><i></i></div></div>' +
             '<button class="rr-dl' + (done ? " done" : "") + '" type="button" data-dl="' + r.id +
             '" aria-label="تحميل صوت ' + esc(r.name) + '">' + (done ? CHECK_ICON : DL_ICON) + '</button></div>';
@@ -3430,7 +3462,9 @@ if(surahBrowser){
         listenAudio._artist = "بصوت " + r.name;
         listenAudio._surah = listenSurah.n;
         listenAudio._index = listenSurah.n - 1;
-        listenAudio._queue = window.QURAN_DATA.map(function(su){
+        listenAudio._queue = window.QURAN_DATA.filter(function(su){
+          return !r.partial || r.partial.indexOf(su.n) !== -1;
+        }).map(function(su){
           return {url:surahSrc(r, su.n), title:cleanSurahName(su.name),
                   artist:"بصوت " + r.name, surah:su.n};
         });
@@ -3455,8 +3489,14 @@ if(surahBrowser){
          (repeat still repeats the same surah via loop) */
       listenAudio.addEventListener("ended", function(){
         if(listenAudio.loop || nativeRec()) return;
-        if(listenSurah.n >= 114) return;
-        listenSurah = window.QURAN_DATA[listenSurah.n];
+        var nextN = listenSurah.n + 1;
+        if(listenReciter && listenReciter.partial){
+          var avail = listenReciter.partial.filter(function(x){ return x > listenSurah.n; });
+          if(!avail.length) return;
+          nextN = avail[0];
+        }
+        if(nextN > 114) return;
+        listenSurah = window.QURAN_DATA[nextN - 1];
         loadReciter(listenReciter, true);
       });
       playBtn.addEventListener("click", function(){
@@ -3508,6 +3548,10 @@ if(surahBrowser){
         row.addEventListener("click", function(e){
           if(e.target.closest(".rr-dl")) return;
           var r = reciters.filter(function(x){ return x.id === row.getAttribute("data-reciter"); })[0];
+          if(r && r.partial && r.partial.indexOf(listenSurah.n) === -1){
+            showToast("السورة دي مش متاحة بصوت " + r.name + " — متاح له " + arN(r.partial.length) + " سورة كاملة بس");
+            return;
+          }
           if(r) loadReciter(r, true);
         });
       });

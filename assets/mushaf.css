@@ -1344,7 +1344,8 @@ body.pv-scrolling *,body.pv-scrolling *::before,body.pv-scrolling *::after{
   color:var(--gold);font-size:16px;font-weight:900;display:none;place-items:center;cursor:pointer;
 }
 .duas-search.has-text .ds-clear{display:grid}
-.dua-item{position:relative;padding-inline-end:56px}
+.dhikr-item.dua-item{position:relative;padding-inline-end:60px}
+.dua-item .dua-title{overflow-wrap:break-word;line-height:1.7}
 .dua-fav{
   position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;
   border-radius:50%;border:1px solid var(--line);background:var(--card);
@@ -1812,4 +1813,29 @@ html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::after{
   html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-date::after{
     width:10px;height:34px;
   }
+}
+
+/* Hamed's ready occasion designs as the card itself (2026-12-26):
+   the supplied artwork, cropped to the card, drawn countdown
+   numbers patched out, live numbers overlaid in their place.
+   Real dots stay under the card; swipe/drag unchanged. */
+.occasion-wrap .ramadan-card .rc-photo{display:none}
+.occasion-wrap .ramadan-card.rc-photo-on{
+  padding:0!important;border:none!important;background:none!important;
+  box-shadow:0 10px 26px rgba(8,14,34,.42);border-radius:18px;
+}
+.occasion-wrap .ramadan-card.rc-photo-on>*:not(.rc-photo){display:none!important}
+.occasion-wrap .ramadan-card.rc-photo-on .rc-photo{
+  display:block;position:relative;width:100%;container-type:inline-size;
+  border-radius:18px;overflow:hidden;line-height:0;
+}
+.occasion-wrap .ramadan-card .rc-photo img{
+  width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none;
+}
+.occasion-wrap .ramadan-card .rc-live{
+  position:absolute;transform:translate(-50%,-50%);line-height:1;
+  font-family:"Naskh Arabic","Amiri",serif;font-weight:700;
+  color:#ffe9b0;font-variant-numeric:tabular-nums;white-space:nowrap;
+  text-shadow:0 0 .35em rgba(255,214,140,.95),0 0 .8em rgba(255,196,96,.65),
+    0 0 1.6em rgba(255,180,70,.45);
 }

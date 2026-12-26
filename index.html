@@ -29,7 +29,10 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226h" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226j" />
+<link rel="preload" as="image" href="assets/occasion-ramadan.jpg" />
+<link rel="preload" as="image" href="assets/occasion-fitr.jpg" />
+<link rel="preload" as="image" href="assets/occasion-adha.jpg" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -3594,6 +3597,12 @@ renderAdhkar();
    he appears in the tilawa section (full-surah play + whole-Quran
    download from mp3quran, all 114 surahs verified 2026-12-26) but not
    in the per-ayah reciter picker or the ayah-listening sheet.
+   Abdul Rahman Mossad has no complete mushaf anywhere: the Midad
+   collection Hamed sent (midad.com/collection/464106) is 34 tracks,
+   only 12 of them complete surahs and the rest excerpts, and he is
+   not in the mp3quran catalogue. He is `surahOnly` + `partial`: the
+   13 complete surahs verified 2026-12-26 (Midad's 12 + Al-Hujurat),
+   streamed from archive.org, download = those 13 only.
    Abdul Basit / Minshawi murattal vs mujawwad verified against the
    mp3quran catalogue 2026-12-26: abdulbasit-abdulsamad/r3 is murattal
    and /r1 is mujawwad; muhammad-minshawi/r1 is murattal, /r2 mujawwad. */
@@ -3612,7 +3621,8 @@ var RECITERS = [
   {id:"ea.minshawimujawwad", name:"محمد صديق المنشاوي (مجود)", everyayah:"Minshawy_Mujawwad_192kbps", group:"أصوات مختارة", photo:"assets/reciters/minshawi.jpg"},
   {id:"ar.ahmedajamy", name:"أحمد بن علي العجمي", bitrate:128, group:"أصوات مختارة", photo:"assets/reciters/ajamy.jpg"},
   {id:"ea.fares", name:"فارس عباد", everyayah:"Fares_Abbad_64kbps", group:"أصوات مختارة", photo:"assets/reciters/fares-abbad.jpg"},
-  {id:"mp.islamsobhi", name:"إسلام صبحي", surahOnly:true, group:"أصوات مختارة", photo:"assets/reciters/islam-sobhi.jpg"}
+  {id:"mp.islamsobhi", name:"إسلام صبحي", surahOnly:true, group:"أصوات مختارة", photo:"assets/reciters/islam-sobhi.jpg"},
+  {id:"ar.abdulrahmanmossad", name:"عبد الرحمن مسعد", surahOnly:true, partial:[15,32,49,67,73,78,87,88,100,107,112,113,114], group:"أصوات مختارة", photo:"assets/reciters/abdulrahman-mossad.jpg"}
 ];
 var reciter = store("reciter") || RECITERS[0].id;
 if(!RECITERS.some(function(r){ return r.id === reciter && !r.surahOnly; })) reciter = RECITERS[0].id;
@@ -5441,7 +5451,7 @@ if(openedDedication){
 <script src="assets/mushaf-logo.js"></script>
 <script src="assets/mushaf-tafsir-sample.js"></script>
 <script src="assets/mushaf-douri-data.js"></script>
-<script src="assets/reciters-photos.js?v=20261226f"></script>
-<script src="assets/mushaf.js?v=20261226g"></script>
+<script src="assets/reciters-photos.js?v=20261226j"></script>
+<script src="assets/mushaf.js?v=20261226j"></script>
 </body>
 </html>
