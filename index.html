@@ -15,6 +15,45 @@ try{
     window.addEventListener("pageshow", toTop);
   }
 }catch(e){}
+/* Hamed, 26 Dec: on a phone (Android/iPhone) the back button/gesture
+   returns to the previous page inside the site and never leaves the
+   site, like the beta app. A guard history entry is armed at once —
+   before the rest of the page loads — and re-armed after every back
+   press; the handler at the end of the page decides which page or
+   layer that press returns from. Desktop keeps normal browser back. */
+try{
+  var isPhone = window.matchMedia("(pointer:coarse)").matches &&
+    Math.min(screen.width, screen.height) <= 600;
+  if(isPhone && history.pushState){
+    window.__mataabMobileBack = true;
+    var guardSeq = 0;
+    var armBackGuard = function(){
+      guardSeq++;
+      history.pushState({mataabBackGuard: guardSeq}, "", location.href);
+    };
+    if(history.state && history.state.mataabBackGuard)
+      guardSeq = history.state.mataabBackGuard;
+    else armBackGuard();
+    /* One fresh guard from the first touch, so Android Chrome never
+       skips the guard as a no-interaction history entry. */
+    var armOnTouch = function(){
+      document.removeEventListener("pointerdown", armOnTouch, true);
+      document.removeEventListener("touchstart", armOnTouch, true);
+      armBackGuard();
+    };
+    document.addEventListener("pointerdown", armOnTouch, true);
+    document.addEventListener("touchstart", armOnTouch, true);
+    window.addEventListener("popstate", function(e){
+      var s = e.state && e.state.mataabBackGuard;
+      if(s && s >= guardSeq){ guardSeq = s; return; }
+      try{
+        if(window.__mataabHandleMobileBack)
+          window.__mataabHandleMobileBack();
+      }catch(err){}
+      armBackGuard();
+    });
+  }
+}catch(e){}
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -569,6 +608,13 @@ body[data-sky="isha"] .milkyway{opacity:.55}
     radial-gradient(1px 1px at 77% 64%,#ffe9b0 50%,transparent 51%),
     radial-gradient(1px 1px at 58% 68%,#fff 50%,transparent 51%)}
 @keyframes twinkle{from{opacity:calc(var(--star-o)*.4)}to{opacity:var(--star-o)}}
+/* Twinkling stars on the home hero, like the beta app (Hamed,
+   26 Dec): both decks clearly light up and dim, in opposite
+   phases, whenever the night stars are out. Plain dots only. */
+.stars-a{animation:twinkle-a 3.1s ease-in-out infinite alternate}
+.stars-b{animation:twinkle-b 2.3s ease-in-out infinite alternate}
+@keyframes twinkle-a{from{opacity:calc(var(--star-o)*.12)}to{opacity:var(--star-o)}}
+@keyframes twinkle-b{from{opacity:var(--star-o)}to{opacity:calc(var(--star-o)*.08)}}
 /* Clouds: three decks drifting at different speeds, tinted by the hour —
    rose at dawn/dusk, white by day, slate after dark. Soft blurred puffs,
    no hard cartoon edges. */
@@ -636,7 +682,7 @@ body[data-sky="isha"] .orb,body[data-sky="night"] .orb{width:48px;height:48px;
 }
 @media (prefers-reduced-motion:reduce){
   .sky-layer,.stars,.orb,.sky-glow,.sky-horizon,.milkyway,.cloud{transition:none}
-  .clouds-far,.clouds-mid,.clouds-near,.stars-b{animation:none}
+  .clouds-far,.clouds-mid,.clouds-near,.stars-a,.stars-b{animation:none}
 }
 
 /* ---------- Live-now cards ---------- */
@@ -1357,8 +1403,8 @@ html:not([data-theme="honey"]) body[data-sky="night"] .sky-night{
 .theme-btn,.tabs,.reader-tools,.next-prayer,.sky-chip{
   backdrop-filter:none;-webkit-backdrop-filter:none}
 body.perf-scrolling .clouds-far,body.perf-scrolling .clouds-mid,
-body.perf-scrolling .clouds-near,body.perf-scrolling .stars-b,
-body.perf-scrolling .lantern{animation-play-state:paused}
+body.perf-scrolling .clouds-near,body.perf-scrolling .stars-a,
+body.perf-scrolling .stars-b,body.perf-scrolling .lantern{animation-play-state:paused}
 .ayah{content-visibility:auto;contain-intrinsic-size:auto 170px}
 .surah-card{content-visibility:auto;contain-intrinsic-size:auto 92px}
 .dhikr-item{content-visibility:auto;contain-intrinsic-size:auto 130px}
@@ -6427,5 +6473,226 @@ if(openedDedication){
 <script src="assets/mushaf.js?v=20261226star1"></script>
 <script src="assets/kids-art.js?v=20261226kc34"></script>
 <script src="assets/kids-calendar.js?v=20261226kc34"></script>
+<script>
+/* Mobile back (Hamed, 26 Dec): every back press/gesture on a phone
+   returns one step — topmost layer first (theme/shape panel, kids
+   reset confirm, ayah menu/sheet, mushaf drawer/tafsir/zoom/mushaf,
+   hadith explanation), then the internal page he is inside (kids
+   activity, Quran reader/listen list/choice, ruqyah player/mode,
+   sadaqah share preview), then the previous main section he came
+   from. At the prayer-times home with nothing open it does nothing.
+   It never leaves the site: the guard entry armed in <head> is
+   re-armed after every press. Desktop is untouched. */
+(function(){
+  if(!window.__mataabMobileBack) return;
+  function byId(id){ return document.getElementById(id); }
+  function clickId(id){
+    var el = byId(id);
+    if(!el) return false;
+    el.click();
+    return true;
+  }
+  function currentRoute(){
+    var active = document.querySelector("section.panel.active");
+    return active ? active.id : "panel-prayer";
+  }
+
+  var stack = [];
+  var suppress = false;
+  function remember(destination){
+    if(suppress || !destination) return;
+    var current = currentRoute();
+    if(current === destination) return;
+    var last = stack[stack.length - 1];
+    if(!last || last.route !== current)
+      stack.push({route: current, y: window.scrollY || 0});
+    if(stack.length > 100) stack.shift();
+  }
+
+  /* Tab taps switch panels directly (they do not call goTab), so
+     record the section being left in the capture phase, before the
+     tab's own handlers run. */
+  document.addEventListener("click", function(e){
+    if(suppress || !e.target || !e.target.closest) return;
+    var tab = e.target.closest(".tab[data-panel]");
+    if(!tab) return;
+    remember(tab.getAttribute("data-panel"));
+  }, true);
+
+  /* Internal navigation (live-now cards, khatma wird, dedication
+     reading) goes through goTab; wrap it the same way. */
+  if(window.goTab && !window.goTab.__mataabBackWrapped){
+    var previousGoTab = window.goTab;
+    var wrappedGoTab = function(panelId, scroll){
+      remember(panelId);
+      return previousGoTab.apply(this, arguments);
+    };
+    wrappedGoTab.__mataabBackWrapped = true;
+    window.goTab = wrappedGoTab;
+  }
+
+  function restore(entry){
+    suppress = true;
+    try{
+      if(window.goTab) window.goTab(entry.route, false);
+    }finally{
+      suppress = false;
+    }
+    var y = entry.y || 0;
+    requestAnimationFrame(function(){
+      try{ window.scrollTo({top: y, left: 0, behavior: "instant"}); }
+      catch(e){ window.scrollTo(0, y); }
+    });
+  }
+
+  function handleInternal(){
+    var overlays = document.querySelectorAll(".panel-overlay:not([hidden])");
+    if(overlays.length){
+      var panel = overlays[overlays.length - 1].firstElementChild;
+      if(panel) panel.hidden = true;
+      ["themeBtn", "shapeBtn"].forEach(function(id){
+        var b = byId(id);
+        if(b) b.setAttribute("aria-expanded", "false");
+      });
+      return true;
+    }
+
+    var kidsReset = byId("kidsResetWrap");
+    if(kidsReset){
+      if(!clickId("kidsResetNo")) kidsReset.remove();
+      return true;
+    }
+
+    var popup = byId("pvPopupWrap");
+    if(popup && popup.classList.contains("show")){
+      if(!clickId("pvPopupBg")) popup.classList.remove("show");
+      return true;
+    }
+    var sheet = byId("pvSheetWrap");
+    if(sheet && sheet.classList.contains("show")){
+      if(!clickId("pvSheetBg")) sheet.classList.remove("show");
+      return true;
+    }
+    var drawer = byId("mushafDrawerWrap");
+    if(drawer && drawer.classList.contains("show")){
+      if(!clickId("mdClose")) drawer.classList.remove("show");
+      return true;
+    }
+    var mushaf = byId("mushafView");
+    if(mushaf && mushaf.classList.contains("show")){
+      var tafsir = byId("mushafTafsir");
+      if(tafsir && tafsir.classList.contains("show") &&
+         clickId("mushafTafsirBtn")) return true;
+      var zoomReset = document.querySelector(".mushaf-zoom-reset.show");
+      if(zoomReset){ zoomReset.click(); return true; }
+      if(clickId("mtClose") || clickId("mushafBack")) return true;
+      mushaf.classList.remove("show");
+      document.body.classList.remove("pv-mushaf-full");
+      var browser0 = byId("surahBrowser");
+      if(browser0) browser0.style.display = "";
+      return true;
+    }
+
+    var hadith = byId("hadithSharhWrap");
+    if(hadith && hadith.classList.contains("show") &&
+       hadith.getAttribute("aria-hidden") !== "true"){
+      if(typeof window.closeHadithSharh === "function")
+        window.closeHadithSharh();
+      else hadith.classList.remove("show");
+      return true;
+    }
+
+    var route = currentRoute();
+
+    if(route === "panel-kids"){
+      /* A story returns to the story list, a steps page to the step
+         before it; every other kids page uses its own back/home
+         button, which lands on the kids menu. */
+      if(clickId("storyList")) return true;
+      var prevStep = byId("kPrev");
+      if(prevStep && !prevStep.disabled){ prevStep.click(); return true; }
+      if(clickId("kidsBackBtn")) return true;
+      if(clickId("kcHome") || clickId("storyHome") ||
+         clickId("quizHome")) return true;
+    }
+
+    if(route === "panel-quran"){
+      var reader = byId("reader");
+      if(reader && reader.classList.contains("open") &&
+         clickId("backToSurahs")) return true;
+      var listen = byId("listenView");
+      if(listen && listen.classList.contains("show") &&
+         clickId("listenBack")) return true;
+      var choice = byId("quranChoice");
+      var modeRow = byId("quranModeRow");
+      var browser = byId("surahBrowser");
+      if(browser && browser.style.display !== "none" &&
+         choice && choice.style.display === "none" &&
+         modeRow && modeRow.classList.contains("show")){
+        choice.style.display = "";
+        modeRow.classList.remove("show");
+        var tools = browser.querySelector(".quran-tools");
+        if(tools) tools.style.display = "none";
+        var results = byId("searchResults");
+        if(results) results.style.display = "none";
+        var area = byId("surahArea");
+        if(area) area.style.display = "none";
+        var listenBar = byId("listenReciterBar");
+        if(listenBar) listenBar.style.display = "none";
+        browser.scrollIntoView({block: "start", behavior: "auto"});
+        return true;
+      }
+    }
+
+    if(route === "panel-ruqyah"){
+      var listenBox = byId("ruqyahListen");
+      var player = byId("ruqyahPlayer");
+      if(listenBox && !listenBox.hidden && player && !player.hidden &&
+         clickId("ruqyahCloseBtn")) return true;
+      if(listenBox && !listenBox.hidden){
+        var readBtn = document.querySelector('[data-rmode="read"]');
+        if(readBtn){ readBtn.click(); return true; }
+      }
+    }
+
+    if(route === "panel-sadaqah"){
+      var share = byId("shareBox");
+      if(share && share.classList.contains("show")){
+        share.classList.remove("show");
+        var dedication = byId("dedicationView");
+        if(dedication) dedication.classList.remove("show");
+        var grid = byId("dedGrid");
+        if(grid) grid.style.display = "none";
+        var form = byId("sadaqahForm");
+        if(form) form.scrollIntoView({block: "start", behavior: "auto"});
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  window.__mataabHandleMobileBack = function(){
+    suppress = true;
+    try{
+      if(handleInternal()) return;
+      while(stack.length){
+        var entry = stack.pop();
+        if(entry.route !== currentRoute()){
+          suppress = false;
+          restore(entry);
+          return;
+        }
+      }
+      if(currentRoute() !== "panel-prayer")
+        restore({route: "panel-prayer", y: 0});
+    }catch(e){
+      /* A back press must still never leave the site. */
+    }finally{
+      suppress = false;
+    }
+  };
+})();
+</script>
 </body>
 </html>
