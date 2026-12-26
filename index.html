@@ -29,7 +29,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226x" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226y" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -832,7 +832,8 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .lantern{position:absolute;top:0;width:52px;height:auto;z-index:1;pointer-events:none;
   transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate}
 .lantern-a{inset-inline-start:3.5%}
-.lantern-b{inset-inline-end:172px;animation-delay:-3.5s}
+/* left lantern sits after the top icons (at the far edge), not before them */
+.lantern-b{inset-inline-end:3.5%;animation-delay:-3.5s}
 @keyframes sway{from{transform:rotate(2.2deg)}to{transform:rotate(-2.2deg)}}
 .next-prayer{max-width:580px;margin:18px auto 0;padding:18px 22px 20px;border-radius:30px;
   background:rgba(43,26,18,.40);border:1px solid rgba(246,223,174,.38);
@@ -966,7 +967,6 @@ html[data-mode="dark"] .gender-row label:has(input:checked){background:linear-gr
 .wird-box{border-radius:24px}
 @media (max-width:640px){
   .lantern{width:38px}
-  .lantern-b{inset-inline-end:134px}
   .hero-arch{width:100vw}
   .next-prayer{padding:16px 14px 18px;border-radius:26px}
 }
@@ -1123,7 +1123,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 html[data-mode="dark"] body::before{opacity:.25}
 html[data-bg-shape="none"] body::before{opacity:0}
 header.hero,main,footer{position:relative;z-index:1}
-.hero-tools{position:absolute;top:14px;inset-inline-end:14px;z-index:6;display:flex;gap:2px;
+.hero-tools{position:absolute;top:14px;inset-inline-end:calc(3.5% + 62px);z-index:6;display:flex;gap:2px;
   padding:4px;border-radius:999px;border:1px solid rgba(246,223,174,.35);
   background:rgba(24,14,10,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   box-shadow:0 8px 22px rgba(16,8,6,.28)}
@@ -1844,11 +1844,35 @@ html[data-theme] .qc-card.listen .qc-go{
   <svg class="lantern lantern-b" viewBox="0 0 60 122" aria-hidden="true"><circle cx="30" cy="78" r="21" fill="rgba(255,205,120,.20)"/><g fill="none" stroke="#f6dfae" stroke-width="2" stroke-linecap="round"><path d="M30 0v34"/><circle cx="30" cy="39" r="4"/><path d="M17 60Q30 43 43 60"/><path d="M20 60h20l3 33q-13 8-26 0Z" fill="rgba(246,223,174,.16)"/><path d="M30 62v31M24 61q-2 16 1 31M36 61q2 16-1 31"/><path d="M23 101h14"/><path d="M30 101v9"/></g><ellipse cx="30" cy="78" rx="4" ry="7" fill="#ffd98f"/><circle cx="30" cy="114" r="2.6" fill="#f6dfae"/></svg>
   <div class="hero-tools">
   <button class="theme-btn icon-btn" id="shapeBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار أشكال الخلفية" title="الخلفية">
-    <svg viewBox="0 0 24 24"><defs><radialGradient id="htShapeG" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#eef1f7"/><stop offset="1" stop-color="#c3cbdb"/></radialGradient></defs><g fill="url(#htShapeG)"><circle cx="6.6" cy="6.6" r="3.1"/><rect x="13.6" y="3.5" width="6.2" height="6.2" rx="1.8"/><path d="M6.6 20.6c-2.5-1.8-3.4-3.1-3.4-4.5 0-1.2.9-2.1 2-2.1.6 0 1.1.3 1.4.7.3-.4.8-.7 1.4-.7 1.1 0 2 .9 2 2.1 0 1.4-.9 2.7-3.4 4.5Z"/><path transform="translate(13.1 13.1) scale(.31)" d="M20.4 15.2A9 9 0 1 1 8.8 3.6a7.4 7.4 0 0 0 11.6 11.6Z"/></g></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><defs>
+<radialGradient id="htSphG" cx="32%" cy="28%" r="85%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f4f7fc"/><stop offset=".8" stop-color="#c9d3e4"/><stop offset="1" stop-color="#9fb0c8"/></radialGradient>
+<linearGradient id="htTileG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e8eef7"/><stop offset="1" stop-color="#aebdd2"/></linearGradient>
+<radialGradient id="htHeartG" cx="35%" cy="26%" r="90%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eef2f9"/><stop offset="1" stop-color="#a7b7ce"/></radialGradient>
+</defs>
+<circle cx="6.4" cy="6.4" r="3.9" fill="url(#htSphG)"/>
+<ellipse cx="5.1" cy="4.9" rx="1.25" ry=".8" fill="#ffffff" opacity=".95" transform="rotate(-28 5.1 4.9)"/>
+<rect x="13.1" y="2.5" width="7.8" height="7.8" rx="2.2" fill="url(#htTileG)"/>
+<rect x="14.05" y="3.45" width="5.9" height="5.9" rx="1.6" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width=".8"/>
+<path d="M6.4 21.1c-2.9-2-4-3.6-4-5.3 0-1.45 1.05-2.55 2.4-2.55.68 0 1.25.32 1.6.82.35-.5.92-.82 1.6-.82 1.35 0 2.4 1.1 2.4 2.55 0 1.7-1.1 3.3-4 5.3Z" fill="url(#htHeartG)"/>
+<ellipse cx="4.7" cy="15.2" rx="1" ry=".62" fill="#ffffff" opacity=".9" transform="rotate(-30 4.7 15.2)"/>
+<path transform="translate(12.7 12.7) scale(.36)" d="M20.4 15.2A9 9 0 1 1 8.8 3.6a7.4 7.4 0 0 0 11.6 11.6Z" fill="url(#htSphG)"/>
+</svg>
   </button>
   <button class="theme-btn icon-btn" id="modeToggleBtn" type="button" aria-label="تبديل المظهر الفاتح والغامق" title="فاتح / غامق"></button>
   <button class="theme-btn icon-btn" id="themeBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار الثيم" title="الثيمات">
-    <svg viewBox="0 0 24 24"><defs><radialGradient id="htPalG" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f2f4f9"/><stop offset="1" stop-color="#c9d1e0"/></radialGradient></defs><path fill="url(#htPalG)" d="M12 2.8a9.2 9.2 0 1 0 0 18.4c1.3 0 2-1 2-2 0-.8-.6-1.4-.6-2.2 0-1.1.9-1.9 2.1-1.9H17a4.2 4.2 0 0 0 4.2-4.2C21.2 6.6 17.1 2.8 12 2.8Z"/><circle cx="7.4" cy="10.4" r="1.5" fill="#8d99b0"/><circle cx="12" cy="7.3" r="1.5" fill="#a7b2c6"/><circle cx="16.6" cy="10.4" r="1.5" fill="#7c8aa3"/><circle cx="8.6" cy="15.4" r="1.3" fill="#b6c0d2"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><defs>
+<radialGradient id="htPalG" cx="34%" cy="26%" r="92%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f1f4fa"/><stop offset=".82" stop-color="#ccd6e6"/><stop offset="1" stop-color="#a3b3ca"/></radialGradient>
+<radialGradient id="htWellG" cx="36%" cy="30%" r="85%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dbe3ef"/><stop offset="1" stop-color="#93a5bf"/></radialGradient>
+<linearGradient id="htBrushG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#aebdd2"/></linearGradient>
+</defs>
+<path fill="url(#htPalG)" d="M11.6 2.4a9.4 9.4 0 1 0 0 18.8c1.35 0 2.05-1.02 2.05-2.05 0-.82-.6-1.42-.6-2.24 0-1.13.92-1.95 2.16-1.95h1.62a4.3 4.3 0 0 0 4.3-4.3c0-4.55-4.2-8.26-9.53-8.26Z"/>
+<path fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width=".8" d="M11.6 3.7a8.1 8.1 0 1 0 0 16.2"/>
+<g fill="url(#htWellG)"><circle cx="7.2" cy="10.2" r="1.65"/><circle cx="11.7" cy="6.9" r="1.65"/><circle cx="16.3" cy="10.1" r="1.65"/><circle cx="8.3" cy="15.3" r="1.45"/></g>
+<g fill="#ffffff"><circle cx="6.65" cy="9.6" r=".42"/><circle cx="11.15" cy="6.3" r=".42"/><circle cx="15.75" cy="9.5" r=".42"/><circle cx="7.85" cy="14.8" r=".38"/></g>
+<circle cx="12.9" cy="16.9" r="1.55" fill="rgba(20,16,12,.38)"/>
+<circle cx="12.9" cy="16.9" r="1.55" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width=".7"/>
+<path d="M17.9 13.2 21.6 9.5c.55-.55 1.5-.2 1.5.6 0 .35-.14.68-.4.94l-3.1 3.1c-.5.5-1.35.5-1.85 0-.42-.42-.37-1.1.15-1.94Z" fill="url(#htBrushG)"/>
+</svg>
   </button>
   </div>
   <div class="shape-panel" id="shapePanel" hidden role="dialog" aria-label="اختيار أشكال الخلفية">
@@ -2304,7 +2328,7 @@ html[data-theme] .qc-card.listen .qc-go{
 <div class="pv-sheet-wrap" id="hadithSharhWrap" aria-hidden="true">
     <div class="pv-sheet-bg" data-hsharh-close></div>
     <div class="pv-sheet hadith-sharh-sheet" role="dialog" aria-modal="true" aria-labelledby="hadithSharhTitle">
-      <div class="grab"></div>
+      <div class="pv-grab-wrap" id="hadithSharhGrab"><div class="grab"></div></div>
       <button class="hadith-sharh-close" type="button" data-hsharh-close aria-label="إغلاق شرح الحديث">✕</button>
       <h3 id="hadithSharhTitle">شرح الحديث</h3>
       <div class="sheet-ayah" id="hadithSharhText"></div>
@@ -2447,13 +2471,88 @@ function openHadithSharh(i){
     ? ''
     : 'شرح هذا الحديث مكتوب هنا باختصار، ولم نجد له صفحة شرح مستقلة في المصدر.';
   srcEl.style.display = src ? "none" : "";
+  clearTimeout(window.__hadithSharhCloseTimer);
+  var sheet = wrap.querySelector(".pv-sheet");
+  if(sheet){ sheet.style.transition = ""; sheet.style.transform = ""; sheet.scrollTop = 0; }
   wrap.classList.add("show"); wrap.setAttribute("aria-hidden", "false");
-  var sheet = wrap.querySelector(".pv-sheet"); if(sheet) sheet.scrollTop = 0;
+}
+/* on wide screens the sheet is centred with translateX(-50%), so every
+   drag/close transform must keep that or the sheet jumps sideways */
+function hadithSharhTransform(y){
+  return (window.matchMedia("(min-width:701px)").matches ? "translateX(-50%) " : "") +
+    "translateY(" + y + ")";
 }
 function closeHadithSharh(){
   var wrap = $("hadithSharhWrap"); if(!wrap) return;
-  wrap.classList.remove("show"); wrap.setAttribute("aria-hidden", "true");
+  if(!wrap.classList.contains("show")) return;
+  var sheet = wrap.querySelector(".pv-sheet");
+  wrap.setAttribute("aria-hidden", "true");
+  if(!sheet){ wrap.classList.remove("show"); return; }
+  sheet.style.transition = "transform .28s cubic-bezier(.3,.7,.3,1)";
+  sheet.style.transform = hadithSharhTransform("105%");
+  clearTimeout(window.__hadithSharhCloseTimer);
+  window.__hadithSharhCloseTimer = setTimeout(function(){
+    wrap.classList.remove("show");
+    sheet.style.transition = ""; sheet.style.transform = "";
+  }, 290);
 }
+/* drag the grab strip down to close, like the mushaf sheets:
+   pointer events for mouse/Android, direct touch for iOS Safari */
+(function(){
+  var wrap = $("hadithSharhWrap"); if(!wrap) return;
+  var sheet = wrap.querySelector(".pv-sheet");
+  var grab = $("hadithSharhGrab");
+  if(!sheet || !grab) return;
+  var startY = null, dy = 0, startT = 0;
+  function down(e){
+    startY = e.clientY; dy = 0; startT = Date.now();
+    sheet.style.transition = "none";
+    if(grab.setPointerCapture && e.pointerId !== undefined){
+      try{ grab.setPointerCapture(e.pointerId); }catch(err){}
+    }
+  }
+  function move(e){
+    if(startY === null) return;
+    dy = Math.max(0, e.clientY - startY);
+    sheet.style.transform = hadithSharhTransform(dy + "px");
+    if(dy > 4 && e.cancelable) e.preventDefault();
+  }
+  function up(){
+    if(startY === null) return;
+    var dt = Math.max(1, Date.now() - startT);
+    var velocity = dy / dt;
+    startY = null;
+    if(dy > 90 || (dy > 36 && velocity > 0.55)){
+      closeHadithSharh();
+    } else {
+      sheet.style.transition = "transform .26s cubic-bezier(.22,.9,.3,1)";
+      sheet.style.transform = hadithSharhTransform("0px");
+      setTimeout(function(){
+        sheet.style.transition = ""; sheet.style.transform = "";
+      }, 280);
+    }
+    dy = 0;
+  }
+  grab.addEventListener("pointerdown", down);
+  grab.addEventListener("pointermove", move);
+  grab.addEventListener("pointerup", up);
+  grab.addEventListener("pointercancel", up);
+  grab.addEventListener("touchstart", function(e){
+    var t = e.changedTouches[0];
+    down({clientY:t.clientY});
+    if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+  grab.addEventListener("touchmove", function(e){
+    var t = e.changedTouches[0];
+    move({clientY:t.clientY, cancelable:e.cancelable,
+          preventDefault:function(){ if(e.cancelable) e.preventDefault(); }});
+    if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+  grab.addEventListener("touchend", function(e){
+    up(); if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+  grab.addEventListener("touchcancel", up);
+})();
 document.addEventListener("keydown", function(e){
   if(e.key === "Escape") closeHadithSharh();
 });
@@ -5440,8 +5539,8 @@ if(openedDedication){
     root.setAttribute("data-mode",dark?"dark":"light");
   }
   var modeBtn=document.getElementById("modeToggleBtn");
-  var SUN='<svg viewBox="0 0 24 24"><defs><radialGradient id="htSunG" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#f4f6fa"/><stop offset="1" stop-color="#ccd4e2"/></radialGradient></defs><g stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g><circle cx="12" cy="12" r="4.4" fill="url(#htSunG)"/></svg>';
-  var MOON='<svg viewBox="0 0 24 24"><defs><radialGradient id="htMoonG" cx="35%" cy="30%" r="85%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f0f3f8"/><stop offset="1" stop-color="#c2cbdb"/></radialGradient></defs><path fill="url(#htMoonG)" d="M20.4 15.2A9 9 0 1 1 8.8 3.6a7.4 7.4 0 0 0 11.6 11.6Z"/><circle cx="8.2" cy="14.6" r="1.15" fill="#cbd3e1"/><circle cx="10.6" cy="18" r=".8" fill="#d7dde8"/></svg>';
+  var SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="htSunG" cx="36%" cy="30%" r="85%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f5f8fc"/><stop offset=".82" stop-color="#d3dcee"/><stop offset="1" stop-color="#a9b9d0"/></radialGradient></defs><g fill="#ffffff"><path d="M12 1.6l1.15 3.1h-2.3Z"/><path d="M12 22.4l-1.15-3.1h2.3Z"/><path d="M1.6 12l3.1-1.15v2.3Z"/><path d="M22.4 12l-3.1 1.15v-2.3Z"/><path d="M4.65 4.65l2.95 1.5-1.63 1.63Z"/><path d="M19.35 19.35l-2.95-1.5 1.63-1.63Z"/><path d="M19.35 4.65l-1.5 2.95-1.63-1.63Z"/><path d="M4.65 19.35l1.5-2.95 1.63 1.63Z"/></g><circle cx="12" cy="12" r="4.7" fill="url(#htSunG)"/><ellipse cx="10.4" cy="10.2" rx="1.5" ry=".95" fill="#ffffff" opacity=".95" transform="rotate(-28 10.4 10.2)"/></svg>';
+  var MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="htMoonG" cx="34%" cy="28%" r="90%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f2f5fa"/><stop offset=".82" stop-color="#ccd6e6"/><stop offset="1" stop-color="#9fb0c8"/></radialGradient></defs><path fill="url(#htMoonG)" d="M20.6 15.4A9.2 9.2 0 1 1 8.6 3.4a7.6 7.6 0 0 0 12 12Z"/><g fill="#c3cfe0"><circle cx="7.9" cy="14.9" r="1.25"/><circle cx="10.4" cy="18.3" r=".9"/><circle cx="6.3" cy="10.6" r=".8"/></g><g fill="#ffffff"><circle cx="7.55" cy="14.55" r=".38"/><circle cx="10.15" cy="18.05" r=".28"/></g><circle cx="18.6" cy="5.2" r="1.05" fill="#ffffff"/><circle cx="21" cy="9" r=".62" fill="#eef2f9"/></svg>';
   function syncModeIcon(){
     if(!modeBtn) return;
     var dark=root.getAttribute("data-mode")==="dark";
