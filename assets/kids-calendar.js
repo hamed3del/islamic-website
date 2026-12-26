@@ -267,6 +267,15 @@ function figure(pose){
       '<path d="M89 60 96 86M111 60l-7 26" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round"/>' +
       '<circle cx="97" cy="89" r="7" fill="' + SKIN + '"/><circle cx="103" cy="89" r="7" fill="' + SKIN + '"/>' +
       '<path d="M93 100v38M107 100v38" stroke="' + PANTS + '" stroke-width="15" stroke-linecap="round"/></svg>';
+  if(pose === "surah")
+    return '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true"><circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + rug + head +
+      '<path d="M100 49v52" stroke="' + SHIRT + '" stroke-width="24" stroke-linecap="round"/>' +
+      '<path d="M89 60 84 88M111 60l5 28" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round"/>' +
+      '<path d="M100 84c-9-6-22-7-32-3v26c10-4 23-3 32 3 9-6 22-7 32-3V81c-10-4-23-3-32 3Z" fill="#fff8ea" stroke="#d99a2b" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M100 84v26" stroke="#d99a2b" stroke-width="3"/>' +
+      '<path d="M76 90c6-2 12-2 17 0M76 98c6-2 12-2 17 0M107 90c5-2 11-2 17 0M107 98c5-2 11-2 17 0" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="84" cy="110" r="7" fill="' + SKIN + '"/><circle cx="116" cy="110" r="7" fill="' + SKIN + '"/>' +
+      '<path d="M93 100v38M107 100v38" stroke="' + PANTS + '" stroke-width="15" stroke-linecap="round"/></svg>';
   if(pose === "ruku")
     return '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true"><circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + rug +
       '<circle cx="52" cy="58" r="15" fill="' + SKIN + '"/><path d="M37 56a15 15 0 0 1 30 0c-2-10-8-15-15-15s-13 5-15 15Z" fill="#5a3a1e"/>' +
@@ -287,22 +296,42 @@ function figure(pose){
     '<path d="M62 138h76" stroke="' + PANTS + '" stroke-width="17" stroke-linecap="round"/></svg>';
 }
 var SALAH_STEPS = [
-  {t:"تكبيرة الإحرام", p:"اقف وارفع إيديك جنب ودانك وقول: الله أكبر.", art:figure("stand")},
-  {t:"قراءة الفاتحة", p:"حط إيدك اليمين على الشمال واقرأ سورة الفاتحة.", art:figure("qiyam")},
-  {t:"الركوع", p:"انحني وحط إيديك على ركبك وقول: سبحان ربي العظيم، ثلاث مرات.", art:figure("ruku")},
-  {t:"الرفع من الركوع", p:"اقف تاني وقول: سمع الله لمن حمده، ربنا ولك الحمد.", art:figure("qiyam")},
-  {t:"السجود", p:"اسجد وحط جبهتك على الأرض وقول: سبحان ربي الأعلى، ثلاث مرات.", art:figure("sujud")},
-  {t:"الجلوس والتسليم", p:"اقعد واقرأ التشهد، وبعدين سلم يمين وشمال: السلام عليكم ورحمة الله.", art:figure("sit")}
+  {t:"تكبيرة الإحرام", p:"اقف وارفع إيديك جنب ودانك وقول:", say:["الله أكبر"], art:figure("stand")},
+  {t:"قراءة الفاتحة", p:"حط إيدك اليمين على الشمال واقرأ سورة الفاتحة:",
+   say:["بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ","ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","مَـٰلِكِ يَوْمِ ٱلدِّينِ","إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ","ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ","صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"],
+   art:figure("qiyam")},
+  {t:"قراءة سورة قصيرة", p:"بعد الفاتحة اقرأ سورة قصيرة، زي سورة الإخلاص:",
+   say:["قُلْ هُوَ ٱللَّهُ أَحَدٌ","ٱللَّهُ ٱلصَّمَدُ","لَمْ يَلِدْ وَلَمْ يُولَدْ","وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌ"],
+   art:figure("surah")},
+  {t:"الركوع", p:"انحني وحط إيديك على ركبك وقول ثلاث مرات:", say:["سبحان ربي العظيم"], art:figure("ruku")},
+  {t:"الرفع من الركوع", p:"اقف تاني وقول:", say:["سمع الله لمن حمده","ربنا ولك الحمد"], art:figure("qiyam")},
+  {t:"السجود", p:"اسجد وحط جبهتك على الأرض وقول ثلاث مرات:", say:["سبحان ربي الأعلى"], art:figure("sujud")},
+  {t:"الجلوس والتشهد", p:"اقعد واقرأ التشهد:",
+   say:["التحيات لله والصلوات والطيبات",
+        "السلام عليك أيها النبي ورحمة الله وبركاته",
+        "السلام علينا وعلى عباد الله الصالحين",
+        "أشهد أن لا إله إلا الله",
+        "وأشهد أن محمدًا عبده ورسوله",
+        "اللهم صل على محمد وعلى آل محمد",
+        "كما صليت على إبراهيم وعلى آل إبراهيم",
+        "إنك حميد مجيد",
+        "اللهم بارك على محمد وعلى آل محمد",
+        "كما باركت على إبراهيم وعلى آل إبراهيم",
+        "إنك حميد مجيد"],
+   after:"وبعدين سلم يمين وشمال وقول: السلام عليكم ورحمة الله.",
+   art:figure("sit")}
 ];
 function kidsSteps(steps, title, key){
   stopKidsAudio();
   var i = 0;
   function render(){
-    var s = steps[i], dots = "";
+    var s = steps[i], dots = "", say = "";
     for(var j = 0; j < steps.length; j++) dots += '<i class="' + (j === i ? "on" : (j < i ? "done" : "")) + '"></i>';
+    if(s.say) say = '<div class="kstep-say">' + s.say.map(function(line){ return '<span>' + line + '</span>'; }).join("") + '</div>';
     kidsView.innerHTML = kidsBack("لأطفال متاب") + '<h3 class="kids-h">' + title + '</h3>' +
       '<div class="kids-step"><span class="kstep-num">خطوة ' + ar(i + 1) + ' من ' + ar(steps.length) + '</span>' +
-      s.art + '<h3>' + s.t + '</h3><p>' + s.p + '</p>' +
+      s.art + '<h3>' + s.t + '</h3><p>' + s.p + '</p>' + say +
+      (s.after ? '<p class="kstep-after">' + s.after + '</p>' : '') +
       '<div class="kids-dots">' + dots + '</div>' +
       '<div class="kids-step-nav">' +
       '<button class="kids-btn" type="button" id="kPrev"' + (i === 0 ? " disabled" : "") + '>اللي قبلها</button>' +
