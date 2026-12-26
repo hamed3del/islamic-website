@@ -93,12 +93,14 @@ var KIDS_CARDS = [
      '</g><path d="M48 73v6" stroke="#8a5410" stroke-width="3"/><path d="M39 90c1.6-6 4.8-9.2 9-10 4.2.8 7.4 4 9 10-3-1.8-6-2.6-9-2.6s-6 .8-9 2.6Z" fill="#c0392b"/><circle cx="48" cy="79.2" r="4.4" fill="url(#kBead)" stroke="#8a5410" stroke-width="1.2"/></svg>'},
   {id:"arkan", title:"أركان الإسلام", sub:"خمسة أركان",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><g><rect x="10" y="30" width="11" height="46" rx="4" fill="#2fae8f"/><rect x="27" y="22" width="11" height="54" rx="4" fill="#f4b942"/><rect x="44" y="14" width="11" height="62" rx="4" fill="#c94f3d"/><rect x="61" y="22" width="11" height="54" rx="4" fill="#2b8fc7"/><rect x="78" y="30" width="11" height="46" rx="4" fill="#8e6cc8"/><rect x="6" y="76" width="84" height="8" rx="4" fill="#7a4a21"/></g></svg>'},
-  {id:"duas", title:"أدعية الأطفال", sub:"تسع بطاقات",
+  {id:"duas", title:"أدعية الأطفال", sub:"ثماني بطاقات",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M30 62a14 14 0 0 1-2-27.8A20 20 0 0 1 66 26a16 16 0 0 1 6 31.4A13 13 0 0 1 64 82H36a14 14 0 0 1-6-20Z" fill="#c9b8e8"/><path d="M48 66c-7-5-10-9.4-10-14 0-4 3-7 6.5-7 2 0 3.5 1 4.5 2.5 1-1.5 2.5-2.5 4.5-2.5C57 45 60 48 60 52c0 4.6-3 9-10 14l-2 1.4Z" fill="#c94f3d" transform="translate(-1,4)"/><path d="M76 14l2 4.2 4.6.6-3.4 3.2.9 4.6-4.1-2.2-4.1 2.2.9-4.6-3.4-3.2 4.6-.6Z" fill="#f4b942"/></svg>'},
   {id:"prophets", title:"الأنبياء والرسل", sub:"خمسة وعشرون نبيًا ورسولًا",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 22c-9-7-21-8.6-30-6v48c9-2.6 21-1 30 6 9-7 21-8.6 30-6V16c-9-2.6-21-1-30 6Z" fill="#fdf6ec" stroke="#2fae8f" stroke-width="3.4"/><path d="M48 22v48" stroke="#2fae8f" stroke-width="3.4"/><path d="M62 12a13 13 0 1 0 9 20 16 16 0 0 1-9-20Z" fill="#f4b942"/><path d="M76 8l1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6Z" fill="#e8a33d"/></svg>'},
   {id:"animals", title:"حيوانات في القرآن", sub:"حيوانات ذكرت في القرآن",
-   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="44" cy="56" rx="30" ry="22" fill="#8fd8f2"/><path d="M70 48c8-8 14-10 18-8-1 6-4 12-10 16Z" fill="#5cb8e0"/><circle cx="32" cy="50" r="3.4" fill="#173a4d"/><path d="M18 62c6 5 14 6 20 2" fill="none" stroke="#2b7fb8" stroke-width="3.4" stroke-linecap="round"/><path d="M14 84c8-5 16-5 24 0s16 5 24 0 14-5 20-1" fill="none" stroke="#2b8fc7" stroke-width="4.4" stroke-linecap="round"/></svg>'}
+   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="44" cy="56" rx="30" ry="22" fill="#8fd8f2"/><path d="M70 48c8-8 14-10 18-8-1 6-4 12-10 16Z" fill="#5cb8e0"/><circle cx="32" cy="50" r="3.4" fill="#173a4d"/><path d="M18 62c6 5 14 6 20 2" fill="none" stroke="#2b7fb8" stroke-width="3.4" stroke-linecap="round"/><path d="M14 84c8-5 16-5 24 0s16 5 24 0 14-5 20-1" fill="none" stroke="#2b8fc7" stroke-width="4.4" stroke-linecap="round"/></svg>'},
+  {id:"morals", title:"أخلاق المسلم الصغير", sub:"اتناشر خلق جميل",
+   art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 82C34 72 22 62 22 48c0-8 6-14 13-14 5 0 9 2.6 13 7 4-4.4 8-7 13-7 7 0 13 6 13 14 0 14-12 24-26 34Z" fill="#c94f3d"/><path d="M48 66c-5-4-8-7.6-8-11.4 0-3.2 2.4-5.6 5.2-5.6 1.6 0 2.8.8 3.6 2 .8-1.2 2-2 3.6-2 2.8 0 5.2 2.4 5.2 5.6C57.6 58.4 54.6 62 49.6 66l-1.6 1.2Z" fill="#fdf3dd" transform="translate(-.8,2)"/><path d="M78 12l2.2 4.6 5 .7-3.7 3.5.9 5-4.4-2.4-4.4 2.4.9-5-3.7-3.5 5-.7Z" fill="#f4b942"/></svg>'}
 ];
 
 function kidsHome(){
@@ -130,6 +132,7 @@ function kidsHome(){
       else if(id === "duas") kidsDuas();
       else if(id === "prophets") kidsProphets();
       else if(id === "animals") kidsAnimals();
+      else if(id === "morals") kidsMorals();
       else kidsAdhkar();
     });
   });
@@ -547,38 +550,56 @@ var ARKAN_STEPS = [
    art:arkanArt('<path d="M58 58 100 40l42 18v78H58Z" fill="#2b2b30"/><path d="M58 58 100 76l42-18-42-18Z" fill="#3a3a41"/><path d="M58 74l42 18 42-18v14l-42 18-42-18Z" fill="#f4b942"/><rect x="88" y="104" width="24" height="32" rx="3" fill="#c47f1d"/><ellipse cx="100" cy="146" rx="62" ry="9" fill="#e8dcc0"/>')}
 ];
 
-/* ---------- أدعية الأطفال ----------
-   Nine dua cards from the poster Hamed sent (26 Dec 2026), same
-   duas and cute motifs: cloud, crescent, teddy, house, book,
-   balloon and heart. Ordinary five-point stars only. */
-function duaMotif(kind){
-  var cloud = '<path d="M18 34a9 9 0 0 1-1-17.8A13 13 0 0 1 42 13a10 10 0 0 1 4 19.6A8.5 8.5 0 0 1 40 46H24a9 9 0 0 1-6-12Z" fill="#c9b8e8"/>';
-  var heart = '<path d="M32 44c-9-6.4-13-12-13-18 0-5 3.8-9 8.4-9 2.6 0 4.5 1.3 5.8 3.2 1.3-1.9 3.2-3.2 5.8-3.2C43.6 17 47.4 21 47.4 26c0 6-4 11.6-13 18l-2.4 1.8Z" fill="#b79ce0" transform="translate(-1.2,2)"/>';
-  var star = '<path d="M32 8l5.4 11 12.1 1.6-8.8 8.4 2.2 12L32 35.4 21.1 41l2.2-12-8.8-8.4 12.1-1.6Z" fill="#f4d35e" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><circle cx="27" cy="24" r="1.8" fill="#7a5a1e"/><circle cx="37" cy="24" r="1.8" fill="#7a5a1e"/><path d="M27 30c3 2.4 7 2.4 10 0" fill="none" stroke="#7a5a1e" stroke-width="2" stroke-linecap="round"/>';
-  var moon = '<path d="M42 10a22 22 0 1 0 12 36A26 26 0 0 1 42 10Z" fill="#f4d35e"/><path d="M50 12l2 4.2 4.6.6-3.4 3.2.9 4.6-4.1-2.2-4.1 2.2.9-4.6-3.4-3.2 4.6-.6Z" fill="#e8a33d"/>';
-  var teddy = '<circle cx="20" cy="16" r="7" fill="#c89b6d"/><circle cx="44" cy="16" r="7" fill="#c89b6d"/><circle cx="20" cy="16" r="3.4" fill="#e8c39a"/><circle cx="44" cy="16" r="3.4" fill="#e8c39a"/><ellipse cx="32" cy="40" rx="15" ry="13" fill="#c89b6d"/><circle cx="32" cy="27" r="13" fill="#d9ab7c"/><ellipse cx="32" cy="31" rx="6" ry="4.6" fill="#f2ddc0"/><circle cx="27" cy="25" r="1.9" fill="#4a3220"/><circle cx="37" cy="25" r="1.9" fill="#4a3220"/><ellipse cx="32" cy="29.4" rx="2.4" ry="1.7" fill="#4a3220"/><path d="M32 31v2.4M32 33.4c-1.6 1.6-4 1.8-5.6.6M32 33.4c1.6 1.6 4 1.8 5.6.6" stroke="#4a3220" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M24 42l8 4 8-4-2.4 7h-11Z" fill="#b79ce0"/>';
-  var house = '<path d="M12 32 32 14l20 18" fill="none" stroke="#8e6cc8" stroke-width="6" stroke-linecap="round"/><rect x="18" y="30" width="28" height="22" rx="3" fill="#fdf6ec"/><path d="M27 52V42a5 5 0 0 1 10 0v10Z" fill="#b07a4a"/><circle cx="32" cy="34" r="3.4" fill="#f4d35e"/>';
-  var book = '<path d="M32 20c-6-4.4-14-5.4-20-4v30c6-1.4 14-.4 20 4 6-4.4 14-5.4 20-4V16c-6-1.4-14-.4-20 4Z" fill="#fdf6ec" stroke="#b79ce0" stroke-width="2.4"/><path d="M32 20v30" stroke="#b79ce0" stroke-width="2.4"/>' + heart.replace('translate(-1.2,2)','translate(-1.2,-8) scale(.82) translate(7,4)');
-  var balloon = '<ellipse cx="32" cy="24" rx="16" ry="19" fill="#c9b8e8"/><path d="M20 12c4 8 4 18 0 27M44 12c-4 8-4 18 0 27" fill="none" stroke="#a98fd4" stroke-width="2.4"/><path d="M28 44h8l-4 6Z" fill="#8e6cc8"/><path d="M32 50c-3 3 3 5 0 8" fill="none" stroke="#8e6cc8" stroke-width="2.2" stroke-linecap="round"/>';
-  var art = {cloud:cloud, heart:heart, star:star, moon:moon, teddy:teddy, house:house, book:book, balloon:balloon}[kind] || cloud;
-  return '<svg viewBox="0 0 64 60" aria-hidden="true">' + art + '</svg>';
-}
+/* ---------- أدعية الأطفال + أخلاق المسلم الصغير ----------
+   Eight dua cards and twelve morals from the posters Hamed sent
+   (26 Dec 2026), same drawings, duas, meanings and simple lines.
+   Ordinary five-point stars only. */
 var KIDS_DUAS = [
-  {t:"دعاء الأكل", motif:"teddy", p:"بسم الله، اللهم بارك لنا فيما رزقتنا، وقنا عذاب النار."},
-  {t:"دعاء النوم", motif:"moon", p:"باسمك اللهم أموت وأحيا، اللهم اغفر لي وارحمني، وأنت خير الراحمين."},
-  {t:"دعاء الصباح", motif:"cloud", p:"اللهم إني أسألك علمًا نافعًا، ورزقًا طيبًا، وعملًا متقبلًا."},
-  {t:"دعاء الاستيقاظ", motif:"cloud", p:"الحمد لله الذي أحيانا بعد ما أماتنا، وإليه النشور."},
-  {t:"دعاء التوفيق", motif:"book", p:"اللهم لا سهل إلا ما جعلته سهلًا، وأنت تجعل الحزن إذا شئت سهلًا."},
-  {t:"دعاء الخروج من المنزل", motif:"house", p:"بسم الله، توكلت على الله، لا حول ولا قوة إلا بالله."},
-  {t:"دعاء الوالدين", motif:"heart", p:"اللهم ارحم والديّ، وارزقهما الصحة والعافية، واجعلني بارًا بهما."},
-  {t:"دعاء الحفظ", motif:"heart", p:"اللهم احفظني بحفظك، وارعني بعينك التي لا تنام."},
-  {t:"دعاء السفر", motif:"balloon", p:"سبحان الذي سخر لنا هذا وما كنا له مقرنين، وإنا إلى ربنا لمنقلبون."}
+  {t:"قبل الأكل", p:"بِسْمِ اللهِ", m:"أبدأ باسم الله."},
+  {t:"بعد الأكل", p:"الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِينَ", m:"أحمد الله على طعامه وشرابه وأنه جعلني مسلمًا."},
+  {t:"قبل النوم", p:"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", m:"باسمك يا الله أموت وأحيا."},
+  {t:"عند الاستيقاظ من النوم", p:"الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", m:"أحمد الله الذي أحياني بعد ما أماتني وإليه النشور."},
+  {t:"عند الدخول إلى المنزل", p:"بِسْمِ اللهِ وَلَجْنَا، وَبِسْمِ اللهِ خَرَجْنَا، وَعَلَى اللهِ رَبِّنَا تَوَكَّلْنَا", m:"أدخل باسم الله وأخرج باسم الله وأتوكل على الله ربنا."},
+  {t:"عند الخروج من المنزل", p:"بِسْمِ اللهِ، تَوَكَّلْتُ عَلَى اللهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ", m:"أبدأ باسم الله، وأتوكل عليه، لا حول لي ولا قوة إلا بالله."},
+  {t:"دعاء طلب العلم", p:"رَبِّ زِدْنِي عِلْمًا", m:"يا رب، زدني علمًا نافعًا."},
+  {t:"دعاء طلب الخير", p:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", m:"يا رب، أعطنا الخير في الدنيا وفي الآخرة، واحمنا من عذاب النار."}
 ];
 function kidsDuas(){
   stopKidsAudio();
+  var art = (window.KIDS_ART && KIDS_ART.duas) || [];
   var html = kidsBack("لأطفال متاب") + '<h3 class="kids-h">أدعية الأطفال</h3><div class="kids-duas-grid">';
-  KIDS_DUAS.forEach(function(d){
-    html += '<div class="kids-dua-card">' + duaMotif(d.motif) + '<b>' + d.t + '</b><p>' + d.p + '</p></div>';
+  KIDS_DUAS.forEach(function(d, i){
+    html += '<div class="kids-dua-card">' +
+      (art[i] ? '<img class="kids-dua-img" src="' + art[i] + '" alt="">' : '') +
+      '<b>' + d.t + '</b><p class="kids-dua-text">' + d.p + '</p>' +
+      '<p class="kids-dua-meaning"><span>المعنى:</span> ' + d.m + '</p></div>';
+  });
+  html += '</div>';
+  kidsView.innerHTML = html;
+  bindBack(kidsHome);
+}
+var KIDS_MORALS = [
+  ["أحترم والدي","أطيع أبي وأمي وأحسن معاملتهما."],
+  ["أكون صادقًا","أقول الحقيقة دائمًا ولا أكذب."],
+  ["أصلي في وقتي","أحافظ على صلاتي لأنها عماد ديني."],
+  ["أحب الله","أطيعه في كل ما أمرني به."],
+  ["أدب الكلام","أختار كلماتي الجميلة وأبتعد عن الكلام السيئ."],
+  ["أحافظ على نظافتي","النظافة من الإيمان وأحافظ على جسمي وملابسي."],
+  ["أساعد الآخرين","أساعد من يحتاجني وأحب الخير للناس."],
+  ["أحسن الخلق","أتعامل مع الناس بلطف وابتسامة."],
+  ["أصبر وأتحمل","أصبر عند البلاء ولا أستسلم."],
+  ["أحافظ على البيئة","أنظف المكان ولا أؤذي النبات والحيوان."],
+  ["أحب القراءة","أقرأ القرآن والكتب النافعة لأتعلم وأزداد معرفة."],
+  ["أحافظ على الممتلكات","أحافظ على أشيائي وأشياء الآخرين."]
+];
+function kidsMorals(){
+  stopKidsAudio();
+  var art = (window.KIDS_ART && KIDS_ART.morals) || [];
+  var html = kidsBack("لأطفال متاب") + '<h3 class="kids-h">أخلاق المسلم الصغير</h3><div class="kids-duas-grid">';
+  KIDS_MORALS.forEach(function(d, i){
+    html += '<div class="kids-dua-card kids-moral-card">' +
+      (art[i] ? '<img class="kids-dua-img" src="' + art[i] + '" alt="">' : '') +
+      '<b>' + d[0] + '</b><p>' + d[1] + '</p></div>';
   });
   html += '</div>';
   kidsView.innerHTML = html;
