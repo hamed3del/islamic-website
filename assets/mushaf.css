@@ -2494,3 +2494,21 @@ body .occasion-wrap .ramadan-card.rc-adha .rc-stars{display:none!important}
 .rt-dl svg{width:26px;height:26px}
 .rt-dl.downloading{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;border-color:var(--gold)}
 .rt-dl.done{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;border-color:var(--gold)}
+
+/* Desktop reciter cards (Hamed, 27 Dec screenshot): the two-column
+   grid made every row as tall as its tallest card, so a short card
+   beside a downloading sheikh (state line + progress bar) sat over
+   a big empty gap. Like adhkar/duas/hadith on desktop, the reciter
+   list now flows in CSS columns — each card packs directly under
+   the one before it in its column and never splits across columns.
+   Mobile/tablet keep the single column. */
+@media (min-width:1024px){
+  .listen-view .reciter-list{
+    display:block;column-count:2;column-gap:10px;
+  }
+  .listen-view .reciter-list .reciter-row{
+    break-inside:avoid;-webkit-column-break-inside:avoid;
+    margin:0 0 10px;
+  }
+  .listen-view .reciter-list .reciter-empty{column-span:all}
+}
