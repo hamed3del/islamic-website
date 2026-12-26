@@ -33,7 +33,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226star1" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226tabs1" />
 <link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc2" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
@@ -647,6 +647,25 @@ html[data-mode="dark"] .live-now-head h2{color:#f6dfae}
 /* ---------- Tabs: ten sections ---------- */
 .tabs-inner{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
 .tab{min-width:0}
+@media (min-width:1024px){
+  /* Desktop (Hamed, 26 Dec, screenshot): the ten names sat on two
+     lines and spilled out of their capsules. The strip gets the
+     full computer width and each name stays on ONE line beside its
+     icon; capsule widths follow their names, and the type/icon
+     scale with the window so all ten always fit — no sideways
+     scroll at any desktop width. */
+  .tabs-inner{
+    display:flex;max-width:min(1760px,100%);padding:10px 14px;gap:8px;
+  }
+  .tab{
+    flex:1 1 auto;white-space:nowrap;gap:clamp(5px,.5vw,7px);
+    font-size:clamp(10.5px,1.02vw,16px);
+    padding:10px clamp(4px,.7vw,14px);
+  }
+  .tab svg.sec-icon{
+    width:clamp(23px,2.3vw,36px);height:clamp(23px,2.3vw,36px);
+  }
+}
 @media (min-width:641px) and (max-width:1023px){
   /* Tablet: eight tabs must fit the screen width (no sideways overflow);
      icon above the name, name wraps inside its own tab. */
@@ -6276,6 +6295,6 @@ if(openedDedication){
 <script src="assets/reciters-photos.js?v=20261226j"></script>
 <script src="assets/occasion-designs.js?v=20261226occ6"></script>
 <script src="assets/mushaf.js?v=20261226star1"></script>
-<script src="assets/kids-calendar.js?v=20261226kc2"></script>
+<script src="assets/kids-calendar.js?v=20261226kc3"></script>
 </body>
 </html>

@@ -253,49 +253,93 @@ var WUDU_STEPS = [
    art:dropArt('<path d="M64 34h30v62c16 4 30 12 30 24H64Z" fill="' + SKIN + '"/><path d="M64 34h30v18H64Z" fill="' + PANTS + '"/><g fill="#8fd8f2"><circle cx="48" cy="92" r="6"/><circle cx="140" cy="104" r="6"/><circle cx="118" cy="132" r="5"/></g>')}
 ];
 function figure(pose){
-  var head = '<circle cx="100" cy="34" r="15" fill="' + SKIN + '"/><path d="M85 32a15 15 0 0 1 30 0c-2-10-8-15-15-15s-13 5-15 15Z" fill="#5a3a1e"/>';
-  var rug = '<rect x="34" y="140" width="132" height="14" rx="7" fill="#b03a2e"/><rect x="42" y="144" width="116" height="6" rx="3" fill="#f4b942"/>';
-  if(pose === "stand")
-    return '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true"><circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + rug + head +
-      '<path d="M100 49v52" stroke="' + SHIRT + '" stroke-width="24" stroke-linecap="round"/>' +
-      '<path d="M88 62 66 34M112 62l22-28" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round"/>' +
-      '<circle cx="64" cy="31" r="7" fill="' + SKIN + '"/><circle cx="136" cy="31" r="7" fill="' + SKIN + '"/>' +
-      '<path d="M93 100v38M107 100v38" stroke="' + PANTS + '" stroke-width="15" stroke-linecap="round"/></svg>';
-  if(pose === "qiyam")
-    return '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true"><circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + rug + head +
-      '<path d="M100 49v52" stroke="' + SHIRT + '" stroke-width="24" stroke-linecap="round"/>' +
-      '<path d="M89 60 96 86M111 60l-7 26" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round"/>' +
-      '<circle cx="97" cy="89" r="7" fill="' + SKIN + '"/><circle cx="103" cy="89" r="7" fill="' + SKIN + '"/>' +
-      '<path d="M93 100v38M107 100v38" stroke="' + PANTS + '" stroke-width="15" stroke-linecap="round"/></svg>';
-  if(pose === "surah")
-    return '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true"><circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + rug + head +
-      '<path d="M100 49v52" stroke="' + SHIRT + '" stroke-width="24" stroke-linecap="round"/>' +
-      '<path d="M89 60 84 88M111 60l5 28" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round"/>' +
-      '<path d="M100 84c-9-6-22-7-32-3v26c10-4 23-3 32 3 9-6 22-7 32-3V81c-10-4-23-3-32 3Z" fill="#fff8ea" stroke="#d99a2b" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M100 84v26" stroke="#d99a2b" stroke-width="3"/>' +
-      '<path d="M76 90c6-2 12-2 17 0M76 98c6-2 12-2 17 0M107 90c5-2 11-2 17 0M107 98c5-2 11-2 17 0" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle cx="84" cy="110" r="7" fill="' + SKIN + '"/><circle cx="116" cy="110" r="7" fill="' + SKIN + '"/>' +
-      '<path d="M93 100v38M107 100v38" stroke="' + PANTS + '" stroke-width="15" stroke-linecap="round"/></svg>';
-  if(pose === "ruku")
-    return '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true"><circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + rug +
-      '<circle cx="52" cy="58" r="15" fill="' + SKIN + '"/><path d="M37 56a15 15 0 0 1 30 0c-2-10-8-15-15-15s-13 5-15 15Z" fill="#5a3a1e"/>' +
-      '<path d="M64 62h52" stroke="' + SHIRT + '" stroke-width="24" stroke-linecap="round"/>' +
-      '<path d="M66 66l8 42" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round"/>' +
-      '<circle cx="76" cy="112" r="7" fill="' + SKIN + '"/>' +
-      '<path d="M118 62v76M134 62v76" stroke="' + PANTS + '" stroke-width="15" stroke-linecap="round"/></svg>';
-  if(pose === "sujud")
-    return '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true"><circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + rug +
-      '<path d="M58 128c14-30 44-44 74-40" fill="none" stroke="' + SHIRT + '" stroke-width="24" stroke-linecap="round"/>' +
-      '<circle cx="50" cy="128" r="14" fill="' + SKIN + '"/>' +
-      '<path d="M66 118l-6 20M84 106l-2 32" stroke="' + SHIRT + '" stroke-width="12" stroke-linecap="round"/>' +
-      '<path d="M128 92l22 34 24 6" fill="none" stroke="' + PANTS + '" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  return '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true"><circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + rug + head +
-    '<path d="M100 49v48" stroke="' + SHIRT + '" stroke-width="24" stroke-linecap="round"/>' +
-    '<path d="M89 62l-14 40M111 62l14 40" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round"/>' +
-    '<circle cx="73" cy="106" r="7" fill="' + SKIN + '"/><circle cx="127" cy="106" r="7" fill="' + SKIN + '"/>' +
-    '<path d="M62 138h76" stroke="' + PANTS + '" stroke-width="17" stroke-linecap="round"/></svg>';
+  /* Cartoon prayer poses (Hamed, 26 Dec): same warm spirit as the
+     wudu drawings he liked, and every drawing matches its words
+     exactly — takbir hands beside the ears, ruku hands ON the
+     knees, forehead and palms on the rug in sujud, hands resting
+     on the thighs in tashahhud. */
+  var HAIR = "#5a3a1e", CHEEK = "#f6b48a";
+  var rug = '<rect x="26" y="138" width="148" height="17" rx="8" fill="#b03a2e"/>' +
+    '<rect x="34" y="142" width="132" height="9" rx="4" fill="#c94f3d"/>' +
+    '<path d="M52 146h96" stroke="#f4b942" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>';
+  var bg = '<circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' +
+    '<circle cx="46" cy="40" r="3" fill="#f4b942"/><circle cx="156" cy="34" r="2.5" fill="#f4b942"/>' +
+    '<circle cx="164" cy="66" r="2" fill="#f4b942"/><circle cx="38" cy="72" r="2" fill="#f4b942"/>';
+  function head(cx, cy, r){
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + SKIN + '"/>' +
+      '<path d="M' + (cx - r) + ' ' + (cy - 2) + 'a' + r + ' ' + r + ' 0 0 1 ' + (2 * r) + ' 0c-3-' + Math.round(r * .75) + '-' + Math.round(r * .55) + '-' + Math.round(r * .95) + '-' + r + '-' + Math.round(r * .95) + 's-' + Math.round(r * .45) + ' ' + Math.round(r * .2) + '-' + r + ' ' + Math.round(r * .95) + 'Z" fill="' + HAIR + '"/>' +
+      '<circle cx="' + (cx - r * .38) + '" cy="' + (cy + r * .12) + '" r="' + (r * .11) + '" fill="#333"/>' +
+      '<circle cx="' + (cx + r * .38) + '" cy="' + (cy + r * .12) + '" r="' + (r * .11) + '" fill="#333"/>' +
+      '<circle cx="' + (cx - r * .62) + '" cy="' + (cy + r * .42) + '" r="' + (r * .2) + '" fill="' + CHEEK + '" opacity=".8"/>' +
+      '<circle cx="' + (cx + r * .62) + '" cy="' + (cy + r * .42) + '" r="' + (r * .2) + '" fill="' + CHEEK + '" opacity=".8"/>' +
+      '<path d="M' + (cx - r * .3) + ' ' + (cy + r * .45) + 'c' + (r * .2) + ' ' + (r * .22) + ' ' + (r * .4) + ' ' + (r * .22) + ' ' + (r * .6) + ' 0" fill="none" stroke="#b06a3b" stroke-width="' + (r * .14) + '" stroke-linecap="round"/>';
+  }
+  function shoe(x, y, flip){
+    return '<path d="M' + x + ' ' + y + 'h' + (flip ? -17 : 17) + 'a6 6 0 0 1 ' + (flip ? -6 : 6) + ' 6v2h' + (flip ? 23 : -23) + 'Z" fill="#7a4a21"/>';
+  }
+  var legs = '<path d="M86 96h13v42H86Z" fill="' + PANTS + '"/><path d="M101 96h13v42h-13Z" fill="#2f4a73"/>' +
+    shoe(84, 134, true) + shoe(116, 134, false);
+  var torso = '<path d="M78 52c0-6 10-9 22-9s22 3 22 9l4 46c0 5-4 8-9 8H83c-5 0-9-3-9-8Z" fill="' + SHIRT + '"/>' +
+    '<path d="M92 44h16l-8 9Z" fill="#fff8ea"/>';
+  function arm(x1, y1, x2, y2, x3, y3){
+    return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + 'L' + x3 + ' ' + y3 + '" fill="none" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + x3 + '" cy="' + y3 + '" r="7.5" fill="' + SKIN + '"/>';
+  }
+  var open = '<svg class="kstep-art" viewBox="0 0 200 170" aria-hidden="true">' + bg + rug;
+  if(pose === "stand") /* takbir: hands up beside the ears, palms forward */
+    return open + legs + torso +
+      arm(80, 56, 62, 52, 66, 30) + arm(120, 56, 138, 52, 134, 30) +
+      '<g stroke="' + SKIN_D + '" stroke-width="2.4" stroke-linecap="round">' +
+      '<path d="M61 24v-6M66 23v-7M71 24v-6M129 24v-6M134 23v-7M139 24v-6"/></g>' +
+      head(100, 30, 16) + '</svg>';
+  if(pose === "count") /* standing calmly, arms by the sides */
+    return open + legs + torso +
+      arm(80, 56, 70, 84, 72, 104) + arm(120, 56, 130, 84, 128, 104) +
+      head(100, 30, 16) + '</svg>';
+  if(pose === "qiyam" || pose === "surah") /* right hand over the left, on the chest */
+    return open + legs + torso +
+      arm(80, 56, 74, 82, 98, 88) + arm(120, 56, 126, 82, 102, 84) +
+      head(100, 30, 16) + '</svg>';
+  if(pose === "ruku") /* flat back, straight arms, hands ON the knees */
+    return open +
+      '<path d="M122 66h13v72h-13Z" fill="#2f4a73"/><path d="M137 66h13v72h-13Z" fill="' + PANTS + '"/>' +
+      shoe(120, 134, true) + shoe(152, 134, false) +
+      '<circle cx="128" cy="88" r="8" fill="#2f4a73"/><circle cx="144" cy="88" r="8" fill="' + PANTS + '"/>' +
+      '<path d="M56 52h84a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10H62a12 12 0 0 1-12-12V64a12 12 0 0 1 6-12Z" fill="' + SHIRT + '"/>' +
+      '<path d="M84 76 122 86" stroke="#23876d" stroke-width="12" stroke-linecap="round"/>' +
+      '<circle cx="126" cy="87" r="7.5" fill="' + SKIN + '"/>' +
+      '<path d="M98 78 140 86" stroke="' + SHIRT + '" stroke-width="12" stroke-linecap="round"/>' +
+      '<circle cx="144" cy="87" r="7.5" fill="' + SKIN + '"/>' +
+      head(44, 62, 16) + '</svg>';
+  if(pose === "sujud") /* forehead and palms on the rug, elbows raised */
+    return open +
+      '<path d="M118 96c16 2 28 16 32 38l-22 4c-4-16-12-26-24-32Z" fill="' + PANTS + '"/>' +
+      '<path d="M146 128l22 8a6 6 0 0 1-2 10h-24Z" fill="#7a4a21"/>' +
+      '<path d="M52 122c10-24 34-38 62-36 10 1 16 8 15 16-1 9-9 14-19 14-22 0-40 4-50 12Z" fill="' + SHIRT + '"/>' +
+      '<path d="M70 104 52 126" stroke="#23876d" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M88 100 74 128" stroke="' + SHIRT + '" stroke-width="11" stroke-linecap="round"/>' +
+      '<ellipse cx="48" cy="133" rx="11" ry="5.5" fill="' + SKIN + '"/>' +
+      '<ellipse cx="72" cy="134" rx="11" ry="5.5" fill="' + SKIN + '"/>' +
+      '<circle cx="42" cy="124" r="15" fill="' + SKIN + '"/>' +
+      '<path d="M28 118a15 15 0 0 1 24-9c-8 1-15 5-19 12Z" fill="' + HAIR + '"/>' +
+      '<path d="M34 130c3 2 7 2 10 0" fill="none" stroke="#b06a3b" stroke-width="2.6" stroke-linecap="round"/>' +
+      '</svg>';
+  /* sit: tashahhud — sitting on the feet, hands on the thighs,
+     right index finger raised */
+  return open +
+    '<path d="M64 132c6-12 20-18 36-18s30 6 36 18c2 5-2 9-8 9H72c-6 0-10-4-8-9Z" fill="' + PANTS + '"/>' +
+    shoe(66, 132, true) + shoe(134, 132, false) +
+    '<path d="M79 58c0-6 9-9 21-9s21 3 21 9l3 52c0 5-4 8-9 8H85c-5 0-9-3-9-8Z" fill="' + SHIRT + '"/>' +
+    '<path d="M92 50h16l-8 9Z" fill="#fff8ea"/>' +
+    arm(81, 62, 72, 96, 80, 120) + arm(119, 62, 128, 96, 120, 120) +
+    '<path d="M120 120v-13" stroke="' + SKIN + '" stroke-width="5" stroke-linecap="round"/>' +
+    head(100, 36, 16) + '</svg>';
 }
 var SALAH_STEPS = [
+  {t:"عدد ركعات كل صلاة", p:"كل صلاة لها عدد ركعات، والركعة الواحدة هي اللي هنتعلم حركاتها دلوقتي:",
+   say:["الفجر: ركعتان","الظهر: أربع ركعات","العصر: أربع ركعات","المغرب: ثلاث ركعات","العشاء: أربع ركعات"],
+   after:"الفجر ركعتان بس، فبعد الركعة التانية تقعد للتشهد الأخير على طول. أما المغرب والظهر والعصر والعشاء ففيهم تشهد أوسط بعد الركعة التانية، وبعدين تكمل.",
+   art:figure("count")},
   {t:"تكبيرة الإحرام", p:"اقف وارفع إيديك جنب ودانك وقول:", say:["الله أكبر"], art:figure("stand")},
   {t:"قراءة الفاتحة", p:"حط إيدك اليمين على الشمال واقرأ سورة الفاتحة:",
    say:["بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ","ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","مَـٰلِكِ يَوْمِ ٱلدِّينِ","إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ","ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ","صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"],
@@ -306,7 +350,15 @@ var SALAH_STEPS = [
   {t:"الركوع", p:"انحني وحط إيديك على ركبك وقول ثلاث مرات:", say:["سبحان ربي العظيم"], art:figure("ruku")},
   {t:"الرفع من الركوع", p:"اقف تاني وقول:", say:["سمع الله لمن حمده","ربنا ولك الحمد"], art:figure("qiyam")},
   {t:"السجود", p:"اسجد وحط جبهتك على الأرض وقول ثلاث مرات:", say:["سبحان ربي الأعلى"], art:figure("sujud")},
-  {t:"الجلوس والتشهد", p:"اقعد واقرأ التشهد:",
+  {t:"التشهد الأوسط", p:"لو الصلاة ثلاث ركعات زي المغرب، أو أربع ركعات زي الظهر والعصر والعشاء، بعد الركعة التانية اقعد واقرأ نص التشهد:",
+   say:["التحيات لله والصلوات والطيبات",
+        "السلام عليك أيها النبي ورحمة الله وبركاته",
+        "السلام علينا وعلى عباد الله الصالحين",
+        "أشهد أن لا إله إلا الله",
+        "وأشهد أن محمدًا عبده ورسوله"],
+   after:"وبعدين قوم وكمل باقي الركعات: في المغرب ركعة كمان، وفي الظهر والعصر والعشاء ركعتين كمان. وفي الركعات اللي بعد كده اقرأ سورة الفاتحة بس، من غير سورة قصيرة بعدها.",
+   art:figure("sit")},
+  {t:"التشهد الأخير والسلام", p:"في آخر ركعة اقعد واقرأ التشهد كامل:",
    say:["التحيات لله والصلوات والطيبات",
         "السلام عليك أيها النبي ورحمة الله وبركاته",
         "السلام علينا وعلى عباد الله الصالحين",
@@ -318,7 +370,7 @@ var SALAH_STEPS = [
         "اللهم بارك على محمد وعلى آل محمد",
         "كما باركت على إبراهيم وعلى آل إبراهيم",
         "إنك حميد مجيد"],
-   after:"وبعدين سلم يمين وشمال وقول: السلام عليكم ورحمة الله.",
+   after:"وبعدين سلم يمين ويسار وقول: السلام عليكم ورحمة الله.",
    art:figure("sit")}
 ];
 function kidsSteps(steps, title, key){

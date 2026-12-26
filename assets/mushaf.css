@@ -2436,7 +2436,10 @@ body .occasion-wrap{
    nothing clipped. Mobile and tablet keep their sizes. */
 @media (min-width:1024px){
   .tab{gap:7px}
-  .tab svg.sec-icon{width:36px;height:36px}
+  /* Ten sections now (Hamed, 26 Dec): icons stay big — 36px on a
+     wide computer — and scale down just enough on narrower ones
+     so every section name fits on one line beside its icon. */
+  .tab svg.sec-icon{width:clamp(23px,2.3vw,36px);height:clamp(23px,2.3vw,36px)}
 }
 
 /* Ramadan card twinkling stars (Hamed, 26 Dec): small glowing
