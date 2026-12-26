@@ -3700,7 +3700,7 @@ if(surahBrowser){
       "خلي الصفحة دي مفتوحة لحد ما يخلص، وتقدر توقفه في أي وقت من زرار الإيقاف.\n\nنبدأ التحميل؟";
     if(!window.confirm(msg)) return;
     var active = {reciter:r, tracks:tracks, controller:new AbortController(), surah:0,
-      bytes:0, pct:0, text:"جارٍ التحميل… ٠٪", wakeLock:null,
+      bytes:0, pct:0, doneCount:0, text:"جارٍ التحميل… ٠٪", wakeLock:null,
       inSite:inSite, stored:0,
       ui:{row:row, state:state, bar:bar, btn:btn}};
     webDlActive = active;
@@ -3716,19 +3716,28 @@ if(surahBrowser){
     function progress(surah, bytes){
       active.surah = surah; active.bytes = bytes;
       active.pct = total ? Math.min(99, bytes / total * 100) : surah / trackCount * 100;
-      /* Hamed, 26 Dec: Masaad has 13 surahs, so "سورة ٧٣ من ١٣"
-         (the surah's own number over the track count) read wrong.
-         Show the position within the download list instead. */
-      var pos = tracks ? tracks.indexOf(surah) + 1 : surah;
       /* Hamed, 26 Dec: Masaad showed ٦٤ ميجابايت downloaded while
          his written size is ٢٢ — bytes counts the source before
          compression. Show the compressed size so far, matching
-         the written size beside his name. */
+         the written size beside his name. Capped at that written
+         size, so the megabytes never pass it before completion:
+         when they reach it, the download is complete. */
+      var writtenBytes = compress
+        ? (RECITER_BYTES_COMPRESSED[r.id] || total) : total;
       var shownBytes = compress && total
-        ? bytes * (RECITER_BYTES_COMPRESSED[r.id] || total) / total
+        ? bytes * writtenBytes / total
         : bytes;
-      active.text = (compress ? "جارٍ التحميل والضغط… " : "جارٍ التحميل… ") + arN(Math.floor(active.pct)) + "٪ — السورة " +
-        arN(pos) + " من " + arN(trackCount) + " (" + arN(Math.round(shownBytes / 1e6)) + " ميجابايت)";
+      if(writtenBytes) shownBytes = Math.min(shownBytes, writtenBytes);
+      /* Hamed, 27 Dec: Sudais showed ٢٨٪ with ١١١ of his written
+         ٣٨٢ ميجابايت (which is ٢٩٪) at "السورة ٨ من ١١٤" — the
+         percent was floored while the megabytes were rounded, and
+         the surah number was whichever of the parallel downloads
+         reported last, jumping around. Round both the same way,
+         and count the surahs actually finished: the first surahs
+         are the longest, so few finished can still be many
+         megabytes. */
+      active.text = (compress ? "جارٍ التحميل والضغط… " : "جارٍ التحميل… ") + arN(Math.min(99, Math.round(active.pct))) + "٪ — خلصت " +
+        arN(active.doneCount) + " من " + arN(trackCount) + " سورة (" + arN(Math.round(shownBytes / 1e6)) + " ميجابايت)";
       var now = Date.now();
       if(now - lastPaint > 250){ lastPaint = now; webDlPaint(active); }
     }
@@ -3767,7 +3776,13 @@ if(surahBrowser){
         return reciterCachedBlob(r, n).then(function(blob){
           if(blob){
             active.stored++;
-            active.bytes += total ? total / trackCount : 0;
+            /* Count a resumed surah by its real stored size, not
+               an average share: surahs differ hugely in length,
+               and the average made the megabytes pass the written
+               size long before a resumed download finished. */
+            active.bytes += compress && total && RECITER_BYTES_COMPRESSED[r.id]
+              ? blob.size * total / RECITER_BYTES_COMPRESSED[r.id]
+              : blob.size;
             progress(n, active.bytes);
             return {n:n, blob:null, crc:0, size:0, cached:true};
           }
@@ -3825,6 +3840,7 @@ if(surahBrowser){
         if(failed || next >= dlList.length) return Promise.resolve();
         var n = dlList[next++];
         return produceSurah(n, zipMode).then(function(item){
+          active.doneCount++;
           return onDone(item);
         }).then(worker).catch(function(err){
           if(!failed) failed = err;

@@ -6423,14 +6423,14 @@ if(openedDedication){
   });
   panel.querySelectorAll("[data-theme-opt]").forEach(function(b){
     b.addEventListener("click",function(){
-      root.setAttribute("data-theme",b.getAttribute("data-theme-opt"));
       try{ localStorage.setItem("nur_theme",b.getAttribute("data-theme-opt")); }catch(e){}
+      root.setAttribute("data-theme",b.getAttribute("data-theme-opt"));
       sync();
     });
   });
   if(window.matchMedia){
     var mq=matchMedia("(prefers-color-scheme: dark)");
-    if(mq.addEventListener) mq.addEventListener("change",function(){ if(pref()==="auto") applyMode(); });
+    if(mq.addEventListener) mq.addEventListener("change",function(){ if(pref()==="auto"){ applyMode(); syncModeIcon(); } });
   }
   sync();
 })();
@@ -6555,7 +6555,7 @@ if(openedDedication){
 <script src="assets/mushaf-medina-data.js?v=medina1"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
 <script src="assets/occasion-designs.js?v=20261226occ6"></script>
-<script src="assets/mushaf.js?v=20261227masaad2"></script>
+<script src="assets/mushaf.js?v=20261227dlmb1"></script>
 <script src="assets/kids-art.js?v=20261226kc34"></script>
 <script src="assets/kids-calendar.js?v=20261226kc34"></script>
 <script>
