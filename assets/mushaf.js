@@ -322,7 +322,7 @@ var cornerSvg =
          live numbers over the drawn ones; during the occasion or
          in other years the drawn title/dates would be wrong, so
          the coded card takes over again. */
-      card.classList.toggle("rc-photo-on", !st.during && st.hijriYear === 1448);
+      card.classList.remove("rc-photo-on"); /* coded card, same designs */
       var t = card.querySelector(".rc-title"); if(t) t.innerHTML = titleHtml;
       var d = card.querySelector(".rc-dates"); if(d) d.innerHTML = datesHtml;
       var du = card.querySelector(".rc-duration"); if(du) du.textContent = duration;
@@ -338,14 +338,6 @@ var cornerSvg =
     card.className = "ramadan-card " + o.cls;
     if(i === 0) card.id = "ramadanCard";
     card.innerHTML =
-      '<span class="rc-photo" dir="ltr">' +
-         '<img src="' + ((window.OCCASION_DESIGNS || {})[o.kind] || o.img) + '" alt="" draggable="false">' +
-        ["D","H","M","S"].map(function(k, j){
-          return '<b class="rc-live" id="rc' + i + k + '" style="left:' +
-            o.pos[j][0] + '%;top:' + o.pos[j][1] + '%;font-size:' + o.fs +
-            'cqw">--</b>';
-        }).join("") +
-      '</span>' +
       '<span class="rc-frame" aria-hidden="true">' +
         '<i class="rc-corner rc-corner-tl">' + cornerSvg + '</i>' +
         '<i class="rc-corner rc-corner-tr">' + cornerSvg + '</i>' +
@@ -356,6 +348,10 @@ var cornerSvg =
         '<i style="top:9%;inset-inline-start:12%"></i><i style="top:16%;inset-inline-end:11%"></i>' +
         '<i style="top:38%;inset-inline-start:4%"></i><i style="top:52%;inset-inline-end:4%"></i>' +
         '<i style="top:80%;inset-inline-start:7%"></i><i style="top:86%;inset-inline-end:8%"></i>' +
+        '<i style="top:12%;inset-inline-start:30%"></i><i style="top:7%;inset-inline-end:28%"></i>' +
+        '<i style="top:26%;inset-inline-start:16%"></i><i style="top:30%;inset-inline-end:18%"></i>' +
+        '<i style="top:58%;inset-inline-start:10%"></i><i style="top:64%;inset-inline-end:12%"></i>' +
+        '<i style="top:92%;inset-inline-start:24%"></i><i style="top:90%;inset-inline-end:26%"></i>' +
         '<em class="rc-khatam" style="top:30%;inset-inline-start:6%">' + khatamSvg + '</em>' +
         '<em class="rc-khatam" style="top:64%;inset-inline-end:5%">' + khatamSvg + '</em>' +
       '</span>' +
