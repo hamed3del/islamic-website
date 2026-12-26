@@ -3696,7 +3696,7 @@ if(surahBrowser){
           return '<div class="reciter-row" role="button" tabindex="0" data-reciter="' + r.id + '" aria-pressed="' +
             (listenReciter && r.id === listenReciter.id) + '">' +
             (r.photo ? '<img class="rr-photo" src="' + reciterPhoto(r) + '" alt="" loading="lazy">' : '') +
-            '<div class="rr-main"><div class="rr-name">' + esc(r.name) +
+            '<div class="rr-main"><div class="rr-name"><span class="rr-name-txt">' + esc(r.name) + '</span>' +
             '<span class="rr-size" data-reciter="' + r.id + '">' + reciterSizeTxt(r.id) + '</span></div>' +
             '<div class="rr-state' + (done ? " done" : "") + '">' +
             (r.partial

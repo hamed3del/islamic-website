@@ -2387,3 +2387,54 @@ body .occasion-wrap{
   border-color:#7a5414!important;
   box-shadow:none!important;
 }
+
+/* 2026-12-26 (Hamed, desktop screenshot): the reciter card is neat
+   and organised on the computer — round photo, name with the
+   approximate compressed size beside it, the download note under
+   them, download circle on the left. On mobile it was cramped with
+   the size dropping under the name. Mobile only: same organisation,
+   sized to fit — name and size stay side by side (the size wraps
+   onto short lines beside the name), note under them, nothing
+   clipped and no sideways scroll. Desktop/tablet untouched. */
+@media (max-width:640px){
+  .reciter-row{align-items:center;gap:9px;padding:13px 12px;text-align:right}
+  .reciter-row .rr-photo{width:48px;height:48px}
+  .reciter-row .rr-main{text-align:right}
+  .reciter-row .rr-name{
+    font-size:16.5px;line-height:1.5;gap:7px;flex-wrap:nowrap;align-items:center;
+  }
+  .reciter-row .rr-name-txt{flex:1 1 auto;min-width:0}
+  .reciter-row .rr-size{
+    flex:0 0 64px;font-size:10.5px;line-height:1.6;white-space:normal;
+  }
+  .reciter-row .rr-state{font-size:12.5px;line-height:1.6;margin-top:2px;text-align:right}
+  .reciter-row .rr-dl-note{font-size:12.5px;line-height:1.75;margin-top:3px;text-align:right}
+  .reciter-row .rr-dl{width:44px;height:44px}
+}
+
+/* Ruqyah player ✕ (Hamed, 26 Dec): a clear close circle at the end
+   of the player on mobile and computer — stops the sound, closes
+   the player and returns to the ruqyah list. */
+.ruqyah-close{
+  flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  border:1.5px solid var(--gold2);background:var(--card);color:var(--gold);
+  cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;
+}
+.ruqyah-close svg{width:19px;height:19px}
+.ruqyah-close:hover{background:var(--gold-soft)}
+@media (max-width:640px){
+  .ruqyah-player .play-main{width:48px;height:48px}
+  .ruqyah-close{width:38px;height:38px}
+  .ruqyah-now{font-size:15px;line-height:1.55;white-space:normal}
+}
+
+/* Section icons bigger on the computer only (Hamed, 26 Dec,
+   screenshot): the eight realistic section icons were 27px beside
+   16px names and hard to make out. 36px on desktop, in proportion
+   with the wording; the eight tabs still fit their columns with
+   the names wrapping inside their own tab — no sideways scroll,
+   nothing clipped. Mobile and tablet keep their sizes. */
+@media (min-width:1024px){
+  .tab{gap:7px}
+  .tab svg.sec-icon{width:36px;height:36px}
+}

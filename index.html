@@ -33,7 +33,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226occ5" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226rr1" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -2378,6 +2378,9 @@ body.ramadan-ui footer{color:var(--muted)}
         <div class="ruqyah-times"><span id="ruqyahCur">٠:٠٠</span><span id="ruqyahDur">٠:٠٠</span></div>
       </div>
       <button class="btn repeat-btn" id="ruqyahRepeatBtn" type="button" aria-pressed="false">تكرار</button>
+      <button class="ruqyah-close" id="ruqyahCloseBtn" type="button" aria-label="إيقاف الرقية وإغلاق المشغل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
     <audio id="ruqyahAudio" preload="none"></audio>
   </div>
@@ -2927,6 +2930,25 @@ function playRuqyahTrack(i){
   $("ruqyahPlayBtn").addEventListener("click", function(){
     if(ruqyahCurrent < 0){ playRuqyahTrack(0); return; }
     if(audio.paused) audio.play().catch(function(){}); else audio.pause();
+  });
+  $("ruqyahCloseBtn").addEventListener("click", function(){
+    /* Hamed, 26 Dec: a clear ✕ to leave what is playing — stop the
+       sound, close the player and go back to the ruqyah list. */
+    ruqyahCurrent = -1;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    ruqyahRepeat = false;
+    audio.loop = false;
+    $("ruqyahRepeatBtn").setAttribute("aria-pressed", "false");
+    $("ruqyahPlayer").hidden = true;
+    $("ruqyahNow").textContent = "";
+    $("ruqyahSeek").value = 0;
+    $("ruqyahCur").textContent = ruqyahFmt(0);
+    $("ruqyahDur").textContent = ruqyahFmt(0);
+    ruqyahReflect();
+    var y = box.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
   });
   $("ruqyahRepeatBtn").addEventListener("click", function(){
     ruqyahRepeat = !ruqyahRepeat;
@@ -6198,6 +6220,6 @@ if(openedDedication){
 <script src="assets/mushaf-medina-data.js?v=medina1"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
 <script src="assets/occasion-designs.js?v=20261226occ4"></script>
-<script src="assets/mushaf.js?v=20261226dl1"></script>
+<script src="assets/mushaf.js?v=20261226rr1"></script>
 </body>
 </html>
