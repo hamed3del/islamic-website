@@ -2033,3 +2033,27 @@ html[data-theme] body .hero-tools .theme-btn{color:#fff!important}
 .hero-tools .icon-btn svg{width:19px;height:19px;filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.45))}
 /* Crescent above the date: fixed yellow, never follows the theme */
 .ornament span{filter:none!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd23f' d='M19 14.5A8 8 0 1 1 9.5 5a6.5 6.5 0 0 0 9.5 9.5Z'/%3E%3C/svg%3E") center/contain no-repeat!important}
+
+/* Hadith explanation (شرح الحديث) — Hamed 2026-12-26 */
+.hadith-sharh-btn{
+  display:inline-block;margin-top:12px;padding:8px 20px;border-radius:99px;
+  border:1.5px solid var(--gold2);background:var(--gold-soft);color:var(--ink);
+  font-weight:900;font-size:15px;cursor:pointer;font-family:inherit;
+  transition:transform .15s,background .2s;
+}
+.hadith-sharh-btn:hover{background:var(--gold2);color:#fff}
+.hadith-sharh-btn:active{transform:scale(.96)}
+.hadith-sharh-sheet{max-width:760px;margin:0 auto}
+@media (min-width:701px){
+  .hadith-sharh-sheet{border-radius:28px;margin-bottom:4vh}
+}
+.hadith-sharh-body{
+  font-size:19px;line-height:2.05;margin:16px 2px 6px;color:var(--ink);
+}
+.hadith-sharh-src{font-size:14px;color:var(--muted);margin:12px 2px 2px;line-height:1.9}
+.hadith-sharh-src a{color:var(--accent);font-weight:900}
+.hadith-sharh-close{
+  position:absolute;inset-inline-end:16px;top:14px;width:38px;height:38px;
+  border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);font-size:16px;cursor:pointer;line-height:1;
+}
