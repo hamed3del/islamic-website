@@ -231,18 +231,18 @@ var cornerSvg =
   }
   var OCCASIONS = [
     {kind:"ramadan", cls:"rc-ramadan", name:"رمضان",
-     img:"assets/occasion-ramadan.jpg", fs:6.67,
-     pos:[[14.29,69.01],[38.02,69.01],[61.74,69.01],[85.42,69.01]],
+     img:"assets/occasion-ramadan.jpg", fs:5.8,
+     pos:[[15.44,68.6],[38.46,68.6],[61.4,68.6],[84.43,68.6]],
      dua:"اللهم بلغنا رمضان", duaDuring:"تقبل الله صيامكم وقيامكم",
      left:lanternSvg, right:lanternSvg, mid:crescentSvg},
     {kind:"fitr", cls:"rc-fitr", name:"عيد الفطر",
-     img:"assets/occasion-fitr.jpg", fs:6.26,
-     pos:[[13.28,67.04],[37.67,67.04],[62.05,67.04],[86.53,67.04]],
+     img:"assets/occasion-fitr.jpg", fs:5.6,
+     pos:[[13.65,67.2],[37.97,67.2],[61.85,67.2],[85.83,67.2]],
      dua:"عيد فطر مبارك، تقبل الله منا ومنكم صالح الأعمال", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:balloonSvg("#e8a07a"), right:balloonSvg("#1f9d74"), mid:crescentSvg},
     {kind:"adha", cls:"rc-adha", name:"عيد الأضحى",
-     img:"assets/occasion-adha.jpg", fs:6.26,
-     pos:[[13.28,71.46],[37.73,71.46],[62.18,71.46],[86.67,71.46]],
+     img:"assets/occasion-adha.jpg", fs:5.6,
+     pos:[[14.07,69.1],[38.0,69.1],[61.92,69.1],[85.84,69.1]],
      dua:"عيد أضحى مبارك، تقبل الله منا ومنكم", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:sheepSvg, right:sheepSvg, mid:kaabaSvg}
   ];
