@@ -85,29 +85,74 @@ if(heroInner){
      Ramadan: Mon 8 Feb 2027 (1 Ramadan) – Mon 8 Mar 2027 (29 Ramadan), 29 days.
      Eid al-Fitr: Tue 9 Mar 2027 (1 Shawwal) – Thu 11 Mar 2027 (3 Shawwal), 3 days.
      Eid al-Adha: Sun 16 May 2027 (10 Dhul Hijjah) – Wed 19 May 2027 (13 Dhul Hijjah), 4 days. */
-  var lanternSvg = '<svg viewBox="0 0 60 122" aria-hidden="true"><circle cx="30" cy="78" r="21" fill="rgba(255,205,120,.22)"/><g fill="none" stroke="#f6dfae" stroke-width="2.4" stroke-linecap="round"><path d="M30 0v34"/><circle cx="30" cy="39" r="4"/><path d="M17 60Q30 43 43 60"/><path d="M20 60h20l3 33q-13 8-26 0Z" fill="rgba(246,223,174,.16)"/><path d="M30 62v31M24 61q-2 16 1 31M36 61q2 16-1 31"/><path d="M23 101h14"/><path d="M30 101v9"/></g><ellipse cx="30" cy="78" rx="4" ry="7" fill="#ffd98f"/><circle cx="30" cy="114" r="2.6" fill="#f6dfae"/></svg>';
+  var lanternSvg = '<svg viewBox="0 0 60 122" aria-hidden="true">' +
+    '<defs><radialGradient id="rcLamp" cx=".5" cy=".45" r=".65">' +
+    '<stop offset="0" stop-color="#fff3cf"/><stop offset=".55" stop-color="#ffd98f"/>' +
+    '<stop offset="1" stop-color="#e8a94e"/></radialGradient></defs>' +
+    '<circle cx="30" cy="76" r="24" fill="rgba(255,205,120,.20)"/>' +
+    '<g fill="none" stroke="#e9c987" stroke-width="2.2" stroke-linecap="round">' +
+    '<path d="M30 0v26"/><circle cx="30" cy="31" r="4.5"/>' +
+    '<path d="M30 36q-3 5-9 7M30 36q3 5 9 7"/>' +
+    '<path d="M15 54Q30 38 45 54" fill="rgba(233,201,135,.25)"/>' +
+    '<path d="M13 54h34"/></g>' +
+    '<path d="M18 54h24l4 40q-16 9-32 0Z" fill="url(#rcLamp)"/>' +
+    '<g fill="none" stroke="#b98a3e" stroke-width="2">' +
+    '<path d="M18 54h24l4 40q-16 9-32 0Z"/>' +
+    '<path d="M30 54v43M23 54q-3 22 1 42M37 54q3 22-1 42M16 68h28M17 84h26"/></g>' +
+    '<ellipse cx="30" cy="76" rx="4.5" ry="9" fill="#fff8e2"/>' +
+    '<path d="M20 100h20l-3 7H23Z" fill="#c9973f"/>' +
+    '<path d="M30 107v6" stroke="#e9c987" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<circle cx="30" cy="117" r="3" fill="#e9c987"/></svg>';
   var khatamSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1l2.2 6.1L20 4.5l-2.6 5.7L24 12l-6.6 1.8L20 19.5l-5.8-2.6L12 23l-2.2-6.1L4 19.5l2.6-5.7L0 12l6.6-1.8L4 4.5l5.8 2.6Z" transform="scale(.92) translate(1,1)"/></svg>';
   var balloonSvg = function(color){
-    return '<svg viewBox="0 0 60 92" aria-hidden="true">' +
-      '<path d="M30 62q-8 14 2 24t-2 22" fill="none" stroke="#f6dfae" stroke-width="2" stroke-linecap="round"/>' +
+    return '<svg viewBox="0 0 60 104" aria-hidden="true">' +
       '<ellipse cx="30" cy="34" rx="21" ry="27" fill="' + color + '"/>' +
-      '<ellipse cx="22" cy="24" rx="6" ry="11" fill="rgba(255,255,255,.45)"/>' +
-      '<path d="M26 60h8l-4 7Z" fill="' + color + '"/></svg>';
+      '<g fill="none" stroke="rgba(246,223,174,.75)" stroke-width="1.6">' +
+      '<path d="M14 22q16 10 32 0M12 40q18 11 36 0M30 8v52"/>' +
+      '<circle cx="30" cy="32" r="6"/></g>' +
+      '<ellipse cx="22" cy="22" rx="6" ry="11" fill="rgba(255,255,255,.45)"/>' +
+      '<path d="M26 60h8l-4 7Z" fill="' + color + '"/>' +
+      '<g stroke="#e9c987" stroke-width="1.8" stroke-linecap="round" fill="none">' +
+      '<path d="M30 67v8M24 66q-2 8 0 14M36 66q2 8 0 14"/></g>' +
+      '<g fill="#e9c987"><path d="M27 75h6l-1.5 12h-3Z"/>' +
+      '<path d="M21 80h6l-1.5 12h-3Z"/><path d="M33 80h6l-1.5 12h-3Z"/></g></svg>';
   };
   var kaabaSvg =
-    '<svg viewBox="0 0 90 74" aria-hidden="true">' +
-      '<path d="M45 8 80 24v34L45 72 10 58V24Z" fill="#2e2620"/>' +
-      '<path d="M45 8 80 24 45 38 10 24Z" fill="#3d322a"/>' +
-      '<path d="M10 32 45 46 80 32v9L45 55 10 41Z" fill="#c9973f"/>' +
-      '<path d="M45 38v34" stroke="#1d1712" stroke-width="2"/>' +
-      '<path d="M60 47v16h9V43Z" fill="#c9973f"/></svg>';
+    '<svg viewBox="0 0 90 92" aria-hidden="true">' +
+      '<circle cx="45" cy="46" r="34" fill="rgba(255,214,140,.16)"/>' +
+      '<path d="M52 2a11 11 0 1 0 6 19A13 13 0 0 1 52 2Z" fill="#f0c264"/>' +
+      '<path d="M45 26 80 42v34L45 88 10 76V42Z" fill="#241c16"/>' +
+      '<path d="M45 26 80 42 45 56 10 42Z" fill="#3d322a"/>' +
+      '<path d="M10 50 45 64 80 50v9L45 73 10 59Z" fill="#c9973f"/>' +
+      '<g fill="#7a5a1e"><circle cx="24" cy="58" r="1.8"/><circle cx="36" cy="63" r="1.8"/>' +
+      '<circle cx="54" cy="63" r="1.8"/><circle cx="66" cy="58" r="1.8"/></g>' +
+      '<path d="M45 56v32" stroke="#120d09" stroke-width="2"/>' +
+      '<path d="M60 65v17h9V61Z" fill="#c9973f"/></svg>';
   var sheepSvg =
-    '<svg viewBox="0 28 60 66" aria-hidden="true">' +
-      '<g fill="#fff6e3"><circle cx="30" cy="52" r="17"/><circle cx="17" cy="60" r="11"/>' +
-      '<circle cx="43" cy="60" r="11"/><circle cx="24" cy="42" r="11"/><circle cx="38" cy="42" r="11"/></g>' +
-      '<ellipse cx="30" cy="58" rx="8" ry="10" fill="#5a4632"/>' +
-      '<circle cx="27" cy="56" r="1.6" fill="#fff6e3"/><circle cx="33" cy="56" r="1.6" fill="#fff6e3"/>' +
-      '<path d="M22 74v14M38 74v14" stroke="#5a4632" stroke-width="4" stroke-linecap="round"/></svg>';
+    '<svg viewBox="0 0 84 76" aria-hidden="true">' +
+      '<g fill="#f7ead2"><ellipse cx="42" cy="64" rx="34" ry="10"/>' +
+      '<circle cx="20" cy="60" r="10"/><circle cx="64" cy="60" r="10"/>' +
+      '<circle cx="42" cy="58" r="12"/></g>' +
+      '<g fill="#fff6e3"><circle cx="42" cy="40" r="19"/><circle cx="26" cy="48" r="12"/>' +
+      '<circle cx="58" cy="48" r="12"/><circle cx="32" cy="28" r="12"/>' +
+      '<circle cx="52" cy="28" r="12"/><circle cx="42" cy="24" r="11"/></g>' +
+      '<path d="M24 34q-8-6-4-13 8-1 10 7M60 34q8-6 4-13-8-1-10 7" fill="none" ' +
+      'stroke="#c9a06a" stroke-width="4" stroke-linecap="round"/>' +
+      '<ellipse cx="42" cy="44" rx="10" ry="12" fill="#f2d7bd"/>' +
+      '<circle cx="38" cy="42" r="1.8" fill="#4a3826"/><circle cx="46" cy="42" r="1.8" fill="#4a3826"/>' +
+      '<path d="M39 50q3 2.5 6 0" fill="none" stroke="#4a3826" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<ellipse cx="35" cy="47" rx="3" ry="2" fill="#f0b8a0"/><ellipse cx="49" cy="47" rx="3" ry="2" fill="#f0b8a0"/>' +
+      '<path d="M42 56l-7-4v8ZM42 56l7-4v8Z" fill="#c9973f"/><circle cx="42" cy="56" r="2.6" fill="#a87c2e"/></svg>';
+var cornerSvg =
+    '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' +
+    '<path d="M2 62V14Q2 2 14 2h48" opacity=".55"/>' +
+    '<path d="M8 62V20Q8 8 20 8h42" opacity=".8"/>' +
+    '<path d="M14 34q-8-14 6-20 12-5 16 5 3 9-5 12-7 2-9-4-2-5 3-7"/>' +
+    '<path d="M34 14q-14-8-20 6"/>' +
+    '<path d="M20 44q10-2 12-12M44 20q-2 10-12 12"/>' +
+    '<circle cx="20" cy="20" r="2.4" fill="currentColor" stroke="none"/>' +
+    '<path d="M48 8l3 5-3 5-3-5Z" fill="currentColor" stroke="none" opacity=".85"/>' +
+    '<path d="M8 48l5 3-5 3-5-3Z" fill="currentColor" stroke="none" opacity=".85"/></svg>';
   var crescentSvg =
     '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
     '<defs><linearGradient id="rcGold3" x1="0" y1="0" x2="1" y2="1">' +
@@ -153,7 +198,7 @@ if(heroInner){
   var OCC_DATES = occasionDates();
   var MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو",
                    "يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-  var DAYS_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var DAYS_AR = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   function dateTxt(d){ return DAYS_AR[d.getDay()] + " " + arN(d.getDate()) + " " + MONTHS_AR[d.getMonth()]; }
   function occasionState(kind){
     var today = new Date(); today.setHours(0,0,0,0);
@@ -183,7 +228,7 @@ if(heroInner){
      left:lanternSvg, right:lanternSvg, mid:crescentSvg},
     {kind:"fitr", cls:"rc-fitr", name:"عيد الفطر",
      dua:"تقبل الله منا ومنكم صالح الأعمال", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
-     left:balloonSvg("#d97b5f"), right:balloonSvg("#7a9b6e"), mid:crescentSvg},
+     left:balloonSvg("#e8a07a"), right:balloonSvg("#1f9d74"), mid:crescentSvg},
     {kind:"adha", cls:"rc-adha", name:"عيد الأضحى",
      dua:"عيد أضحى مبارك، تقبل الله منا ومنكم", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:sheepSvg, right:sheepSvg, mid:kaabaSvg}
@@ -275,6 +320,12 @@ if(heroInner){
     card.className = "ramadan-card " + o.cls;
     if(i === 0) card.id = "ramadanCard";
     card.innerHTML =
+      '<span class="rc-frame" aria-hidden="true">' +
+        '<i class="rc-corner rc-corner-tl">' + cornerSvg + '</i>' +
+        '<i class="rc-corner rc-corner-tr">' + cornerSvg + '</i>' +
+        '<i class="rc-corner rc-corner-bl">' + cornerSvg + '</i>' +
+        '<i class="rc-corner rc-corner-br">' + cornerSvg + '</i>' +
+      '</span>' +
       '<span class="rc-stars" aria-hidden="true">' +
         '<i style="top:9%;inset-inline-start:12%"></i><i style="top:16%;inset-inline-end:11%"></i>' +
         '<i style="top:38%;inset-inline-start:4%"></i><i style="top:52%;inset-inline-end:4%"></i>' +
@@ -410,6 +461,7 @@ if(heroInner){
   var dragX = null, dragDx = 0;
   wrap.addEventListener("pointerdown", function(e){
     if(e.pointerType !== "mouse" || e.button !== 0) return;
+    if(e.target.closest && e.target.closest(".occasion-dot")) return;
     dragX = e.clientX; dragDx = 0;
     wrap.classList.add("dragging");
     track.style.transition = "none";
