@@ -322,7 +322,7 @@ var cornerSvg =
          live numbers over the drawn ones; during the occasion or
          in other years the drawn title/dates would be wrong, so
          the coded card takes over again. */
-      card.classList.remove("rc-photo-on"); /* coded card, same designs */
+      card.classList.toggle("rc-photo-on", !st.during && st.hijriYear === 1448 && !!window.OCCASION_DESIGNS); /* Hamed: back to his designs as-is */
       var t = card.querySelector(".rc-title"); if(t) t.innerHTML = titleHtml;
       var d = card.querySelector(".rc-dates"); if(d) d.innerHTML = datesHtml;
       var du = card.querySelector(".rc-duration"); if(du) du.textContent = duration;
@@ -371,7 +371,15 @@ var cornerSvg =
         '<span class="rc-box"><b id="rc' + i + 'M">--</b><small>دقيقة</small></span>' +
         '<span class="rc-box"><b id="rc' + i + 'S">--</b><small>ثانية</small></span>' +
       '</span>' +
-      '<span class="rc-dua"></span>';
+      '<span class="rc-dua"></span>' +
+      '<span class="rc-photo"><img alt="" draggable="false" src="' +
+        ((window.OCCASION_DESIGNS && window.OCCASION_DESIGNS[o.kind]) || o.img) + '">' +
+        o.pos.map(function(xy, j){
+          return '<span class="rc-live" id="rc' + i + "DHMS"[j] +
+            '" style="left:' + xy[0] + '%;top:' + xy[1] +
+            '%;font-size:' + o.fs + 'cqw">--</span>';
+        }).join("") +
+      '</span>';
     track.appendChild(card);
   });
   wrap.appendChild(track);

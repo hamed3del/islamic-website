@@ -1976,3 +1976,13 @@ body .occasion-wrap .ramadan-card .rc-dua{font-size:16.5px!important;margin-top:
 }
 html[data-theme] body .occasion-wrap .ramadan-card .rc-duration::before{background:none!important}
 body .occasion-wrap .ramadan-card .rc-title{line-height:1.75!important;padding-top:2px}
+
+/* Adha sheep smaller (Hamed 2026-12-26: «شكل الخرفان كبار») */
+html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-lantern svg{width:40px;height:36px}
+@media (min-width:701px){
+  html[data-theme] body .occasion-wrap .ramadan-card.rc-adha .rc-lantern svg{width:54px;height:49px}
+}
+
+/* Hamed's designs as-is, a bit smaller (2026-12-26) */
+body .occasion-wrap{max-width:480px}
+@media (min-width:701px){body .occasion-wrap{max-width:min(580px,94vw)}}
