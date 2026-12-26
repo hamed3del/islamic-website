@@ -34,7 +34,7 @@
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
 <link rel="stylesheet" href="assets/mushaf.css?v=20261226tabs1" />
-<link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc9" />
+<link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc10" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -1774,6 +1774,22 @@ html[data-theme] .qc-card.listen .qc-go{
   color:var(--fixed-white);
   text-shadow:0 0 10px color-mix(in srgb,var(--icon) 55%,transparent);
 }
+
+/* Adhkar wording strength (Hamed, 26 Dec): no pale small text anywhere
+   in the adhkar — notes, tap hints and stats use the full surface
+   colour, and a finished dhikr card stays clearly readable. */
+.dhikr-text{color:var(--surface-text)}
+.dhikr-note,.count-tap,.seq-note,.bead-note,.tasbeeh-stats,
+.ded-count-word,.ded-note,.ded-stats,.ded-box p,.ded-surah-btn small,
+.live-card p,#adhkarProgressText{
+  color:var(--surface-text);opacity:.85;font-weight:700;
+}
+.dhikr-note{font-size:14.5px}
+.count-target{color:var(--surface-text);font-weight:900}
+.count-tap{font-size:13.5px}
+.dhikr-item.done{opacity:.8}
+.live-card.post-prayer p{color:#fff;opacity:.95}
+.ded-count-word{font-weight:700}
 
 /* Desktop columns (Hamed, 26 Dec): on a computer the adhkar/duas cards
    sat in one long column beside a big empty space under the tasbeeh.
@@ -6295,6 +6311,6 @@ if(openedDedication){
 <script src="assets/reciters-photos.js?v=20261226j"></script>
 <script src="assets/occasion-designs.js?v=20261226occ6"></script>
 <script src="assets/mushaf.js?v=20261226star1"></script>
-<script src="assets/kids-calendar.js?v=20261226kc9"></script>
+<script src="assets/kids-calendar.js?v=20261226kc10"></script>
 </body>
 </html>

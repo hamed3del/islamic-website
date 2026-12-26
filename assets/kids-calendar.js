@@ -532,7 +532,7 @@ function kidsAdhkar(){
       '<button class="kids-count' + (count >= target ? " done" : "") + '" type="button" id="kidsCountBtn" aria-label="عد الذكر">' +
       '<span class="kc-word">' + KIDS_ADHKAR[cur] + '</span>' +
       '<span class="kc-num" id="kidsCountNum">' + ar(count) + '</span>' +
-      '<span class="kc-of">من ' + ar(target) + ' — دوس هنا وعد</span></button>' +
+      '<span class="kc-of">دوس هنا وعد لحد ' + ar(target) + '</span></button>' +
       '<p class="kc-done-msg" id="kidsCountMsg">' + (count >= target ? 'أحسنت يا بطل، خلصت الذكر' : '') + '</p>' +
       '</div>';
     bindBack(kidsHome);
