@@ -82,9 +82,9 @@ function confirmResetStars(){
 var KIDS_CARDS = [
   {id:"hifz", title:"حفظ القرآن", sub:"قصار السور آية آية",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="kBook" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fae6a"/><stop offset="1" stop-color="#0b5c3a"/></linearGradient></defs><path d="M20 14h52a6 6 0 0 1 6 6v56H26a6 6 0 0 1-6-6Z" fill="url(#kBook)"/><path d="M20 70a6 6 0 0 1 6-6h52v12H26a6 6 0 0 1-6-6Z" fill="#fdf3dd"/><path d="M20 14v56a6 6 0 0 0 6 6V20a6 6 0 0 0-6-6Z" fill="#08402a"/><rect x="31" y="23" width="37" height="37" rx="4" fill="none" stroke="#f4b942" stroke-width="3"/><path d="M49.5 30l3.4 7 7.7 1-5.6 5.4 1.4 7.6-6.9-3.7-6.9 3.7 1.4-7.6-5.6-5.4 7.7-1Z" fill="#f4b942" stroke="#c47f1d" stroke-width="1.4" stroke-linejoin="round"/></svg>'},
-  {id:"wudu", title:"الوضوء", sub:"خطوة خطوة",
+  {id:"wudu", title:"الوضوء", sub:"تعليم الوضوء خطوة خطوة",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="kDrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd8f2"/><stop offset="1" stop-color="#2b8fc7"/></linearGradient></defs><path d="M48 8c8 16 24 30 24 47a24 24 0 1 1-48 0C24 38 40 24 48 8Z" fill="url(#kDrop)"/><ellipse cx="38" cy="52" rx="6" ry="10" fill="#fff" opacity=".55" transform="rotate(-18 38 52)"/><path d="M48 40l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8Z" fill="#fff3cf"/></svg>'},
-  {id:"salah", title:"الصلاة", sub:"حركات الصلاة",
+  {id:"salah", title:"الصلاة", sub:"تعليم حركات الصلاة خطوة خطوة",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="kDome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fae8f"/><stop offset="1" stop-color="#0d6e5c"/></linearGradient></defs><rect x="12" y="36" width="9" height="44" rx="3" fill="#0d6e5c"/><path d="M16.5 16 23 36H10Z" fill="#f4b942"/><rect x="75" y="36" width="9" height="44" rx="3" fill="#0d6e5c"/><path d="M79.5 16 86 36H73Z" fill="#f4b942"/><path d="M48 14c2.4 11 16 14.8 16 26.8H32C32 28.8 45.6 25 48 14Z" fill="url(#kDome)"/><path d="M53.2 6.8a6.8 6.8 0 1 0 4 11.8 8.4 8.4 0 1 1-4-11.8Z" fill="#f4b942"/><rect x="26" y="40.8" width="44" height="39.2" rx="4" fill="#fdf3dd"/><rect x="26" y="40.8" width="44" height="6.8" fill="#f4b942"/><path d="M48 54c5.2 4 7.6 7.2 7.6 12.4V80H40.4V66.4c0-5.2 2.4-8.4 7.6-12.4Z" fill="#7a4a21"/><rect x="8" y="80" width="80" height="6.8" rx="3.4" fill="#0d6e5c"/></svg>'},
   {id:"adhkar", title:"أذكار سهلة", sub:"اذكر الله وحده",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="kBead" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".55" stop-color="#e8a33d"/><stop offset="1" stop-color="#a86414"/></radialGradient></defs><g fill="url(#kBead)" stroke="#8a5410" stroke-width="1.2">' +
@@ -134,7 +134,7 @@ function kidsHome(){
     var bigIcon = window.KIDS_ART && KIDS_ART.kidsIcons && KIDS_ART.kidsIcons[c.id];
     var bigArt = bigIcon ? '<img class="kids-card-art" src="' + bigIcon + '" alt="" aria-hidden="true">' : c.art;
     html += '<button class="kids-card" type="button" data-kids="' + c.id + '">' + bigArt +
-      '<b class="kids-card-title"><span class="kids-sec-icon">' + kidsIconFor(c.title) + '</span>' + c.title + '</b><span>' + c.sub + '</span></button>';
+      '<b class="kids-card-title' + (c.title.length >= 17 ? ' kids-card-title-long' : '') + '"><span class="kids-sec-icon">' + kidsIconFor(c.title) + '</span>' + c.title + '</b><span class="kids-card-sub' + (c.sub.length >= 20 ? ' kids-card-sub-long' : '') + '">' + c.sub + '</span></button>';
   });
   html += '</div>';
   kidsView.innerHTML = html;

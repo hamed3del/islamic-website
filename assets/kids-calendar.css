@@ -35,7 +35,7 @@
 .kids-reset-card p{color:var(--muted);font-weight:800;font-size:17px;line-height:1.7;margin:0}
 .kids-reset-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .kids-reset-actions .kids-btn{font-size:17px;padding:12px 22px}
-.kids-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kids-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .kids-card{
   display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
   background:var(--card);border:2px solid var(--line);border-radius:24px;
@@ -46,7 +46,7 @@
 .kids-card:active{transform:scale(.98)}
 .kids-card svg{width:76px;height:76px}
 .kids-card img.kids-card-art{width:104px;height:92px;object-fit:contain;display:block}
-.kids-card b{font-size:22px;line-height:1.3}
+.kids-card b{font-size:20px;line-height:1.3}
 .kids-card span{color:var(--muted);font-size:15px;font-weight:700}
 .kids-back{
   display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;
@@ -259,14 +259,19 @@ html[data-mode="light"] .cal-day.today .cd-g{color:#9a6414}
 
 /* ---------- Responsive ---------- */
 @media (max-width:900px){
-  .kids-grid{grid-template-columns:repeat(2,1fr)}
+  .kids-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kids-surahs{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:640px){
-  .kids-card{min-height:168px;padding:20px 8px 16px}
+  .kids-card{min-height:168px;padding:20px 6px 16px;min-width:0}
   .kids-card svg{width:64px;height:64px}
   .kids-card img.kids-card-art{width:88px;height:78px}
-  .kids-card b{font-size:20px}
+  .kids-card b{font-size:16px}
+  .kids-card-title{gap:5px}
+  .kids-card-title .kids-sec-icon img{width:25px;height:25px}
+  .kids-card b.kids-card-title-long{font-size:13px}
+  .kids-card span.kids-card-sub{font-size:13px}
+  .kids-card span.kids-card-sub-long{font-size:11.5px}
   .kids-surahs{grid-template-columns:repeat(2,1fr)}
   .kids-stars .ks-row{max-width:100%;margin-inline-start:0}
   .cal-day{min-height:110px;border-radius:13px;padding:6px 1px 5px}
@@ -323,7 +328,8 @@ html[data-mode="light"] .cal-day.today .cd-g{color:#9a6414}
 .kids-moral-icon{display:inline-flex;flex:none}
 .kids-moral-icon svg{width:26px;height:26px;display:block}
 
-.kids-card-title{display:flex;align-items:center;justify-content:center;gap:8px}
+.kids-card-sub{white-space:nowrap;max-width:100%}
+.kids-card-title{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap;white-space:nowrap;max-width:100%}
 .kids-sec-icon{display:inline-flex;flex:none}
 .kids-sec-icon svg{width:34px;height:34px;display:block}
 .kids-sec-icon img{width:34px;height:34px;object-fit:contain;display:block}
