@@ -339,7 +339,7 @@ var cornerSvg =
     if(i === 0) card.id = "ramadanCard";
     card.innerHTML =
       '<span class="rc-photo" dir="ltr">' +
-        '<img src="' + o.img + '" alt="" draggable="false">' +
+         '<img src="' + ((window.OCCASION_DESIGNS || {})[o.kind] || o.img) + '" alt="" draggable="false">' +
         ["D","H","M","S"].map(function(k, j){
           return '<b class="rc-live" id="rc' + i + k + '" style="left:' +
             o.pos[j][0] + '%;top:' + o.pos[j][1] + '%;font-size:' + o.fs +
