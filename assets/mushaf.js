@@ -2854,13 +2854,18 @@ if(surahBrowser){
          playing at once on the website. His files are the only
          ones not on the fast mp3quran CDN — archive.org took
          1.3-3.2s before the first byte for all 13 surahs when
-         measured. On the website they now stream through the
-         site's own /api/masaad proxy (CDN-cached, range requests
-         forwarded), so playback starts from the site's domain
-         like every other reciter. In the app his surahs are
+         measured. On the website /api/masaad now redirects
+         straight to archive.org's storage host (streaming the
+         file through the function poisoned the CDN cache with a
+         128KB partial response — see api/masaad.js). In the app
+         his surahs are
          bundled on the device, so the direct link stays there
          only as the never-used fallback. */
-      if(!nativeRec()) return "/api/masaad?surah=" + n;
+      /* v=2: the old proxy URL was cached immutably in browsers
+         and on Vercel's CDN as a 128KB partial response (see
+         api/masaad.js), so a fresh URL is required to escape
+         that poisoned cache entry on Hamed's phone. */
+      if(!nativeRec()) return "/api/masaad?surah=" + n + "&v=2";
       return "https://archive.org/download/AbdulrahmanMassaad/" +
         ("00" + n).slice(-3) + ".mp3";
     }
@@ -3123,6 +3128,30 @@ if(surahBrowser){
       if(count > 0) m[id] = count; else delete m[id];
       localStorage.setItem("pv_in_site_reciters", JSON.stringify(m));
     }catch(e){}
+  }
+  /* One-time purge, 27 Dec: while /api/masaad streamed through
+     the function, its CDN cache served a 128KB partial response
+     for full requests (see api/masaad.js), so any Masaad surah
+     "downloaded" into the site in that window is a truncated
+     few-seconds copy counted as complete — and the resume logic
+     would skip it forever. Drop his stored copies once so the
+     next download fetches them whole. Other sheikhs were never
+     proxied and are untouched. */
+  function purgePoisonedMasaadCache(){
+    if(nativeRec() || !window.caches) return;
+    try{
+      if(localStorage.getItem("pv_masaad_cache_fix_v2")) return;
+      localStorage.setItem("pv_masaad_cache_fix_v2", "1");
+    }catch(e){ return; }
+    var r = (window.RECITERS || []).filter(function(x){
+      return x.id === "ar.abdulrahmanmossad"; })[0];
+    if(!r) return;
+    inSiteManifestSet(r.id, 0);
+    reciterDeleteAll(r).then(function(){
+      if(!listenView) return;
+      paintInSiteRow(listenView.querySelector(
+        '[data-reciter="' + r.id + '"]'), r, 0);
+    });
   }
   function inSiteNote(r){
     return r.partial
@@ -3995,6 +4024,7 @@ if(surahBrowser){
     });
   }
   function openListen(number){
+    purgePoisonedMasaadCache();
     detectWebCompress();
     ensureQuranData(function(ok){
       if(!ok) return;
@@ -4149,25 +4179,33 @@ if(surahBrowser){
           listenAudio.src = src;
           if(autoplay) listenAudio.play().catch(function(){});
         }
-        /* A sheikh downloaded into the site plays from the stored
-           copy at once, with no net; otherwise he streams as
-           before (Masaad through the site proxy). */
-        if(!nativeRec()){
+        /* Hamed, 27 Dec: «السور بتتأخر على ما تشتغل في
+           الموقع» (Al-Hijr by Masaad stuck at 0:00). Playback
+           used to wait for the in-site cache lookup — opening
+           Cache Storage and materialising the whole stored blob
+           — before the audio element even got a source, and the
+           play() call landed outside the tap that asked for it.
+           Now the streaming source is set and played in the same
+           moment as the tap; a stored copy, when the manifest
+           says one exists, only swaps in if it arrives before
+           the stream has actually got going (or the stream
+           failed, e.g. offline), so a downloaded sheikh still
+           plays from inside the site with no net. */
+        listenAudio._masaadFallback = false;
+        setSrc(surahSrc(r, surahN));
+        if(!nativeRec() && (inSiteManifest()[r.id] || 0) > 0){
           reciterCachedBlob(r, surahN).then(function(blob){
-            if(token !== loadToken) return;
-            if(listenObjectUrl){
-              URL.revokeObjectURL(listenObjectUrl);
-              listenObjectUrl = null;
-            }
-            if(blob){
-              listenObjectUrl = URL.createObjectURL(blob);
-              setSrc(listenObjectUrl);
-            } else {
-              setSrc(surahSrc(r, surahN));
-            }
+            if(token !== loadToken || !blob) return;
+            var streamFailed = !!listenAudio.error ||
+              listenAudio.networkState === 3; /* NETWORK_NO_SOURCE */
+            if(listenAudio.currentTime >= 0.5) return;
+            if(autoplay && listenAudio.paused && !streamFailed &&
+               listenAudio.readyState > 0) return; /* he paused it */
+            if(listenObjectUrl) URL.revokeObjectURL(listenObjectUrl);
+            listenObjectUrl = URL.createObjectURL(blob);
+            listenAudio.src = listenObjectUrl;
+            if(autoplay) listenAudio.play().catch(function(){});
           });
-        } else {
-          setSrc(surahSrc(r, surahN));
         }
       }
       /* Hamed: tapping a surah after choosing the reciter plays
@@ -4205,13 +4243,17 @@ if(surahBrowser){
           listenAudio.play().catch(function(){});
         } else listenAudio.pause();
       });
-      /* if Masaad's site proxy ever fails, fall back to
-         archive.org directly instead of silence */
+      /* if Masaad's redirect/storage host ever fails, fall back
+         to archive.org's own redirector instead of silence —
+         once only, so a dead source cannot loop */
       listenAudio.addEventListener("error", function(){
         if(nativeRec() || !listenReciter ||
            listenReciter.id !== "ar.abdulrahmanmossad") return;
+        if(listenAudio._masaadFallback) return;
         var src = listenAudio.currentSrc || listenAudio.src || "";
-        if(src.indexOf("/api/masaad") === -1) return;
+        if(src.indexOf("/api/masaad") === -1 &&
+           src.indexOf("archive.org") === -1) return;
+        listenAudio._masaadFallback = true;
         listenAudio.src = "https://archive.org/download/AbdulrahmanMassaad/" +
           ("00" + listenSurah.n).slice(-3) + ".mp3";
         listenAudio.play().catch(function(){});
@@ -4264,7 +4306,7 @@ if(surahBrowser){
             return x.id === "ar.abdulrahmanmossad"; })[0];
           if(!r0 || (r0.partial && r0.partial.indexOf(listenSurah.n) === -1)) return;
           try{
-            fetch("/api/masaad?surah=" + listenSurah.n,
+            fetch("/api/masaad?surah=" + listenSurah.n + "&v=2",
               {headers:{Range:"bytes=0-131071"}})
               .then(function(res){ if(res.body) return res.body.cancel(); })
               .catch(function(){});
@@ -4404,7 +4446,7 @@ if(surahBrowser){
     var n = +card.getAttribute("data-surah");
     if(listenReciter.partial && listenReciter.partial.indexOf(n) === -1) return;
     try{
-      fetch("/api/masaad?surah=" + n,
+      fetch("/api/masaad?surah=" + n + "&v=2",
         {headers:{Range:"bytes=0-131071"}})
         .then(function(res){ if(res.body) return res.body.cancel(); })
         .catch(function(){});
