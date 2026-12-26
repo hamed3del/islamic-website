@@ -880,7 +880,7 @@ function nasheedPaint(){
     var st = btn.querySelector(".kn-state");
     if(st) st.textContent = i === nasheedCurrent
       ? (kidsAudio && kidsAudio.paused ? "متوقفة مؤقتا" : "بتشتغل دلوقتي")
-      : (nasheedCached[i] ? "متخزنة على جهازك" : "");
+      : "";
   });
 }
 function kidsNasheed(){
