@@ -2291,8 +2291,9 @@ function drawShareImage(s, ayah){
       cv.width = W; cv.height = H;
       var ctx = cv.getContext("2d");
       /* Hamed's reference design: flat cream ground, an ornate
-         band across the top carrying the surah name, the basmala
-         under it, then the ayah large with its printed marker.
+         band across the top carrying the surah name, then the
+         ayah large with its printed marker (he asked on
+         2026-12-26 to remove the basmala line under the band).
          The surah name lives in the band only (he objected to it
          appearing twice); the bottom carries the ayah number. */
       ctx.fillStyle = "#f7ecd9"; ctx.fillRect(0, 0, W, H);
@@ -2322,14 +2323,6 @@ function drawShareImage(s, ayah){
         ctx.font = nameSize + "px 'AlQalam', Amiri, serif";
       }
       ctx.fillText(cleanSurahName(s.name), W / 2, bandY + bandH / 2 + nameSize * 0.38);
-      /* basmala under the band (not for At-Tawba; in the Douri
-         numbering Al-Fatiha 1 is «الحمد لله» so it shows there too) */
-      var showBasmala = s.n !== 9;
-      if(showBasmala){
-        ctx.fillStyle = "#a07a45";
-        ctx.font = "66px 'Amiri Quran', Amiri, serif";
-        ctx.fillText("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", W / 2, bandY + bandH + 118);
-      }
 
       var pieces = [];
       crops.forEach(function(c, i){
@@ -2356,7 +2349,7 @@ function drawShareImage(s, ayah){
            cream ground (multiply) so no crop edges show */
         var blockL = Math.min.apply(null, pieces.map(function(p){ return p.relX; }));
         var blockR = Math.max.apply(null, pieces.map(function(p){ return p.relX + p.relW; }));
-        var ayahTop = showBasmala ? 372 : 262;
+        var ayahTop = 262;
         var maxW = W - 180, maxH = H - ayahTop - 132, gap = 10;
         /* cap the upscale so short ayat stay sharp instead of
            blowing a small crop up into a pixelated giant */
@@ -2418,8 +2411,8 @@ function drawShareImage(s, ayah){
         });
         if(line) lines.push(line);
         var lh = size * 1.95;
-        var ty = (showBasmala ? 372 : 262) +
-          Math.max(60, (H - 132 - (showBasmala ? 372 : 262) - lines.length * lh) / 2) +
+        var ty = 262 +
+          Math.max(60, (H - 132 - 262 - lines.length * lh) / 2) +
           size * 0.35;
         lines.forEach(function(l){ ctx.fillText(l, W / 2, ty); ty += lh; });
       }
