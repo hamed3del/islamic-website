@@ -2076,3 +2076,40 @@ html body .hero-tools .icon-btn svg{
   border-radius:50%;border:1px solid var(--line);background:var(--card);
   color:var(--ink);font-size:16px;cursor:pointer;line-height:1;
 }
+
+/* Ruqyah section (Hamed, 26 Dec): reading + listening */
+.ruqyah-mode{margin:0 0 16px}
+.ruqyah-item .dua-title{padding-inline-end:0}
+.ruqyah-track{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:right;
+  padding:16px 18px;margin-bottom:12px;background:var(--card);
+  border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+  cursor:pointer;font-family:inherit;color:inherit;
+  -webkit-tap-highlight-color:transparent;transition:border-color .2s;
+}
+.ruqyah-track:hover{border-color:var(--gold2)}
+.ruqyah-track.playing{border-color:var(--gold2);background:var(--gold-soft)}
+.rt-play{
+  flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(160deg,var(--emerald2),var(--emerald));color:#f6dfae;
+}
+.rt-play svg{width:24px;height:24px}
+.rt-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rt-name{font-weight:900;font-size:17px}
+.rt-meta{color:var(--muted);font-size:14px}
+.rt-state{color:var(--gold);font-weight:900}
+.ruqyah-player{
+  position:sticky;bottom:14px;z-index:5;display:flex;align-items:center;gap:14px;
+  padding:14px 18px;margin-top:16px;background:var(--card);
+  border:1.5px solid var(--gold2);border-radius:24px;box-shadow:var(--shadow);
+}
+.ruqyah-player[hidden]{display:none}
+.ruqyah-player-main{flex:1;min-width:0}
+.ruqyah-now{font-weight:900;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ruqyah-player input[type="range"]{width:100%;accent-color:var(--gold2);cursor:pointer}
+.ruqyah-times{display:flex;justify-content:space-between;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+@media (max-width:640px){
+  .tabs-inner{gap:4px}
+  .tab{font-size:10.5px}
+  .ruqyah-player{gap:10px;padding:12px 14px}
+}

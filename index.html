@@ -29,7 +29,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226y" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226z" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -639,8 +639,8 @@ html[data-mode="dark"] .live-now-head h2{color:#f6dfae}
 @media (max-width:900px){.live-grid.three{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.live-grid,.live-grid.three{grid-template-columns:1fr}}
 
-/* ---------- Tabs: seven sections ---------- */
-.tabs-inner{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+/* ---------- Tabs: eight sections ---------- */
+.tabs-inner{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 @media (max-width:640px){
   .tabs-inner{gap:5px}
   .tab{flex-direction:column;gap:3px;font-size:11.5px;padding:7px 1px;min-height:60px;line-height:1.3}
@@ -1746,14 +1746,14 @@ html[data-theme] .qc-card.listen .qc-go{
     align-items:start;
   }
   .tasbeeh-card{position:sticky;top:92px}
-  #adhkarList,#hadithList{
+  #adhkarList,#hadithList,#ruqyahList{
     column-count:2;column-gap:12px;
   }
-  #adhkarList .dhikr-item,#hadithList .dhikr-item{
+  #adhkarList .dhikr-item,#hadithList .dhikr-item,#ruqyahList .dhikr-item{
     break-inside:avoid;-webkit-column-break-inside:avoid;
     margin:0 0 12px;
   }
-  #hadithList .loading{column-span:all}
+  #hadithList .loading,#ruqyahList .loading{column-span:all}
   .search-results{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
     gap:12px;align-items:start;
@@ -1765,7 +1765,7 @@ html[data-theme] .qc-card.listen .qc-go{
   }
 }
 @media (min-width:1280px){
-  #hadithList{column-count:3}
+  #hadithList,#ruqyahList{column-count:3}
 }
 </style>
 </head>
@@ -1930,6 +1930,10 @@ html[data-theme] .qc-card.listen .qc-go{
     <button class="tab" role="tab" id="tab-hadith" aria-selected="false" aria-controls="panel-hadith" data-panel="panel-hadith">
       <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="icScroll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6df"/><stop offset="1" stop-color="#f0d9a8"/></linearGradient></defs><path d="M13 5h24v34a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4Z" fill="url(#icScroll)" stroke="#c9a35c" stroke-width="1.4"/><path d="M13 5a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4Z" fill="#8a5a2b"/><path d="M13 5h24l-3 4H16Z" fill="#e8cf9e"/><g stroke="#9a7434" stroke-width="2.2" stroke-linecap="round"><path d="M21 15h11M21 20.5h11M21 26h7.5"/></g><circle cx="31.5" cy="34.5" r="4.6" fill="#c0392b"/><circle cx="31.5" cy="34.5" r="3.2" fill="none" stroke="#f2c14e" stroke-width="1.2"/><path d="M29.6 38.6 28.4 44l3.1-1.8 3.1 1.8-1.2-5.4Z" fill="#922b21"/></svg>
       أحاديث
+    </button>
+    <button class="tab" role="tab" id="tab-ruqyah" aria-selected="false" aria-controls="panel-ruqyah" data-panel="panel-ruqyah">
+      <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="icShield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fae8f"/><stop offset="1" stop-color="#0b5c4a"/></linearGradient><linearGradient id="icGold4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset="1" stop-color="#d9942c"/></linearGradient><radialGradient id="icHeart2" cx=".34" cy=".28" r="1"><stop offset="0" stop-color="#ffb3c2"/><stop offset=".55" stop-color="#e8436b"/><stop offset="1" stop-color="#b01e46"/></radialGradient></defs><path d="M24 3.5 40 9v13c0 10.5-6.8 18.4-16 22.5C14.8 40.4 8 32.5 8 22V9Z" fill="url(#icShield)"/><path d="M24 6.8 37 11.3V22c0 8.8-5.5 15.4-13 18.9C16.5 37.4 11 30.8 11 22V11.3Z" fill="none" stroke="url(#icGold4)" stroke-width="1.8"/><path d="M29.5 13.5a7.6 7.6 0 1 0 4.4 13.2 9.4 9.4 0 1 1-4.4-13.2Z" fill="url(#icGold4)"/><path d="M24 36.5s-7.5-4.9-7.5-10A4 4 0 0 1 24 24a4 4 0 0 1 7.5 2.5c0 5.1-7.5 10-7.5 10Z" fill="url(#icHeart2)"/><circle cx="15" cy="15" r="1.5" fill="#ffe3a1"/><circle cx="34.5" cy="31" r="1.3" fill="#ffe3a1"/></svg>
+      الرقية
     </button>
     <button class="tab" role="tab" id="tab-qibla" aria-selected="false" aria-controls="panel-qibla" data-panel="panel-qibla">
       <svg class="sec-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="icCompass" cx=".38" cy=".32" r=".95"><stop offset="0" stop-color="#fdf8ec"/><stop offset="1" stop-color="#e6d3a3"/></radialGradient><linearGradient id="icGold3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset="1" stop-color="#c47f1d"/></linearGradient></defs><circle cx="24" cy="24" r="20" fill="#123a5c"/><circle cx="24" cy="24" r="20" fill="none" stroke="url(#icGold3)" stroke-width="2.6"/><circle cx="24" cy="24" r="15.5" fill="url(#icCompass)"/><g fill="#123a5c"><circle cx="24" cy="11.5" r="1.5"/><circle cx="24" cy="36.5" r="1.5"/><circle cx="11.5" cy="24" r="1.5"/><circle cx="36.5" cy="24" r="1.5"/></g><path d="M31.5 16.5 26.8 26.8 16.5 31.5 21.2 21.2Z" fill="#c0392b"/><path d="M16.5 31.5 21.2 21.2l5.6 5.6Z" fill="#7f8c9b"/><circle cx="24" cy="24" r="3" fill="url(#icGold3)" stroke="#8a5410"/><rect x="20.6" y="4.6" width="6.8" height="4.6" rx="2" fill="#1c1c22"/><rect x="20.6" y="6.4" width="6.8" height="1.5" fill="#f4b942"/></svg>
@@ -2241,6 +2245,38 @@ html[data-theme] .qc-card.listen .qc-go{
   </div>
   <div class="chip-row hadith-cats" id="hadithCats" role="group" aria-label="تصنيفات الأحاديث"></div>
   <div id="hadithList"></div>
+</section>
+
+<!-- ================= Ruqyah ================= -->
+<section class="panel" id="panel-ruqyah" role="tabpanel" aria-labelledby="tab-ruqyah">
+  <h2 class="section-title">الرقية الشرعية</h2>
+  <p class="section-sub">آيات من القرآن الكريم وأدعية مأثورة صحيحة من السنة النبوية للرقية والشفاء بإذن الله، مع مصدر كل واحدة. اقرأها بنفسك أو اسمع الرقية بصوت قارئك المفضل.</p>
+  <div class="chip-row ruqyah-mode" id="ruqyahMode" role="group" aria-label="قراءة أو استماع">
+    <button class="chip" type="button" data-rmode="read" aria-pressed="true">قراءة</button>
+    <button class="chip" type="button" data-rmode="listen" aria-pressed="false">استماع</button>
+  </div>
+  <div id="ruqyahRead">
+    <div class="quran-tools">
+      <input type="search" id="ruqyahSearch" placeholder="ابحث في الرقية… مثال: الشفاء" aria-label="بحث في الرقية" />
+    </div>
+    <div class="chip-row hadith-cats" id="ruqyahCats" role="group" aria-label="تصنيفات الرقية"></div>
+    <div id="ruqyahList"></div>
+  </div>
+  <div id="ruqyahListen" hidden>
+    <div id="ruqyahTracks"></div>
+    <div class="ruqyah-player" id="ruqyahPlayer" hidden>
+      <button class="play-main" id="ruqyahPlayBtn" type="button" aria-label="تشغيل أو إيقاف الرقية">
+        <svg id="ruqyahPlayIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+      </button>
+      <div class="ruqyah-player-main">
+        <div class="ruqyah-now" id="ruqyahNow" aria-live="polite"></div>
+        <input type="range" id="ruqyahSeek" min="0" max="1000" value="0" aria-label="موضع التشغيل" />
+        <div class="ruqyah-times"><span id="ruqyahCur">٠:٠٠</span><span id="ruqyahDur">٠:٠٠</span></div>
+      </div>
+      <button class="btn repeat-btn" id="ruqyahRepeatBtn" type="button" aria-pressed="false">تكرار</button>
+    </div>
+    <audio id="ruqyahAudio" preload="none"></audio>
+  </div>
 </section>
 
 <!-- ================= Sadaqah jariyah ================= -->
@@ -2615,6 +2651,216 @@ document.querySelectorAll("[data-hsharh-close]").forEach(function(el){
 });
 var hadithSearchEl = $("hadithSearch");
 if(hadithSearchEl) hadithSearchEl.addEventListener("input", function(){ renderHadith(this.value); });
+
+/* ================= Ruqyah =================
+   Quran texts are taken verbatim (with diacritics) from the site's own
+   mushaf data; the duas are sahih, from Bukhari/Muslim and the Sunan,
+   each with its source. Audio: full ruqyah recitations streamed from
+   quran.tv/roqya as Hamed asked. */
+var RUQYAH = [{"t": "سورة الفاتحة", "c": "آيات من القرآن", "x": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ مَٰلِكِ يَوْمِ ٱلدِّينِ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", "s": "سورة الفاتحة — رقى بها الصحابي سيد القوم فشفاه الله، متفق عليه"}, {"t": "آية الكرسي", "c": "آيات من القرآن", "x": "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌۭ وَلَا نَوْمٌۭ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍۢ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ", "s": "سورة البقرة، الآية ٢٥٥ — أعظم آية في كتاب الله، رواه مسلم، وحفظ من الشيطان حتى يصبح، رواه البخاري"}, {"t": "خواتيم سورة البقرة", "c": "آيات من القرآن", "x": "ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيْهِ مِن رَّبِّهِۦ وَٱلْمُؤْمِنُونَ ۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيْنَ أَحَدٍۢ مِّن رُّسُلِهِۦ ۚ وَقَالُوا۟ سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ ٱلْمَصِيرُ لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًۭا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَٰفِرِينَ", "s": "سورة البقرة، الآيتان ٢٨٥ و٢٨٦ — من قرأهما في ليلة كفتاه، متفق عليه"}, {"t": "آيات إبطال السحر من سورة الأعراف", "c": "آيات من القرآن", "x": "۞ وَأَوْحَيْنَآ إِلَىٰ مُوسَىٰٓ أَنْ أَلْقِ عَصَاكَ ۖ فَإِذَا هِىَ تَلْقَفُ مَا يَأْفِكُونَ فَوَقَعَ ٱلْحَقُّ وَبَطَلَ مَا كَانُوا۟ يَعْمَلُونَ فَغُلِبُوا۟ هُنَالِكَ وَٱنقَلَبُوا۟ صَٰغِرِينَ وَأُلْقِىَ ٱلسَّحَرَةُ سَٰجِدِينَ قَالُوٓا۟ ءَامَنَّا بِرَبِّ ٱلْعَٰلَمِينَ رَبِّ مُوسَىٰ وَهَٰرُونَ", "s": "سورة الأعراف، الآيات ١١٧ إلى ١٢٢"}, {"t": "آيات إبطال السحر من سورة يونس", "c": "آيات من القرآن", "x": "فَلَمَّآ أَلْقَوْا۟ قَالَ مُوسَىٰ مَا جِئْتُم بِهِ ٱلسِّحْرُ ۖ إِنَّ ٱللَّهَ سَيُبْطِلُهُۥٓ ۖ إِنَّ ٱللَّهَ لَا يُصْلِحُ عَمَلَ ٱلْمُفْسِدِينَ وَيُحِقُّ ٱللَّهُ ٱلْحَقَّ بِكَلِمَٰتِهِۦ وَلَوْ كَرِهَ ٱلْمُجْرِمُونَ", "s": "سورة يونس، الآيتان ٨١ و٨٢"}, {"t": "آية إبطال السحر من سورة طه", "c": "آيات من القرآن", "x": "وَأَلْقِ مَا فِى يَمِينِكَ تَلْقَفْ مَا صَنَعُوٓا۟ ۖ إِنَّمَا صَنَعُوا۟ كَيْدُ سَٰحِرٍۢ ۖ وَلَا يُفْلِحُ ٱلسَّاحِرُ حَيْثُ أَتَىٰ", "s": "سورة طه، الآية ٦٩"}, {"t": "خواتيم سورة المؤمنون", "c": "آيات من القرآن", "x": "أَفَحَسِبْتُمْ أَنَّمَا خَلَقْنَٰكُمْ عَبَثًۭا وَأَنَّكُمْ إِلَيْنَا لَا تُرْجَعُونَ فَتَعَٰلَى ٱللَّهُ ٱلْمَلِكُ ٱلْحَقُّ ۖ لَآ إِلَٰهَ إِلَّا هُوَ رَبُّ ٱلْعَرْشِ ٱلْكَرِيمِ وَمَن يَدْعُ مَعَ ٱللَّهِ إِلَٰهًا ءَاخَرَ لَا بُرْهَٰنَ لَهُۥ بِهِۦ فَإِنَّمَا حِسَابُهُۥ عِندَ رَبِّهِۦٓ ۚ إِنَّهُۥ لَا يُفْلِحُ ٱلْكَٰفِرُونَ وَقُل رَّبِّ ٱغْفِرْ وَٱرْحَمْ وَأَنتَ خَيْرُ ٱلرَّٰحِمِينَ", "s": "سورة المؤمنون، الآيات ١١٥ إلى ١١٨"}, {"t": "أول سورة الصافات", "c": "آيات من القرآن", "x": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ وَٱلصَّٰٓفَّٰتِ صَفًّۭا فَٱلزَّٰجِرَٰتِ زَجْرًۭا فَٱلتَّٰلِيَٰتِ ذِكْرًا إِنَّ إِلَٰهَكُمْ لَوَٰحِدٌۭ رَّبُّ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ وَمَا بَيْنَهُمَا وَرَبُّ ٱلْمَشَٰرِقِ إِنَّا زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِزِينَةٍ ٱلْكَوَاكِبِ وَحِفْظًۭا مِّن كُلِّ شَيْطَٰنٍۢ مَّارِدٍۢ لَّا يَسَّمَّعُونَ إِلَى ٱلْمَلَإِ ٱلْأَعْلَىٰ وَيُقْذَفُونَ مِن كُلِّ جَانِبٍۢ دُحُورًۭا ۖ وَلَهُمْ عَذَابٌۭ وَاصِبٌ إِلَّا مَنْ خَطِفَ ٱلْخَطْفَةَ فَأَتْبَعَهُۥ شِهَابٌۭ ثَاقِبٌۭ", "s": "سورة الصافات، الآيات ١ إلى ١٠"}, {"t": "خواتيم سورة الحشر", "c": "آيات من القرآن", "x": "لَوْ أَنزَلْنَا هَٰذَا ٱلْقُرْءَانَ عَلَىٰ جَبَلٍۢ لَّرَأَيْتَهُۥ خَٰشِعًۭا مُّتَصَدِّعًۭا مِّنْ خَشْيَةِ ٱللَّهِ ۚ وَتِلْكَ ٱلْأَمْثَٰلُ نَضْرِبُهَا لِلنَّاسِ لَعَلَّهُمْ يَتَفَكَّرُونَ هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَٰهَ إِلَّا هُوَ ۖ عَٰلِمُ ٱلْغَيْبِ وَٱلشَّهَٰدَةِ ۖ هُوَ ٱلرَّحْمَٰنُ ٱلرَّحِيمُ هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَٰهَ إِلَّا هُوَ ٱلْمَلِكُ ٱلْقُدُّوسُ ٱلسَّلَٰمُ ٱلْمُؤْمِنُ ٱلْمُهَيْمِنُ ٱلْعَزِيزُ ٱلْجَبَّارُ ٱلْمُتَكَبِّرُ ۚ سُبْحَٰنَ ٱللَّهِ عَمَّا يُشْرِكُونَ هُوَ ٱللَّهُ ٱلْخَٰلِقُ ٱلْبَارِئُ ٱلْمُصَوِّرُ ۖ لَهُ ٱلْأَسْمَآءُ ٱلْحُسْنَىٰ ۚ يُسَبِّحُ لَهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۖ وَهُوَ ٱلْعَزِيزُ ٱلْحَكِيمُ", "s": "سورة الحشر، الآيات ٢١ إلى ٢٤"}, {"t": "سورة الكافرون", "c": "آيات من القرآن", "x": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ يَٰٓأَيُّهَا ٱلْكَٰفِرُونَ لَآ أَعْبُدُ مَا تَعْبُدُونَ وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ وَلَآ أَنَا۠ عَابِدٌۭ مَّا عَبَدتُّمْ وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ لَكُمْ دِينُكُمْ وَلِىَ دِينِ", "s": "سورة الكافرون"}, {"t": "سورة الإخلاص", "c": "آيات من القرآن", "x": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", "s": "سورة الإخلاص — تعدل ثلث القرآن، متفق عليه"}, {"t": "سورة الفلق", "c": "آيات من القرآن", "x": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ مِن شَرِّ مَا خَلَقَ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", "s": "سورة الفلق — من المعوذات التي كان النبي صلى الله عليه وسلم يتعوذ بها وينفث، متفق عليه"}, {"t": "سورة الناس", "c": "آيات من القرآن", "x": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ مَلِكِ ٱلنَّاسِ إِلَٰهِ ٱلنَّاسِ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", "s": "سورة الناس — من المعوذات التي كان النبي صلى الله عليه وسلم يتعوذ بها وينفث، متفق عليه"}, {"t": "دعاء الشفاء", "c": "أدعية من السنة", "x": "أذهب الباس رب الناس، اشف أنت الشافي، لا شفاء إلا شفاؤك، شفاء لا يغادر سقما", "s": "متفق عليه عن عائشة رضي الله عنها"}, {"t": "رقية جبريل عليه السلام", "c": "أدعية من السنة", "x": "بسم الله أرقيك، من كل شيء يؤذيك، من شر كل نفس أو عين حاسد، الله يشفيك، بسم الله أرقيك", "s": "رواه مسلم عن أبي سعيد الخدري رضي الله عنه"}, {"t": "رقية جبريل للنبي صلى الله عليه وسلم", "c": "أدعية من السنة", "x": "بسم الله يبريك، ومن كل داء يشفيك، ومن شر حاسد إذا حسد، وشر كل ذي عين", "s": "رواه مسلم عن عائشة رضي الله عنها"}, {"t": "التعوذ بكلمات الله التامات", "c": "أدعية من السنة", "x": "أعوذ بكلمات الله التامات من شر ما خلق", "s": "رواه مسلم عن خولة بنت حكيم رضي الله عنها"}, {"t": "تعويذ الحسن والحسين", "c": "أدعية من السنة", "x": "أعيذكما بكلمات الله التامة، من كل شيطان وهامة، ومن كل عين لامة", "s": "رواه البخاري عن ابن عباس رضي الله عنهما"}, {"t": "دعاء الحفظ من الضر", "c": "أدعية من السنة", "x": "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء، وهو السميع العليم", "s": "يقال ثلاث مرات صباحا ومساء، رواه أبو داود والترمذي عن عثمان بن عفان رضي الله عنه"}, {"t": "دعاء الشفاء للمريض", "c": "أدعية من السنة", "x": "أسأل الله العظيم، رب العرش العظيم، أن يشفيك", "s": "يقال سبع مرات، رواه أبو داود والترمذي عن ابن عباس رضي الله عنهما"}, {"t": "رقية موضع الألم", "c": "أدعية من السنة", "x": "ضع يدك على الذي تألم من جسدك، وقل: بسم الله، ثلاثا، وقل سبع مرات: أعوذ بالله وقدرته من شر ما أجد وأحاذر", "s": "رواه مسلم عن عثمان بن أبي العاص رضي الله عنه"}, {"t": "دعاء العافية", "c": "أدعية من السنة", "x": "اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت", "s": "رواه أبو داود عن أبي بكرة رضي الله عنه"}, {"t": "التعوذ من سيئ الأسقام", "c": "أدعية من السنة", "x": "اللهم إني أعوذ بك من البرص، والجنون، والجذام، ومن سيئ الأسقام", "s": "رواه أبو داود عن أنس بن مالك رضي الله عنه"}, {"t": "دعاء الكرب", "c": "أدعية من السنة", "x": "لا إله إلا الله العظيم الحليم، لا إله إلا الله رب العرش العظيم، لا إله إلا الله رب السماوات ورب الأرض ورب العرش الكريم", "s": "متفق عليه عن ابن عباس رضي الله عنهما"}, {"t": "دعاء تفريج الهم", "c": "أدعية من السنة", "x": "يا حي يا قيوم، برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين", "s": "رواه الحاكم عن أنس بن مالك رضي الله عنه وصححه"}, {"t": "حسبي الله", "c": "أدعية من السنة", "x": "حسبي الله لا إله إلا هو، عليه توكلت، وهو رب العرش العظيم", "s": "يقال سبع مرات صباحا ومساء، رواه أبو داود عن أبي الدرداء رضي الله عنه"}];
+var RUQYAH_CATS = ["الكل","المفضلة","آيات من القرآن","أدعية من السنة"];
+var ruqyahCat = "الكل";
+var ruqyahFavs = store("ruqyahFavs") || [];
+function ruqyahCard(r, i){
+  var isF = ruqyahFavs.indexOf(i) !== -1;
+  return '<article class="dhikr-item dua-item hadith-item ruqyah-item">' +
+    '<button class="dua-fav" type="button" data-rfav="' + i + '" aria-pressed="' + isF + '" ' +
+      'aria-label="' + (isF ? "إزالة من المفضلة" : "إضافة إلى المفضلة") + '">' + H_STAR + '</button>' +
+    '<button class="dua-fav hadith-share" type="button" data-rcopy="' + i + '" aria-label="نسخ">' + H_COPY + '</button>' +
+    '<span class="dua-title">' + esc(r.t) +
+      ' <span class="hadith-cat-tag">' + esc(r.c) + '</span></span>' +
+    '<span class="dhikr-text">' + esc(r.x) + '</span>' +
+    '<span class="dua-title" style="margin:10px 0 0">' + esc(r.s) + '</span>' +
+  '</article>';
+}
+function renderRuqyah(q){
+  var list = $("ruqyahList");
+  if(!list) return;
+  q = (q || "").trim();
+  function norm(x){ return String(x).replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[إأآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي"); }
+  var tokens = norm(q).split(/\s+/).filter(Boolean).map(function(w){
+    return w.replace(/^ال/, "");
+  });
+  var html = "", shown = 0;
+  RUQYAH.forEach(function(r, i){
+    if(ruqyahCat === "المفضلة" && ruqyahFavs.indexOf(i) === -1) return;
+    if(ruqyahCat !== "الكل" && ruqyahCat !== "المفضلة" && r.c !== ruqyahCat) return;
+    var hay = norm(r.t + " " + r.x + " " + r.s + " " + r.c);
+    if(tokens.length && !tokens.every(function(w){ return hay.indexOf(w) !== -1; })) return;
+    shown++;
+    html += ruqyahCard(r, i);
+  });
+  list.innerHTML = html || (ruqyahCat === "المفضلة" && !tokens.length
+    ? '<div class="loading">لسه ما فيش حاجة في المفضلة، دوس على النجمة جنب أي آية أو دعاء عشان يظهر هنا.</div>'
+    : '<div class="loading">لا يوجد ما يطابق بحثك.</div>');
+  list.querySelectorAll("[data-rfav]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = +btn.getAttribute("data-rfav"), at = ruqyahFavs.indexOf(i);
+      if(at === -1) ruqyahFavs.push(i); else ruqyahFavs.splice(at, 1);
+      store("ruqyahFavs", ruqyahFavs);
+      preservingScroll(function(){ renderRuqyah(($("ruqyahSearch") || {}).value || ""); });
+    });
+  });
+  list.querySelectorAll("[data-rcopy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var r = RUQYAH[+btn.getAttribute("data-rcopy")];
+      copyText(r.t + "\n" + r.x + "\n" + r.s +
+        "\nمن موقع متاب: https://mataab-official.vercel.app", function(ok){
+        hadithToast(ok ? "اتنسخت" : "ما قدرناش ننسخ، جرّب تاني");
+      });
+    });
+  });
+}
+(function(){
+  var catsEl = $("ruqyahCats");
+  if(catsEl){
+    catsEl.innerHTML = RUQYAH_CATS.map(function(c){
+      return '<button class="chip" type="button" data-rcat="' + c + '" aria-pressed="' +
+        (c === ruqyahCat) + '">' + (c === "المفضلة"
+          ? '<svg class="chip-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg>' : "") +
+        c + '</button>';
+    }).join("");
+    catsEl.querySelectorAll("[data-rcat]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        ruqyahCat = btn.getAttribute("data-rcat");
+        catsEl.querySelectorAll("[data-rcat]").forEach(function(x){
+          x.setAttribute("aria-pressed", x === btn ? "true" : "false");
+        });
+        renderRuqyah(($("ruqyahSearch") || {}).value || "");
+      });
+    });
+  }
+  var modeEl = $("ruqyahMode");
+  if(modeEl){
+    modeEl.querySelectorAll("[data-rmode]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var listen = btn.getAttribute("data-rmode") === "listen";
+        modeEl.querySelectorAll("[data-rmode]").forEach(function(x){
+          x.setAttribute("aria-pressed", x === btn ? "true" : "false");
+        });
+        $("ruqyahRead").hidden = listen;
+        $("ruqyahListen").hidden = !listen;
+      });
+    });
+  }
+})();
+renderRuqyah("");
+var ruqyahSearchEl = $("ruqyahSearch");
+if(ruqyahSearchEl) ruqyahSearchEl.addEventListener("input", function(){ renderRuqyah(this.value); });
+
+/* Ruqyah listening: full recitations, play/pause, seek, repeat */
+var RUQYAH_TRACKS = [
+  {name:"مشاري راشد العفاسي", file:"005.mp3"},
+  {name:"ماهر المعيقلي", file:"010.mp3"},
+  {name:"ياسر الدوسري", file:"001.mp3"},
+  {name:"ناصر القطامي", file:"008.mp3"},
+  {name:"فارس عباد", file:"009.mp3"},
+  {name:"سعد الغامدي", file:"004.mp3"},
+  {name:"أحمد بن علي العجمي", file:"002.mp3"},
+  {name:"إدريس أبكر", file:"011.mp3"},
+  {name:"خالد القحطاني", file:"003.mp3"},
+  {name:"ياسر سلامة", file:"007.mp3"}
+];
+var ruqyahCurrent = -1, ruqyahRepeat = false;
+function ruqyahFmt(sec){
+  if(!isFinite(sec) || sec < 0) sec = 0;
+  var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return arNum(m) + ":" + arNum(pad2(s));
+}
+function ruqyahReflect(){
+  var audio = $("ruqyahAudio"), icon = $("ruqyahPlayIcon");
+  if(!audio || !icon) return;
+  icon.innerHTML = (!audio.paused && !audio.ended)
+    ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'
+    : '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>';
+  document.querySelectorAll("[data-rtrack]").forEach(function(btn){
+    var on = +btn.getAttribute("data-rtrack") === ruqyahCurrent;
+    btn.classList.toggle("playing", on && !audio.paused);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    var st = btn.querySelector(".rt-state");
+    if(st) st.textContent = on ? (audio.paused ? "متوقفة مؤقتا" : "بتشتغل دلوقتي") : "";
+  });
+}
+function playRuqyahTrack(i){
+  var audio = $("ruqyahAudio");
+  if(!audio) return;
+  if(i === ruqyahCurrent && audio.src){
+    if(audio.paused) audio.play().catch(function(){});
+    else audio.pause();
+    ruqyahReflect();
+    return;
+  }
+  ruqyahCurrent = i;
+  audio.src = "https://quran.tv/mp3/roqya/files/" +
+    RUQYAH_TRACKS[i].file;
+  $("ruqyahPlayer").hidden = false;
+  $("ruqyahNow").textContent = "الرقية الشرعية بصوت " + RUQYAH_TRACKS[i].name;
+  $("ruqyahSeek").value = 0;
+  $("ruqyahCur").textContent = ruqyahFmt(0);
+  $("ruqyahDur").textContent = ruqyahFmt(0);
+  audio.play().catch(function(){
+    hadithToast("ما قدرناش نشغل الصوت، اتأكد من النت وجرّب تاني");
+  });
+  ruqyahReflect();
+}
+(function(){
+  var box = $("ruqyahTracks"), audio = $("ruqyahAudio");
+  if(!box || !audio) return;
+  box.innerHTML = RUQYAH_TRACKS.map(function(t, i){
+    return '<button class="ruqyah-track" type="button" data-rtrack="' + i +
+      '" aria-pressed="false" aria-label="استماع الرقية بصوت ' + esc(t.name) + '">' +
+      '<span class="rt-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>' +
+      '<span class="rt-main"><span class="rt-name">الرقية الشرعية — ' + esc(t.name) + '</span>' +
+      '<span class="rt-meta">الرقية الشرعية كاملة <span class="rt-state"></span></span></span>' +
+    '</button>';
+  }).join("");
+  box.querySelectorAll("[data-rtrack]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      playRuqyahTrack(+btn.getAttribute("data-rtrack"));
+    });
+  });
+  $("ruqyahPlayBtn").addEventListener("click", function(){
+    if(ruqyahCurrent < 0){ playRuqyahTrack(0); return; }
+    if(audio.paused) audio.play().catch(function(){}); else audio.pause();
+  });
+  $("ruqyahRepeatBtn").addEventListener("click", function(){
+    ruqyahRepeat = !ruqyahRepeat;
+    audio.loop = ruqyahRepeat;
+    this.setAttribute("aria-pressed", ruqyahRepeat ? "true" : "false");
+  });
+  var seek = $("ruqyahSeek"), seeking = false;
+  seek.addEventListener("input", function(){
+    seeking = true;
+    if(isFinite(audio.duration) && audio.duration > 0){
+      $("ruqyahCur").textContent = ruqyahFmt(audio.duration * seek.value / 1000);
+    }
+  });
+  seek.addEventListener("change", function(){
+    if(isFinite(audio.duration) && audio.duration > 0){
+      audio.currentTime = audio.duration * seek.value / 1000;
+    }
+    seeking = false;
+  });
+  audio.addEventListener("timeupdate", function(){
+    if(!seeking && isFinite(audio.duration) && audio.duration > 0){
+      seek.value = Math.round(audio.currentTime / audio.duration * 1000);
+    }
+    $("ruqyahCur").textContent = ruqyahFmt(audio.currentTime);
+  });
+  audio.addEventListener("loadedmetadata", function(){
+    $("ruqyahDur").textContent = ruqyahFmt(audio.duration);
+  });
+  ["play","pause","ended"].forEach(function(ev){
+    audio.addEventListener(ev, ruqyahReflect);
+  });
+  audio.addEventListener("error", function(){
+    if(ruqyahCurrent >= 0)
+      hadithToast("ما قدرناش نشغل الصوت، اتأكد من النت وجرّب تاني");
+    ruqyahReflect();
+  });
+})();
+
 
 
 /* ================= Scroll discipline =================
@@ -4575,6 +4821,7 @@ var FOOTER_NOTES = {
   "panel-qibla": "اتجاه القبلة محسوب من مدينتك، وعاير بوصلة هاتفك بعيدا عن المعادن لاتجاه أدق. تقبل الله منا ومنكم صالح الأعمال.",
   "panel-khatma": "خطة ختمة على قد وقتك، ورد يومي ثابت يقربك من كتاب الله. تقبل الله منا ومنكم صالح الأعمال.",
   "panel-hadith": "أحاديث صحيحة من هدي النبي صلى الله عليه وسلم، انشرها تؤجر بإذن الله. تقبل الله منا ومنكم صالح الأعمال.",
+  "panel-ruqyah": "رقية شرعية من القرآن والسنة، اقرأها واسمعها بيقين أن الشفاء بيد الله وحده. تقبل الله منا ومنكم صالح الأعمال.",
   "panel-sadaqah": "صدقة جارية عنك أو عن من تحب، يصله أجرها كلما انتفع أحد بالموقع بإذن الله. تقبل الله منا ومنكم صالح الأعمال."
 };
 function syncFooterNote(panelId){
