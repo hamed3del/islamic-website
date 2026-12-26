@@ -3029,15 +3029,18 @@ if(surahBrowser){
     return a;
   }
   /* ---------- website: download the whole Quran in a reciter's voice ----------
-     Hamed asked for the download mark beside every reciter on the
-     website too, with a stop button and a moving progress bar like
-     the beta. Browsers cannot compress/store like the app, so:
-     - Chrome/Edge (desktop): stream all 114 mp3s into ONE .zip file
-       the user picks (File System Access), written chunk by chunk —
-       memory stays flat even for a 2.5GB reciter.
-     - Other browsers: download the 114 mp3 files one after another.
-     Either way the page must stay open until it finishes; the stop
-     button aborts at once. One download at a time. */
+     Hamed, 26 Dec: on the website (mobile AND computer) the sheikh
+     download is ONE compressed .zip file that downloads to the
+     phone/computer — unlike the app, which stores MP3 files inside
+     itself. So every browser now gets a single .zip:
+     - Chrome/Edge desktop: File System Access, streamed chunk by
+       chunk to the file the user picks.
+     - Other browsers (mobile included): streamed into the origin
+       private file system when available, then handed to the
+       browser as one .zip download; otherwise the zip parts are
+       held as Blobs and saved as one .zip at the end.
+     The page must stay open until it finishes; the stop button
+     aborts at once. One download at a time. */
   var webDlActive = null;
   var CRC_TABLES = null;
   function crc32Update(crc, chunk){
@@ -3509,7 +3512,7 @@ if(surahBrowser){
     var total = RECITER_BYTES[r.id] || 0;
     var tracks = r.partial || null;
     var trackCount = tracks ? tracks.length : 114;
-    var zipMode = typeof window.showSaveFilePicker === "function";
+    var zipMode = true; /* always one compressed .zip file */
     var msg = (tracks
         ? "تحميل السور الكاملة المتاحة بصوت " + r.name + " (" + arN(trackCount) + " سورة بس، مصحفه مش كامل) — "
         : "تحميل القرآن كله (١١٤ سورة) بصوت " + r.name + " — ") +
@@ -3519,9 +3522,7 @@ if(surahBrowser){
         : mode === "none" && r.id !== "ar.abdulbasitmurattal"
           ? "متصفحك مش بيدعم ضغط الصوت، فهينزل بالحجم الأصلي الكبير.\n"
           : "") +
-      (zipMode
-        ? "هينزل في ملف مضغوط واحد تختار مكانه.\n"
-        : "هينزل " + arN(trackCount) + " ملف صوت، كذا سورة مع بعض عشان يخلص بسرعة، والمتصفح ممكن يطلب منك السماح بالتحميلات المتعددة.\n") +
+      "هينزل في ملف مضغوط واحد على موبايلك أو كمبيوترك.\n" +
       "خلي الصفحة دي مفتوحة لحد ما يخلص، وتقدر توقفه في أي وقت من زرار الإيقاف.\n\nنبدأ التحميل؟";
     if(!window.confirm(msg)) return;
     var active = {reciter:r, tracks:tracks, controller:new AbortController(), surah:0,
@@ -3623,20 +3624,84 @@ if(surahBrowser){
         if(failed) throw failed;
       });
     }
-    var run;
-    if(zipMode){
-      run = window.showSaveFilePicker({
-        suggestedName: (tracks ? "سور " : "القرآن كامل - ") + r.name + ".zip",
-        types: [{description:"ملف مضغوط", accept:{"application/zip":[".zip"]}}]
-      }).then(function(handle){ return handle.createWritable(); })
-      .then(function(writer){
+    function saveZipBlob(blob, fileName){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 120000);
+    }
+    /* One .zip sink for every browser: picked file (desktop
+       Chrome/Edge), else OPFS streamed to disk then one download,
+       else Blob parts saved as one .zip. */
+    function zipSink(fileName){
+      if(typeof window.showSaveFilePicker === "function"){
+        return window.showSaveFilePicker({
+          suggestedName: fileName,
+          types: [{description:"ملف مضغوط", accept:{"application/zip":[".zip"]}}]
+        }).then(function(handle){ return handle.createWritable(); })
+        .then(function(writer){
+          return {
+            write: function(chunk){ return writer.write(chunk); },
+            close: function(){ return writer.close(); },
+            abort: function(){ return writer.abort().catch(function(){}); }
+          };
+        });
+      }
+      if(navigator.storage && navigator.storage.getDirectory){
+        return navigator.storage.getDirectory().then(function(root){
+          var tmpName = "mataab-sheikh-download.zip";
+          return root.removeEntry(tmpName).catch(function(){})
+          .then(function(){ return root.getFileHandle(tmpName, {create:true}); })
+          .then(function(handle){
+            if(!handle.createWritable) throw new Error("no opfs writable");
+            return handle.createWritable().then(function(writer){
+              return {
+                write: function(chunk){ return writer.write(chunk); },
+                close: function(){
+                  return writer.close()
+                  .then(function(){ return handle.getFile(); })
+                  .then(function(file){
+                    saveZipBlob(file, fileName);
+                    setTimeout(function(){
+                      root.removeEntry(tmpName).catch(function(){});
+                    }, 120000);
+                  });
+                },
+                abort: function(){
+                  return writer.abort().catch(function(){})
+                  .then(function(){ return root.removeEntry(tmpName).catch(function(){}); });
+                }
+              };
+            });
+          });
+        }).catch(function(){ return memoryZipSink(fileName); });
+      }
+      return Promise.resolve(memoryZipSink(fileName));
+    }
+    function memoryZipSink(fileName){
+      var parts = [];
+      return {
+        write: function(chunk){ parts.push(chunk); return Promise.resolve(); },
+        close: function(){
+          saveZipBlob(new Blob(parts, {type:"application/zip"}), fileName);
+          parts = [];
+          return Promise.resolve();
+        },
+        abort: function(){ parts = []; return Promise.resolve(); }
+      };
+    }
+    var run = zipSink((tracks ? "سور " : "القرآن كامل - ") + r.name + ".zip")
+      .then(function(sink){
         var written = 0, central = [], enc = new TextEncoder();
         var now = new Date();
         var dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
         var dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
         function write(chunk){
           written += chunk.length || chunk.byteLength || 0;
-          return writer.write(chunk);
+          return sink.write(chunk);
         }
         /* finished surahs wait here and are written in order */
         var ready = {}, writeIdx = 0, writeChain = Promise.resolve();
@@ -3703,28 +3768,11 @@ if(surahBrowser){
             ev.setUint32(16, cdStart, true);
             return write(new Uint8Array(eb));
           });
-        }).then(function(){ return writer.close(); })
+        }).then(function(){ return sink.close(); })
         .catch(function(err){
-          return writer.abort().catch(function(){}).then(function(){ throw err; });
+          return sink.abort().catch(function(){}).then(function(){ throw err; });
         });
       });
-    } else {
-      var clickChain = Promise.resolve();
-      run = runParallel(function(item){
-        /* queue the file save without blocking the download
-           workers, or the saves would throttle the parallelism */
-        clickChain = clickChain.then(function(){
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(item.blob);
-          a.download = surahFileName(item.n, ext);
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
-          return sleepMs(250);
-        });
-      }).then(function(){ return clickChain; });
-    }
     run.then(function(){
       active.pct = 100; webDlPaint(active);
       webDlFinish(active, true, false);
