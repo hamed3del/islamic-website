@@ -1430,7 +1430,7 @@ body.pv-mushaf-full .mushaf-view.show{left:0;right:0;width:100%;margin:0}
    dua/greeting under flourishes, dots below. Built in code so the
    countdown/dates stay live; during/after behaviour, swipe, mouse
    drag, dots and loop are unchanged. ===== */
-body .occasion-wrap{max-width:600px}
+body .occasion-wrap{max-width:520px;width:96%}
 body .occasion-wrap .ramadan-card,
 body .occasion-wrap .ramadan-card.rc-fitr,
 body .occasion-wrap .ramadan-card.rc-adha{
@@ -1558,7 +1558,7 @@ body .occasion-wrap .occasion-dot.active{background:#f0c264!important}
 
 /* Desktop: the designs are wide cards — use the width, bigger type */
 @media (min-width:701px){
-  body .occasion-wrap{max-width:min(780px,94vw)}
+  body .occasion-wrap{max-width:min(640px,94vw)}
   body .occasion-wrap .ramadan-card{padding:24px 38px 20px;border-radius:26px}
   body .occasion-wrap .ramadan-card .rc-frame{inset:9px;border-radius:19px}
   body .occasion-wrap .ramadan-card .rc-corner{width:68px;height:68px}
@@ -1839,3 +1839,24 @@ html[data-theme] body .occasion-wrap .ramadan-card .rc-dua::after{
   text-shadow:0 0 .35em rgba(255,214,140,.95),0 0 .8em rgba(255,196,96,.65),
     0 0 1.6em rgba(255,180,70,.45);
 }
+
+/* Partial reciter (e.g. Abdul Rahman Mossad, 13 surahs): picker above
+   the listen-mode surah list, availability badges on the cards. */
+.listen-reciter-bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;
+}
+.listen-reciter-bar label{font-weight:900;color:var(--ink)}
+.listen-reciter-bar select{max-width:100%;min-height:44px}
+.listen-reciter-bar .lrb-note{font-weight:800;color:var(--muted);font-size:13.5px}
+.surah-card{position:relative}
+.surah-card .avail-badge{
+  position:absolute;inset-inline-end:10px;bottom:8px;
+  font-size:11.5px;font-weight:900;line-height:1.5;padding:1px 9px;
+  border-radius:99px;background:#5c8a4c;color:#f2fbf2;white-space:nowrap;
+}
+.surah-card .avail-badge.no{background:transparent;color:var(--muted);
+  border:1px solid var(--line)}
+.surah-card.surah-avail,.surah-card.surah-unavail{padding-bottom:36px}
+.surah-card.surah-avail{border-color:#5c8a4c}
+.surah-card.surah-unavail{opacity:.45}
+.surah-card.surah-unavail:hover{transform:none;border-color:var(--line)}

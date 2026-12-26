@@ -231,18 +231,18 @@ var cornerSvg =
   }
   var OCCASIONS = [
     {kind:"ramadan", cls:"rc-ramadan", name:"رمضان",
-     img:"assets/occasion-ramadan.jpg", fs:6.4,
-     pos:[[15.85,69.1],[38.51,69.1],[61.29,69.1],[84.06,69.1]],
+     img:"assets/occasion-ramadan.jpg", fs:6.67,
+     pos:[[14.29,69.01],[38.02,69.01],[61.74,69.01],[85.42,69.01]],
      dua:"اللهم بلغنا رمضان", duaDuring:"تقبل الله صيامكم وقيامكم",
      left:lanternSvg, right:lanternSvg, mid:crescentSvg},
     {kind:"fitr", cls:"rc-fitr", name:"عيد الفطر",
-     img:"assets/occasion-fitr.jpg", fs:6.1,
-     pos:[[14.2,67.15],[37.98,67.15],[61.83,67.15],[85.67,67.15]],
+     img:"assets/occasion-fitr.jpg", fs:6.26,
+     pos:[[13.28,67.04],[37.67,67.04],[62.05,67.04],[86.53,67.04]],
      dua:"عيد فطر مبارك، تقبل الله منا ومنكم صالح الأعمال", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:balloonSvg("#e8a07a"), right:balloonSvg("#1f9d74"), mid:crescentSvg},
     {kind:"adha", cls:"rc-adha", name:"عيد الأضحى",
-     img:"assets/occasion-adha.jpg", fs:6.1,
-     pos:[[14.27,70.07],[38.1,70.07],[61.87,70.07],[85.76,70.07]],
+     img:"assets/occasion-adha.jpg", fs:6.26,
+     pos:[[13.28,71.46],[37.73,71.46],[62.18,71.46],[86.67,71.46]],
      dua:"عيد أضحى مبارك، تقبل الله منا ومنكم", duaDuring:"تقبل الله منا ومنكم صالح الأعمال",
      left:sheepSvg, right:sheepSvg, mid:kaabaSvg}
   ];
@@ -2508,6 +2508,93 @@ if(surahBrowser){
   listenView.className = "listen-view"; listenView.id = "listenView";
   $("panel-quran").appendChild(listenView);
 
+  /* Hamed, 2026-12-26: «نظهر السور المتاحة لعبد الرحمن مسعد إزاي؟»
+     A partial reciter's available surahs must be visible in the surah
+     list itself, not only after opening a surah. In listen mode a
+     reciter picker sits above the list; picking a partial reciter
+     badges his surahs «متاحة بصوته», fades the rest «غير متاحة
+     بصوته», and offers «المتاحة بس» to show only his. Same logic
+     for any future partial reciter (r.partial). */
+  var availOnly = false, availPainting = false;
+  var listenBar = document.createElement("div");
+  listenBar.className = "listen-reciter-bar"; listenBar.id = "listenReciterBar";
+  listenBar.style.display = "none";
+  listenBar.innerHTML =
+    '<label for="listenReciterSelect">القارئ:</label>' +
+    '<select id="listenReciterSelect" aria-label="اختر القارئ"></select>' +
+    '<button class="chip" type="button" id="availOnlyBtn" aria-pressed="false" style="display:none">المتاحة بس</button>' +
+    '<span class="lrb-note" id="listenReciterNote"></span>';
+  var qTools = surahBrowser.querySelector(".quran-tools");
+  if(qTools) qTools.after(listenBar); else surahBrowser.appendChild(listenBar);
+  var listenSelect = listenBar.querySelector("#listenReciterSelect");
+  (window.RECITERS || []).forEach(function(r){
+    var o = document.createElement("option");
+    o.value = r.id;
+    o.textContent = r.name + (r.partial ? " (" + arN(r.partial.length) + " سورة بس)" : "");
+    listenSelect.appendChild(o);
+  });
+  function paintSurahAvailability(){
+    if(availPainting) return;
+    availPainting = true;
+    try{
+      var r = listenReciter;
+      var partial = (quranMode === "listen" && r && r.partial) ? r.partial : null;
+      listenBar.style.display = quranMode === "listen" ? "" : "none";
+      var btn = $("availOnlyBtn"), note = $("listenReciterNote");
+      if(btn){
+        btn.style.display = partial ? "" : "none";
+        btn.setAttribute("aria-pressed", availOnly && partial ? "true" : "false");
+        btn.textContent = partial
+          ? "المتاحة بس (" + arN(partial.length) + ")" : "المتاحة بس";
+      }
+      if(note) note.textContent = partial
+        ? "متاح له " + arN(partial.length) + " سورة كاملة بس — المعلّمة «متاحة بصوته»"
+        : "";
+      if(listenSelect && r && listenSelect.value !== r.id) listenSelect.value = r.id;
+      document.querySelectorAll("#surahArea .surah-card").forEach(function(card){
+        var badge = card.querySelector(".avail-badge");
+        if(!partial){
+          card.classList.remove("surah-avail", "surah-unavail");
+          card.style.display = "";
+          if(badge) badge.remove();
+          return;
+        }
+        var avail = partial.indexOf(+card.getAttribute("data-surah")) !== -1;
+        card.classList.toggle("surah-avail", avail);
+        card.classList.toggle("surah-unavail", !avail);
+        card.style.display = (availOnly && !avail) ? "none" : "";
+        if(!badge){
+          badge = document.createElement("span");
+          badge.className = "avail-badge";
+          card.appendChild(badge);
+        }
+        badge.textContent = avail ? "متاحة بصوته" : "غير متاحة بصوته";
+        badge.classList.toggle("no", !avail);
+      });
+    } finally { availPainting = false; }
+  }
+  listenSelect.addEventListener("change", function(){
+    var r = (window.RECITERS || []).filter(function(x){
+      return x.id === listenSelect.value; })[0];
+    if(r) listenReciter = r;
+    availOnly = false;
+    paintSurahAvailability();
+  });
+  $("availOnlyBtn").addEventListener("click", function(){
+    availOnly = !availOnly;
+    paintSurahAvailability();
+  });
+  ["qcRead", "qcListen", "qmRead", "qmListen"].forEach(function(id){
+    var el = $(id);
+    if(el) el.addEventListener("click", function(){
+      setTimeout(paintSurahAvailability, 0);
+    });
+  });
+  /* the grid is rebuilt by the surah search — repaint badges on it */
+  new MutationObserver(function(){
+    if(!availPainting) paintSurahAvailability();
+  }).observe($("surahArea"), {childList:true});
+
   function fmtTime(sec){
     if(!isFinite(sec) || sec < 0) sec = 0;
     var m = Math.floor(sec / 60), ss = Math.floor(sec % 60);
@@ -3456,6 +3543,7 @@ if(surahBrowser){
       }
       function loadReciter(r, autoplay){
         listenReciter = r;
+        paintSurahAvailability();
         $("plReciter").textContent = "بصوت " + r.name;
         paintListenHead();
         listenAudio._title = cleanSurahName(listenSurah.name);
@@ -3660,7 +3748,15 @@ if(surahBrowser){
     var card = e.target.closest(".surah-card");
     if(!card) return;
     e.stopPropagation(); e.preventDefault();
-    openListen(+card.getAttribute("data-surah"));
+    var n = +card.getAttribute("data-surah");
+    if(listenReciter && listenReciter.partial &&
+       listenReciter.partial.indexOf(n) === -1){
+      showToast("السورة دي مش متاحة بصوت " + listenReciter.name +
+        " — دوس «المتاحة بس» عشان تشوف الـ" +
+        arN(listenReciter.partial.length) + " سورة المتاحين بصوته");
+      return;
+    }
+    openListen(n);
   }, true);
 }
 })();
