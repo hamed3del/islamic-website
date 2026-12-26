@@ -806,6 +806,62 @@ var KIDS_NASHEED = [
    url:"https://archive.org/download/Anachid-Afasy-Up-By-mUSLEm/ElaSalatyChildren-.mp3"}
 ];
 var nasheedCurrent = -1;
+/* الأناشيد بتتخزن على الجهاز أول ما الموقع يفتح (حامد، ٢٦ ديسمبر)
+   عشان تتسمع على طول حتى لو النت مقفول. */
+var NASHEED_CACHE = "mataab-nasheed-v1";
+var nasheedCached = {};
+var nasheedBlobUrl = null;
+function nasheedStore(i){
+  if(!("caches" in window)) return Promise.resolve(false);
+  var url = KIDS_NASHEED[i].url;
+  return caches.open(NASHEED_CACHE).then(function(cache){
+    return cache.match(url).then(function(hit){
+      if(hit){ nasheedCached[i] = true; nasheedPaint(); return true; }
+      return fetch(url).then(function(res){
+        if(!res.ok) return false;
+        return cache.put(url, res).then(function(){
+          nasheedCached[i] = true; nasheedPaint(); return true;
+        });
+      });
+    });
+  }).catch(function(){ return false; });
+}
+function nasheedCacheAll(){
+  if(!("caches" in window)) return;
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  var i = 0;
+  (function next(){
+    if(i >= KIDS_NASHEED.length) return;
+    nasheedStore(i++).then(next, next);
+  })();
+}
+function nasheedPlay(i, btn){
+  var url = KIDS_NASHEED[i].url;
+  function start(src){
+    if(nasheedCurrent !== i) return;
+    kidsAudio.src = src;
+    kidsAudio.play().catch(function(){
+      var st = btn.querySelector(".kn-state");
+      if(st) st.textContent = "ما قدرناش نشغلها، اتأكد من النت وجرّب تاني";
+    });
+    nasheedPaint();
+  }
+  if("caches" in window){
+    caches.open(NASHEED_CACHE).then(function(cache){
+      return cache.match(url);
+    }).then(function(hit){
+      if(hit) return hit.blob();
+      nasheedStore(i);
+      return null;
+    }).then(function(blob){
+      if(blob){
+        if(nasheedBlobUrl) URL.revokeObjectURL(nasheedBlobUrl);
+        nasheedBlobUrl = URL.createObjectURL(blob);
+        start(nasheedBlobUrl);
+      }else start(url);
+    }).catch(function(){ start(url); });
+  }else start(url);
+}
 function nasheedFmt(sec){
   if(!isFinite(sec) || sec < 0) sec = 0;
   var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
@@ -823,7 +879,8 @@ function nasheedPaint(){
       : '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>';
     var st = btn.querySelector(".kn-state");
     if(st) st.textContent = i === nasheedCurrent
-      ? (kidsAudio && kidsAudio.paused ? "متوقفة مؤقتا" : "بتشتغل دلوقتي") : "";
+      ? (kidsAudio && kidsAudio.paused ? "متوقفة مؤقتا" : "بتشتغل دلوقتي")
+      : (nasheedCached[i] ? "متخزنة على جهازك" : "");
   });
 }
 function kidsNasheed(){
@@ -831,7 +888,7 @@ function kidsNasheed(){
   nasheedCurrent = -1;
   var html = kidsBack("لأطفال متاب") +
     '<h3 class="kids-h">أناشيد أطفال إسلامية</h3>' +
-    '<p class="kids-new-sub">أناشيد جميلة من غير موسيقى، دوس على الأنشودة عشان تسمعها، ودوس تاني عشان توقفها.</p>' +
+    '<p class="kids-new-sub">أناشيد جميلة من غير موسيقى، دوس على الأنشودة عشان تسمعها، ودوس تاني عشان توقفها. الأناشيد بتتخزن على جهازك أول ما الموقع يفتح عشان تتسمع من غير نت.</p>' +
     '<div class="kids-nasheed-list">';
   KIDS_NASHEED.forEach(function(t, i){
     html += '<button class="kids-nasheed" type="button" data-nasheed="' + i +
@@ -845,6 +902,7 @@ function kidsNasheed(){
   html += '</div>';
   kidsView.innerHTML = html;
   bindBack(kidsHome);
+  nasheedPaint();
   kidsView.querySelectorAll("[data-nasheed]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var i = +btn.getAttribute("data-nasheed");
@@ -857,12 +915,7 @@ function kidsNasheed(){
       }
       nasheedCurrent = i;
       repeatLeft = 0;
-      kidsAudio.src = KIDS_NASHEED[i].url;
-      kidsAudio.play().catch(function(){
-        var st = btn.querySelector(".kn-state");
-        if(st) st.textContent = "ما قدرناش نشغلها، اتأكد من النت وجرّب تاني";
-      });
-      nasheedPaint();
+      nasheedPlay(i, btn);
     });
   });
 }
@@ -1534,4 +1587,6 @@ if(convGBtn) convGBtn.addEventListener("click", function(){
     $id("convGYear").value = today.getFullYear();
   }
 })();
+/* خزّن الأناشيد على الجهاز من أول ما الموقع يفتح */
+setTimeout(nasheedCacheAll, 1200);
 })();
