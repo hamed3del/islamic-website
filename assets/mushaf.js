@@ -407,6 +407,14 @@ var cornerSvg =
             '" style="left:' + p.left + '%;top:' + p.top + '%;width:' + p.width +
             '%;transform-origin:' + p.origin + '">';
         }).join("") +
+        (o.kind === "ramadan"
+          ? '<span class="rc-photo-stars" aria-hidden="true">' +
+            [[18,8],[32,5.5],[68,5.5],[82,8],[13.5,31],[86.5,31],
+             [38,35],[62,35],[7.5,50],[92.5,50],[27,57.5],[73,57.5],
+             [6.5,89],[93.5,89]].map(function(xy){
+              return '<i style="left:' + xy[0] + '%;top:' + xy[1] + '%"></i>';
+            }).join("") + '</span>'
+          : "") +
         o.pos.map(function(xy, j){
           return '<span class="rc-live" id="rc' + i + "DHMS"[j] +
             '" style="left:' + xy[0] + '%;top:' + xy[1] +
