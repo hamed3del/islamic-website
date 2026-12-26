@@ -106,6 +106,7 @@
   padding:26px 22px;text-align:center;
 }
 .kids-step .kstep-art{width:min(230px,62vw);height:auto;margin:0 auto;display:block}
+.kids-step .kstep-arkan{width:min(300px,80vw);aspect-ratio:1;object-fit:contain}
 .kids-step .kstep-num{
   display:inline-block;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2410;
   font-weight:900;border-radius:999px;padding:4px 18px;font-size:16px;margin-bottom:10px;

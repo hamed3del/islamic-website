@@ -570,6 +570,13 @@ var ARKAN_STEPS = [
    art:arkanArt('<path d="M58 58 100 40l42 18v78H58Z" fill="#2b2b30"/><path d="M58 58 100 76l42-18-42-18Z" fill="#3a3a41"/><path d="M58 74l42 18 42-18v14l-42 18-42-18Z" fill="#f4b942"/><rect x="88" y="104" width="24" height="32" rx="3" fill="#c47f1d"/><ellipse cx="100" cy="146" rx="62" ry="9" fill="#e8dcc0"/>')}
 ];
 
+/* Pillar symbols Hamed sent (26 Dec 2026), in assets/kids-art.js:
+   shahada, salah, zakah, sawm, hajj — replace the drawn symbols. */
+ARKAN_STEPS.forEach(function(step, idx){
+  var src = window.KIDS_ART && KIDS_ART.arkan && KIDS_ART.arkan[idx];
+  if(src) step.art = '<img class="kstep-art kstep-arkan" src="' + src + '" alt="" aria-hidden="true">';
+});
+
 /* ---------- أدعية الأطفال + أخلاق المسلم الصغير ----------
    Eight dua cards and twelve morals from the posters Hamed sent
    (26 Dec 2026), same drawings, duas, meanings and simple lines.
