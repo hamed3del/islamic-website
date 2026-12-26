@@ -29,7 +29,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226r" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226s" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -2357,13 +2357,13 @@ var HADITH_CAT_LIST = ["الكل","المفضلة","صلاة","أخلاق","قر
 var hadithCat = "الكل";
 var hadithFavs = store("hadithFavs") || [];
 var H_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg>';
-var H_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>';
+var H_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>';
 function hadithCard(h, i, extra){
   var isF = hadithFavs.indexOf(i) !== -1;
   return '<article class="dhikr-item dua-item hadith-item' + (extra || "") + '">' +
     '<button class="dua-fav" type="button" data-hfav="' + i + '" aria-pressed="' + isF + '" ' +
       'aria-label="' + (isF ? "إزالة من المفضلة" : "إضافة إلى المفضلة") + '">' + H_STAR + '</button>' +
-    '<button class="dua-fav hadith-share" type="button" data-hshare="' + i + '" aria-label="مشاركة الحديث">' + H_SHARE + '</button>' +
+    '<button class="dua-fav hadith-share" type="button" data-hcopy="' + i + '" aria-label="نسخ الحديث">' + H_COPY + '</button>' +
     '<span class="dhikr-text">قال رسول الله صلى الله عليه وسلم: «' + esc(h.t) + '»</span>' +
     '<span class="dua-title" style="margin:10px 0 0">عن ' + esc(h.r) + ' رضي الله عنه — ' + esc(h.s) +
       ' <span class="hadith-cat-tag">' + esc(HADITH_CATS[i]) + '</span></span>' +
@@ -2376,6 +2376,21 @@ function hadithToast(msg){
   t.textContent = msg; t.classList.add("show");
   clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove("show"); }, 2400);
 }
+function copyText(text, done){
+  function fallback(){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      ta.remove(); done(!!ok);
+    }catch(e){ done(false); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+  }else fallback();
+}
+window.copyText = copyText;
 function bindHadithActions(root){
   if(!root) return;
   root.querySelectorAll("[data-hfav]").forEach(function(btn){
@@ -2387,17 +2402,14 @@ function bindHadithActions(root){
       renderHadith(($("hadithSearch") || {}).value || "");
     });
   });
-  root.querySelectorAll("[data-hshare]").forEach(function(btn){
+  root.querySelectorAll("[data-hcopy]").forEach(function(btn){
     btn.addEventListener("click", function(){
-      var h = HADITH[+btn.getAttribute("data-hshare")];
+      var h = HADITH[+btn.getAttribute("data-hcopy")];
       var text = "قال رسول الله صلى الله عليه وسلم: «" + h.t + "»\nعن " + h.r +
         " رضي الله عنه — " + h.s + "\nمن موقع متاب: https://mataab-official.vercel.app";
-      if(navigator.share){
-        navigator.share({title: "حديث نبوي", text: text}).catch(function(){});
-      }else if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(text).then(function(){ hadithToast("اتنسخ الحديث، الصقه وشاركه"); },
-          function(){ hadithToast("ما قدرناش ننسخ، جرّب تاني"); });
-      }else hadithToast("المشاركة مش متاحة على المتصفح ده");
+      copyText(text, function(ok){
+        hadithToast(ok ? "اتنسخ الحديث" : "ما قدرناش ننسخ، جرّب تاني");
+      });
     });
   });
 }
@@ -5543,7 +5555,7 @@ if(openedDedication){
 <script src="assets/mushaf-tafsir-sample.js"></script>
 <script src="assets/mushaf-douri-data.js"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
-<script src="assets/occasion-designs.js?v=20261226r"></script>
-<script src="assets/mushaf.js?v=20261226r"></script>
+<script src="assets/occasion-designs.js?v=20261226s"></script>
+<script src="assets/mushaf.js?v=20261226s"></script>
 </body>
 </html>

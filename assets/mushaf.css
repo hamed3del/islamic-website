@@ -2006,8 +2006,8 @@ body .occasion-wrap{max-width:480px}
 /* Hadith: daily card, categories, favourite + share (2026-12-26) */
 .hadith-cats{margin:0 0 14px}
 .hadith-item{padding-inline-end:104px}
-.hadith-item .hadith-share{inset-inline-end:58px}
-.hadith-item .hadith-share svg{width:19px;height:19px}
+.hadith-item .hadith-share,.dua-item .dua-copy{inset-inline-end:58px}
+.hadith-item .hadith-share svg,.dua-item .dua-copy svg{width:19px;height:19px}
 .hadith-cat-tag{
   display:inline-block;font-size:12px;font-weight:900;padding:1px 10px;
   border-radius:99px;border:1px solid var(--line);color:var(--muted);

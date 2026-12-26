@@ -656,6 +656,8 @@ function renderDuasList(){
     html += '<article class="dhikr-item dua-item">' +
       '<button class="dua-fav" type="button" data-fav="' + i + '" aria-pressed="' + isF + '" ' +
         'aria-label="' + (isF ? "إزالة من المفضلة" : "إضافة إلى المفضلة") + '">' + STAR + '</button>' +
+      '<button class="dua-fav dua-copy" type="button" data-dcopy="' + i + '" aria-label="نسخ الدعاء">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></button>' +
       (item.note ? '<span class="dua-title">' + esc(item.note) + '</span>' : '') +
       '<span class="dhikr-text">' + esc(item.t) + '</span>' +
     '</article>';
@@ -666,7 +668,17 @@ function renderDuasList(){
       : 'لا يوجد دعاء مطابق لبحثك.') + '</div>';
   }
   adhkarListEl.innerHTML = html;
-  adhkarListEl.querySelectorAll(".dua-fav").forEach(function(btn){
+  adhkarListEl.querySelectorAll("[data-dcopy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var item = items[+btn.getAttribute("data-dcopy")];
+      var text = (item.note ? item.note + "\n" : "") + item.t +
+        "\nمن موقع متاب: https://mataab-official.vercel.app";
+      if(window.copyText) window.copyText(text, function(ok){
+        showToast(ok ? "اتنسخ الدعاء" : "ما قدرناش ننسخ، جرّب تاني");
+      });
+    });
+  });
+  adhkarListEl.querySelectorAll("[data-fav]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var i = +btn.getAttribute("data-fav");
       var at = favs.indexOf(i);
