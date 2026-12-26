@@ -2874,26 +2874,24 @@ if(surahBrowser){
      mp3 files and the size shown switches back to the source
      total (measured sum of all 114 surahs, 2026-12-25). */
   var RECITER_BYTES = {
-    "ar.alafasy":1720000000, "ar.abdurrahmaansudais":1220000000,
-    "ar.saoodshuraym":1050000000, "ar.mahermuaiqly":709000000,
-    "ea.yasser":1440000000, "ea.ghamdi":1070000000,
-    "ea.qatami":1180000000, "ar.abdulbasitmurattal":449000000,
-    "ar.husary":2470000000, "ar.minshawi":1670000000,
-    "ar.ahmedajamy":1850000000,
-    "ea.basitmujawwad":3493000000, "ea.minshawimujawwad":4801000000,
-    "ea.fares":1669000000, "mp.islamsobhi":1709000000,
-    "ar.abdulrahmanmossad":86100000
+    "ar.alafasy":1718021595, "ar.abdurrahmaansudais":1222641102,
+    "ar.saoodshuraym":1052844360, "ar.mahermuaiqly":709059785,
+    "ea.yasser":1440093508, "ea.ghamdi":1071222518,
+    "ea.qatami":1180543034, "ar.abdulbasitmurattal":448977404,
+    "ar.husary":2470339875, "ar.minshawi":1670332001,
+    "ar.ahmedajamy":1846195086, "ea.basitmujawwad":3492603197,
+    "ea.minshawimujawwad":4801207525, "ea.fares":1668996091,
+    "mp.islamsobhi":1708985437, "ar.abdulrahmanmossad":86097732
   };
   var RECITER_BYTES_COMPRESSED = {
-    "ar.alafasy":537000000, "ar.abdurrahmaansudais":382000000,
-    "ar.saoodshuraym":329000000, "ar.mahermuaiqly":443000000,
-    "ea.yasser":450000000, "ea.ghamdi":446000000,
-    "ea.qatami":492000000, "ar.abdulbasitmurattal":449000000,
-    "ar.husary":772000000, "ar.minshawi":522000000,
-    "ar.ahmedajamy":462000000,
-    "ea.basitmujawwad":1091000000, "ea.minshawimujawwad":1500000000,
-    "ea.fares":522000000, "mp.islamsobhi":534000000,
-    "ar.abdulrahmanmossad":22200000
+    "ar.alafasy":536881748, "ar.abdurrahmaansudais":382075344,
+    "ar.saoodshuraym":329013862, "ar.mahermuaiqly":443162366,
+    "ea.yasser":450029221, "ea.ghamdi":446342716,
+    "ea.qatami":491892931, "ar.abdulbasitmurattal":448977404,
+    "ar.husary":771981211, "ar.minshawi":521978750,
+    "ar.ahmedajamy":461548772, "ea.basitmujawwad":1091438499,
+    "ea.minshawimujawwad":1500377352, "ea.fares":521561278,
+    "mp.islamsobhi":534057949, "ar.abdulrahmanmossad":22220328
   };
   var webCompressMode = null; /* null=unknown, "opus"|"aac"|"mp3wasm"|"none" */
   var webCompressDetect = null;
@@ -2932,9 +2930,13 @@ if(surahBrowser){
   }
   function fmtBytesTxt(b){
     /* Hamed, 26 Dec: the decimal gigabyte size (١.٥) read as
-       ١٠٥ جيجا on his phone. Always write the size in whole
-       megabytes so there is no decimal point to misread. */
-    return "حوالي " + arN(Math.round(b / 1e6)) + " ميجابايت";
+       ١٠٥ جيجا on his phone, and he wants each sheikh's exact
+       size written, not "حوالي". Sizes above are the measured
+       source totals (sum of every surah's Content-Length,
+       re-measured 2026-12-26) and the 40kbps compressed size
+       from the source bitrate/duration; written in whole
+       megabytes with no decimal point to misread. */
+    return arN(Math.round(b / 1e6)) + " ميجابايت";
   }
   function reciterSizeTxt(id){
     var src = RECITER_BYTES[id];
@@ -3546,8 +3548,15 @@ if(surahBrowser){
          (the surah's own number over the track count) read wrong.
          Show the position within the download list instead. */
       var pos = tracks ? tracks.indexOf(surah) + 1 : surah;
+      /* Hamed, 26 Dec: Masaad showed ٦٤ ميجابايت downloaded while
+         his written size is ٢٢ — bytes counts the source before
+         compression. Show the compressed size so far, matching
+         the written size beside his name. */
+      var shownBytes = compress && total
+        ? bytes * (RECITER_BYTES_COMPRESSED[r.id] || total) / total
+        : bytes;
       active.text = (compress ? "جارٍ التحميل والضغط… " : "جارٍ التحميل… ") + arN(Math.floor(active.pct)) + "٪ — السورة " +
-        arN(pos) + " من " + arN(trackCount) + " (" + arN(Math.round(bytes / 1e6)) + " ميجابايت)";
+        arN(pos) + " من " + arN(trackCount) + " (" + arN(Math.round(shownBytes / 1e6)) + " ميجابايت)";
       var now = Date.now();
       if(now - lastPaint > 250){ lastPaint = now; webDlPaint(active); }
     }
