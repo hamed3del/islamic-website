@@ -2356,3 +2356,34 @@ body .hero-inner{padding-bottom:10px}
   font-size:12.5px;font-weight:800;line-height:1.7;margin-top:2px;
   color:var(--gold);
 }
+
+/* 2026-12-26 (Hamed, re-reported again): NO transparency around
+   the occasion cards from any side — not at the card edges, and
+   not in the strip under the card where the three dots sit.
+   The whole block (card + dots strip) is now ONE solid opaque
+   night panel in every theme: the wrap itself is painted the
+   card's own backing colour, the dots sit on that same solid
+   colour, and there is no translucent shadow halo around the
+   edges. The artwork itself is untouched. */
+body .occasion-wrap{
+  background:#0d1220!important;
+  border-radius:18px;overflow:hidden;
+  box-shadow:none!important;
+}
+.occasion-wrap .ramadan-card.rc-photo-on{
+  box-shadow:none!important;
+}
+.occasion-wrap .occasion-dots{
+  background:#0d1220!important;
+  padding:9px 0 11px;margin:0;
+}
+.occasion-wrap .occasion-dot{
+  background:#ffffff!important;
+  border:1.5px solid #141c30!important;
+  box-shadow:none!important;opacity:1!important;
+}
+.occasion-wrap .occasion-dot.active{
+  background:#f0c264!important;
+  border-color:#7a5414!important;
+  box-shadow:none!important;
+}
