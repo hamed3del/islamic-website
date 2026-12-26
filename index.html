@@ -33,7 +33,7 @@
 }catch(e){document.documentElement.setAttribute("data-theme","honey");document.documentElement.setAttribute("data-mode","light");document.documentElement.setAttribute("data-bg-shape","stars");}})();
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
-<link rel="stylesheet" href="assets/mushaf.css?v=20261226hl2" />
+<link rel="stylesheet" href="assets/mushaf.css?v=20261226occ3" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -4425,7 +4425,7 @@ function highlightSearchText(text, needle){
   for(var i = 0; i + qw.length <= words.length; ){
     var ok = true;
     for(var j = 0; j < qw.length; j++){
-      if(plain[i + j].indexOf(qw[j]) === -1 && alif[i + j].indexOf(qw[j]) === -1){
+      if(!wordEq(plain[i + j], qw[j]) && !wordEq(alif[i + j], qw[j])){
         ok = false; break;
       }
     }
@@ -4433,30 +4433,6 @@ function highlightSearchText(text, needle){
       for(var k = 0; k < qw.length; k++) marked[words[i + k]] = true;
       i += qw.length;
     } else i++;
-  }
-  if(!Object.keys(marked).length){
-    /* fallback: needle spanning token boundaries — map normalized
-       characters back to the original text and mark whole tokens */
-    ["", "ا"].forEach(function(dagger){
-      var norm = "", map = [];
-      String(text).split("").forEach(function(ch, ci){
-        var n = normalizeArabic(ch, dagger);
-        if(ch === "\u0670") n = dagger;
-        if(/^\s$/.test(ch)) n = " ";
-        for(var c = 0; c < n.length; c++){ norm += n[c]; map.push(ci); }
-      });
-      var at = norm.indexOf(needle);
-      while(at !== -1){
-        var from = map[at], to = map[at + needle.length - 1];
-        var pos = 0;
-        parts.forEach(function(p, pi){
-          var end = pos + p.length;
-          if(p && !/^\s+$/.test(p) && end > from && pos <= to) marked[pi] = true;
-          pos = end;
-        });
-        at = norm.indexOf(needle, at + 1);
-      }
-    });
   }
   return parts.map(function(p, i){
     return marked[i] ? '<span class="search-hit">' + esc(p) + '</span>' : esc(p);
@@ -4529,32 +4505,57 @@ function normalizeArabic(s, dagger){
 function normalizeVariant(x){
   return x.replace(/واه(?= |$)/g, "اه").replace(/وه(?= |$)/g, "اه").replace(/ربوا(?= |$)/g, "ربا");
 }
-function ayahTextMatches(text, needle){
-  var p = normalizeArabic(text, ""), a = normalizeArabic(text, "ا");
-  var forms = [p, a, normalizeVariant(p), normalizeVariant(a)];
-  var flat = needle.replace(/ /g, "");
-  for(var f = 0; f < forms.length; f++){
-    if(forms[f].indexOf(needle) !== -1) return true;
-    /* joined in the mushaf, spaced in the query (يا أيها = يٰٓأيها) */
-    if(flat.length >= 2 && forms[f].replace(/ /g, "").indexOf(flat) !== -1)
-      return true;
+
+/* Hamed (26 Dec): results must contain the searched word itself —
+   «كل» must not surface كلام/يكلم. A token matches when it IS the
+   word, allowing the usual clitics around it (و/ف/ب/ك/ل/ال before,
+   pronoun suffixes after: كلها، وكل، لكل). Substring hits inside
+   a different word never count. */
+function wordForms(w, isQuery){
+  var out = {}, list = [w];
+  for(var i = 0; i < list.length; i++){
+    var x = list[i];
+    if(out[x]) continue; out[x] = 1;
+    if(/^[وف]/.test(x) && x.length > 2) list.push(x.slice(1));
+    if(!isQuery && /^[بكلس]/.test(x) && x.length > 2) list.push(x.slice(1));
+    if(x.indexOf("ال") === 0 && x.length > 3) list.push(x.slice(2));
+    var suf = ["هما","ها","هم","هن","كم","كن","ني","نا","ه","ك","ي"];
+    for(var j = 0; j < suf.length; j++){
+      var sf = suf[j];
+      if(x.length > sf.length + 1 && x.slice(-sf.length) === sf)
+        list.push(x.slice(0, -sf.length));
+    }
   }
-  var qw = needle.split(" ");
-  var formWords = forms.map(function(f){ return f.split(" "); });
-  for(var i = 0; i + qw.length <= formWords[0].length; i++){
-    var ok = true;
-    for(var j = 0; j < qw.length; j++){
-      var hit = false;
-      for(var f2 = 0; f2 < formWords.length; f2++){
-        if(formWords[f2][i + j] && formWords[f2][i + j].indexOf(qw[j]) === 0){
-          hit = true; break;
+  return out;
+}
+function wordEq(token, q){
+  if(!token || !q) return false;
+  var tf = wordForms(token), qf = wordForms(q, true);
+  for(var k in qf) if(tf[k]) return true;
+  return false;
+}
+function ayahTextMatches(text, needle){
+  var qw = needle.split(" ").filter(Boolean);
+  if(!qw.length) return false;
+  var p0 = normalizeArabic(text, ""), a0 = normalizeArabic(text, "ا");
+  var p0 = normalizeArabic(text, ""), a0 = normalizeArabic(text, "ا");
+var forms = [p0, a0, normalizeVariant(p0), normalizeVariant(a0)]
+  .map(function(f){ return f.split(" "); });
+/* walk tokens against query words; one mushaf token may
+       carry several query words joined (يٰٓأيها = يا أيها) */
+    function walk(ti, qi){
+      if(qi === qw.length) return true;
+      if(ti >= forms[0].length) return false;
+      for(var k = 1; qi + k <= qw.length; k++){
+        var want = qw.slice(qi, qi + k).join("");
+        for(var f = 0; f < forms.length; f++){
+          if(wordEq(forms[f][ti], want) && walk(ti + 1, qi + k)) return true;
         }
       }
-      if(!hit){ ok = false; break; }
+      return false;
     }
-    if(ok) return true;
-  }
-  return false;
+    for(var i = 0; i < forms[0].length; i++) if(walk(i, 0)) return true;
+    return false;
 }
 $("ayahSearchBtn").addEventListener("click", searchAyahs);
 $("ayahSearch").addEventListener("keydown", function(e){ if(e.key === "Enter") searchAyahs(); });
@@ -6118,7 +6119,7 @@ if(openedDedication){
 <script src="assets/mushaf-tafsir-sample.js"></script>
 <script src="assets/mushaf-medina-data.js?v=medina1"></script>
 <script src="assets/reciters-photos.js?v=20261226j"></script>
-<script src="assets/occasion-designs.js?v=20261226u2"></script>
-<script src="assets/mushaf.js?v=20261226hl2"></script>
+<script src="assets/occasion-designs.js?v=20261226occ3"></script>
+<script src="assets/mushaf.js?v=20261226occ3"></script>
 </body>
 </html>

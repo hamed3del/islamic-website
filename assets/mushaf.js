@@ -938,31 +938,53 @@ if(surahBrowser){
     var p = normQBase(text, ""), a = normQBase(text, "ا");
     return [p, a, normQVariant(p), normQVariant(a)];
   }
-  function ayahMatches(text, nq){
-    var forms = normQForms(text), nqFlat = nq.replace(/ /g, "");
-    for(var f = 0; f < forms.length; f++){
-      if(forms[f].indexOf(nq) !== -1) return true;
-      /* joined in the mushaf, spaced in the query (يا أيها = يٰٓأيها) */
-      if(nqFlat.length >= 2 && forms[f].replace(/ /g, "").indexOf(nqFlat) !== -1)
-        return true;
-    }
-    /* word-by-word, so a phrase mixing both dagger-alif spellings
-       still matches: ذلك الكتاب against ذَٰلِكَ ٱلْكِتَٰبُ */
-    var qw = nq.split(" ");
-    var formWords = forms.map(function(f){ return f.split(" "); });
-    for(var i = 0; i + qw.length <= formWords[0].length; i++){
-      var ok = true;
-      for(var j = 0; j < qw.length; j++){
-        var hit = false;
-        for(var f2 = 0; f2 < formWords.length; f2++){
-          if(formWords[f2][i + j] && formWords[f2][i + j].indexOf(qw[j]) === 0){
-            hit = true; break;
-          }
-        }
-        if(!hit){ ok = false; break; }
+
+  /* Hamed (26 Dec): results must contain the searched word itself —
+     «كل» must not surface كلام/يكلم. A token matches when it IS the
+     word, allowing the usual clitics around it (و/ف/ب/ك/ل/ال before,
+     pronoun suffixes after: كلها، وكل، لكل). Substring hits inside
+     a different word never count. */
+  function wordForms(w, isQuery){
+    var out = {}, list = [w];
+    for(var i = 0; i < list.length; i++){
+      var x = list[i];
+      if(out[x]) continue; out[x] = 1;
+      if(/^[وف]/.test(x) && x.length > 2) list.push(x.slice(1));
+      if(!isQuery && /^[بكلس]/.test(x) && x.length > 2) list.push(x.slice(1));
+      if(x.indexOf("ال") === 0 && x.length > 3) list.push(x.slice(2));
+      var suf = ["هما","ها","هم","هن","كم","كن","ني","نا","ه","ك","ي"];
+      for(var j = 0; j < suf.length; j++){
+        var sf = suf[j];
+        if(x.length > sf.length + 1 && x.slice(-sf.length) === sf)
+          list.push(x.slice(0, -sf.length));
       }
-      if(ok) return true;
     }
+    return out;
+  }
+  function wordEq(token, q){
+    if(!token || !q) return false;
+    var tf = wordForms(token), qf = wordForms(q, true);
+    for(var k in qf) if(tf[k]) return true;
+    return false;
+  }
+  function ayahMatches(text, nq){
+    var qw = nq.split(" ").filter(Boolean);
+    if(!qw.length) return false;
+    var forms = normQForms(text).map(function(f){ return f.split(" "); });
+  /* walk tokens against query words; one mushaf token may
+       carry several query words joined (يٰٓأيها = يا أيها) */
+    function walk(ti, qi){
+      if(qi === qw.length) return true;
+      if(ti >= forms[0].length) return false;
+      for(var k = 1; qi + k <= qw.length; k++){
+        var want = qw.slice(qi, qi + k).join("");
+        for(var f = 0; f < forms.length; f++){
+          if(wordEq(forms[f][ti], want) && walk(ti + 1, qi + k)) return true;
+        }
+      }
+      return false;
+    }
+    for(var i = 0; i < forms[0].length; i++) if(walk(i, 0)) return true;
     return false;
   }
 
@@ -982,7 +1004,7 @@ if(surahBrowser){
     for(var i = 0; i + qw.length <= words.length; ){
       var ok = true;
       for(var j = 0; j < qw.length; j++){
-        if(plain[i + j].indexOf(qw[j]) === -1 && alif[i + j].indexOf(qw[j]) === -1){
+        if(!wordEq(plain[i + j], qw[j]) && !wordEq(alif[i + j], qw[j])){
           ok = false; break;
         }
       }
@@ -990,28 +1012,6 @@ if(surahBrowser){
         for(var k = 0; k < qw.length; k++) marked[words[i + k]] = true;
         i += qw.length;
       } else i++;
-    }
-    if(!Object.keys(marked).length){
-      ["", "ا"].forEach(function(dagger){
-        var norm = "", map = [];
-        String(text).split("").forEach(function(ch, ci){
-          var n = normQBase(ch, dagger);
-          if(ch === "\u0670") n = dagger;
-          if(/^\s$/.test(ch)) n = " ";
-          for(var c = 0; c < n.length; c++){ norm += n[c]; map.push(ci); }
-        });
-        var at = norm.indexOf(needle);
-        while(at !== -1){
-          var from = map[at], to = map[at + needle.length - 1];
-          var pos = 0;
-          parts.forEach(function(p, pi){
-            var end = pos + p.length;
-            if(p && !/^\s+$/.test(p) && end > from && pos <= to) marked[pi] = true;
-            pos = end;
-          });
-          at = norm.indexOf(needle, at + 1);
-        }
-      });
     }
     return parts.map(function(p, i){
       return marked[i] ? '<span class="search-hit">' + esc(p) + '</span>' : esc(p);
@@ -1310,6 +1310,16 @@ if(surahBrowser){
     document.body.classList.remove("pv-mushaf-full");
     surahBrowser.style.display = "";
     if(window.__mataabBookmarkCard) window.__mataabBookmarkCard();
+    /* Hamed (26 Dec): leaving the mushaf lands on the surah list
+       itself, not back at the top of the home page — even when the
+       mushaf was opened from the bookmark card or the khatma. */
+    var tab = $("tab-quran");
+    if(tab && tab.getAttribute("aria-selected") !== "true") tab.click();
+    if(typeof setQuranMode === "function" && quranMode !== "read")
+      setQuranMode("read");
+    requestAnimationFrame(function(){
+      ($("surahArea") || surahBrowser).scrollIntoView({block:"start", behavior:"auto"});
+    });
   }
   /* return-to-bookmark: the «أكمل من حيث توقفت» card opens the
      mushaf page of the saved ayah, highlighted */
@@ -1456,8 +1466,12 @@ if(surahBrowser){
     function paintFlip(){
       if(!flip) return;
       var a = flip.angle;
-      flip.layer.style.transform = "rotateY(" + a + "deg)";
       var lift = Math.sin(a * Math.PI / 180);
+      /* paper bend: slight tilt + scale as the leaf lifts, so it
+         reads as a turning page, not a rigid board */
+      flip.layer.style.transform = "rotateY(" + a + "deg) rotateX(" +
+        (lift * 2.4).toFixed(2) + "deg) scaleY(" +
+        (1 - lift * 0.012).toFixed(4) + ")";
       flip.layer.style.setProperty("--flip-shade", (lift * 0.38).toFixed(3));
       flip.shadow.style.opacity = (lift * 0.45).toFixed(3);
     }
@@ -1477,7 +1491,7 @@ if(surahBrowser){
       animating = true;
       function step(ts){
         if(!t0) t0 = ts;
-        var k = Math.min(1, (ts - t0) / 280);
+        var k = Math.min(1, (ts - t0) / 420);
         k = 1 - Math.pow(1 - k, 3);
         if(flip){ flip.angle = from + (target - from) * k; paintFlip(); }
         if(k < 1){ requestAnimationFrame(step); return; }
@@ -1569,7 +1583,8 @@ if(surahBrowser){
         suppressClickUntil = Date.now() + 400;
       }else if(mode === "flip" && flip){
         var p = Math.min(1, Math.abs(dx) / (start.w * 0.92));
-        flip.angle = flip.delta > 0 ? p * 180 : 180 - p * 180;
+        var deg = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * p))) * 180 / Math.PI;
+        flip.angle = flip.delta > 0 ? deg : 180 - deg;
         paintFlip();
         suppressClickUntil = Date.now() + 400;
       }

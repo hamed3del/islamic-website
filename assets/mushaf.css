@@ -2250,3 +2250,59 @@ body .occasion-wrap{margin-bottom:-4px}
 
 .occasion-wrap{transition:height .45s cubic-bezier(.22,.8,.3,1)}
 .occasion-track{align-items:flex-start}
+
+/* 2026-12-26 (Hamed, re-reported): NO transparency on the occasion
+   cards at all and NO empty band under them. The artwork's bright
+   edge fringe is painted out in occasion-designs.js itself; here
+   the card is one solid opaque block (no scale trick, no border
+   line of its own), the three dots sit right under it, and the
+   hero ends there — no spare padding under the dots. */
+.occasion-wrap .ramadan-card.rc-photo-on{
+  background:#0d1220!important;border:none!important;overflow:hidden;
+  box-shadow:0 10px 26px rgba(8,14,34,.35);
+}
+.occasion-wrap .ramadan-card.rc-photo-on .rc-photo{background:#0d1220}
+.occasion-wrap .ramadan-card.rc-photo-on .rc-photo>img{transform:none}
+body .occasion-wrap{margin-bottom:0}
+.occasion-wrap .occasion-dots{padding:7px 0 0}
+body .hero-inner{padding-bottom:10px}
+
+/* Card height known before the artwork loads, so the wrap never
+   clips the card while waiting (aspect of the supplied designs). */
+.occasion-wrap .ramadan-card.rc-photo-on .rc-photo{aspect-ratio:1280/803}
+.occasion-wrap .ramadan-card.rc-photo-on .rc-photo>img{height:100%;object-fit:cover}
+
+/* 2026-12-26 (Hamed): mushaf top icons — the list icon stays where
+   it is (right), close + search move to the far left and shrink a
+   touch so the printed surah name (سورة البقرة) stays fully clear. */
+.mushaf-topbar{gap:6px}
+@media (max-width:700px){
+  .mushaf-topbar{padding-inline:3px;gap:4px}
+  .mushaf-topbar .mt-btn{width:34px;height:34px}
+  .mushaf-topbar .mt-btn svg{width:17px;height:17px}
+}
+@media (min-width:701px){
+  .mushaf-topbar{padding-inline:max(4px, calc((100vw - var(--mpw)) / 2 + 4px))}
+}
+/* Search-word highlight: solid amber with dark text — clearly
+   visible on every theme, light and dark alike (Hamed, dark
+   brown screenshot: the old gold-on-soft wash barely showed). */
+.result-text .search-hit,.md-ayah-text .search-hit{
+  background:#f0c264!important;color:#2a1a05!important;font-weight:900;
+  border-radius:6px;padding:0 4px;
+  box-shadow:0 0 0 1px rgba(160,110,20,.55);
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+/* Page turn that bends like paper: moving light/shade across the
+   turning leaf instead of one flat rigid board. */
+.mushaf-flip-layer{will-change:transform}
+.mushaf-flip-shade{
+  background:linear-gradient(to left,
+    rgba(60,40,10,calc(var(--flip-shade,0) * 1.15)) 0%,
+    rgba(255,246,220,calc(var(--flip-shade,0) * .55)) 38%,
+    rgba(60,40,10,calc(var(--flip-shade,0) * .8)) 72%,
+    rgba(60,40,10,0) 100%);
+}
+.mushaf-flip-shadow{
+  background:linear-gradient(to left,rgba(50,35,10,.55),rgba(50,35,10,0) 55%);
+}
