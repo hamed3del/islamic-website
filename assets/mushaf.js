@@ -2849,9 +2849,21 @@ if(surahBrowser){
       "ea.fares": "fares-abbad/r1",
       "mp.islamsobhi": "islam-sobhi/r1"
     };
-    if(r.id === "ar.abdulrahmanmossad")
+    if(r.id === "ar.abdulrahmanmossad"){
+      /* Hamed, 27 Dec: Masaad's available surahs did not start
+         playing at once on the website. His files are the only
+         ones not on the fast mp3quran CDN — archive.org took
+         1.3-3.2s before the first byte for all 13 surahs when
+         measured. On the website they now stream through the
+         site's own /api/masaad proxy (CDN-cached, range requests
+         forwarded), so playback starts from the site's domain
+         like every other reciter. In the app his surahs are
+         bundled on the device, so the direct link stays there
+         only as the never-used fallback. */
+      if(!nativeRec()) return "/api/masaad?surah=" + n;
       return "https://archive.org/download/AbdulrahmanMassaad/" +
         ("00" + n).slice(-3) + ".mp3";
+    }
     var base = bases[r.id] || "mishary-alafasy/r1";
     return "https://cdn.mp3quran.net/audio/" + base + "/" +
       ("00" + n).slice(-3) + ".mp3";
@@ -3043,8 +3055,113 @@ if(surahBrowser){
        browser as one .zip download; otherwise the zip parts are
        held as Blobs and saved as one .zip at the end.
      The page must stay open until it finishes; the stop button
-     aborts at once. One download at a time. */
+     aborts at once. One download at a time.
+     Then, Hamed 27 Dec: «المفروض إني خلصت تحميل الشيخ عبد الرحمن
+     وبردو ما اشتغلش من غير نت على الموقع» and «اظبط تحميل الشيوخ
+     كلها على الموقع بحيث لو اتحمّلت تعمل زي الرقية الشرعية يبقى
+     فيه علامة صح وبعد كده لو قفلت النت تشتغل عادي» — a .zip on
+     the device left the site itself streaming, so nothing played
+     offline. Every sheikh now downloads INTO the site (Cache
+     Storage, like the ruqyah), the mark becomes a check, tapping
+     the check only deletes the stored copy, and playback reads it
+     with no net. The .zip above stays only as the fallback for a
+     browser with no in-site storage. Stored surahs survive a
+     stopped download and the next tap resumes the rest. */
   var webDlActive = null;
+  var RECITER_CACHE = "mataab-reciters-v1";
+  function reciterTracks(r){
+    return r.partial || Array.from({length:114}, function(_, i){ return i + 1; });
+  }
+  function reciterCacheKey(r, n){
+    return new URL("reciter-offline/" + r.id + "/" + ("00" + n).slice(-3),
+      window.location.href).href;
+  }
+  function reciterCachedBlob(r, n){
+    if(!window.caches || nativeRec()) return Promise.resolve(null);
+    return caches.open(RECITER_CACHE).then(function(cache){
+      return cache.match(reciterCacheKey(r, n));
+    }).then(function(res){
+      return res ? res.blob() : null;
+    }).then(function(blob){
+      return blob && blob.size > 0 ? blob : null;
+    }).catch(function(){ return null; });
+  }
+  function reciterCachedCount(r){
+    return Promise.all(reciterTracks(r).map(function(n){
+      return reciterCachedBlob(r, n);
+    })).then(function(blobs){
+      return blobs.filter(function(b){ return !!b; }).length;
+    });
+  }
+  function reciterStoreBlob(r, n, blob){
+    return caches.open(RECITER_CACHE).then(function(cache){
+      return cache.put(reciterCacheKey(r, n), new Response(blob, {
+        headers: {"Content-Type": blob.type || "audio/mpeg",
+          "Content-Length": String(blob.size)}
+      }));
+    });
+  }
+  function reciterDeleteAll(r){
+    if(!window.caches) return Promise.resolve();
+    return caches.open(RECITER_CACHE).then(function(cache){
+      return Promise.all(reciterTracks(r).map(function(n){
+        return cache.delete(reciterCacheKey(r, n));
+      }));
+    }).catch(function(){});
+  }
+  /* Which sheikhs are stored inside the site, and how many surahs
+     each — painted at once when the player opens, then verified
+     against the real cache in the background (the browser may
+     have evicted it). Playback always checks the cache itself. */
+  function inSiteManifest(){
+    try{ return JSON.parse(localStorage.getItem("pv_in_site_reciters") || "{}"); }
+    catch(e){ return {}; }
+  }
+  function inSiteManifestSet(id, count){
+    try{
+      var m = inSiteManifest();
+      if(count > 0) m[id] = count; else delete m[id];
+      localStorage.setItem("pv_in_site_reciters", JSON.stringify(m));
+    }catch(e){}
+  }
+  function inSiteNote(r){
+    return r.partial
+      ? "علامة التحميل بتنزّل الـ" + arN(r.partial.length) +
+        " سورة المتاحة بصوته جوه الموقع مرة واحدة، وبعد كده تشتغل من غير نت ومش هتحتاج تحمّلها تاني"
+      : "علامة التحميل بتنزّل القرآن كله بصوته جوه الموقع مرة واحدة، وبعد كده يشتغل من غير نت ومش هتحتاج تحمّله تاني";
+  }
+  function paintInSiteRow(row, r, count){
+    if(!row) return;
+    var trackCount = reciterTracks(r).length;
+    var complete = count >= trackCount;
+    var btn = row.querySelector(".rr-dl");
+    var state = row.querySelector(".rr-state");
+    var note = row.querySelector(".rr-dl-note");
+    var bar = row.querySelector(".rr-prog i");
+    if(btn){
+      btn.innerHTML = complete ? CHECK_ICON : DL_ICON;
+      btn.classList.toggle("done", complete);
+      btn.dataset.inSite = complete ? "1" : "";
+      btn.setAttribute("aria-label", complete
+        ? "صوت " + r.name + " محمّل جوه الموقع، دوس لحذفه"
+        : "تحميل صوت " + r.name);
+    }
+    if(state){
+      state.className = "rr-state" + (complete ? " done" : "");
+      state.textContent = complete
+        ? "محمّل جوه الموقع — يشتغل من غير نت (دوس علامة الصح لو عايز تحذفه)"
+        : count > 0
+          ? "اتحمّل " + arN(count) + " من " + arN(trackCount) +
+            " سورة جوه الموقع — دوس التحميل يكمل الباقي"
+          : r.partial
+            ? "متاح له " + arN(r.partial.length) + " سورة كاملة بس" : "";
+    }
+    if(note) note.textContent = complete
+      ? "محمّل جوه الموقع — يشتغل من غير نت ومش هتحتاج تحمّله تاني"
+      : inSiteNote(r);
+    if(bar) bar.style.width = count > 0
+      ? Math.max(1, Math.round(count / trackCount * 100)) + "%" : "0%";
+  }
   var CRC_TABLES = null;
   function crc32Update(crc, chunk){
     if(!CRC_TABLES){
@@ -3096,20 +3213,39 @@ if(surahBrowser){
     var ui = active.ui;
     if(active.wakeLock){ try{ active.wakeLock.release(); }catch(e){} }
     if(webDlActive === active) webDlActive = null;
+    if(active.inSite)
+      inSiteManifestSet(active.reciter.id,
+        ok ? reciterTracks(active.reciter).length : active.stored);
     if(ui && ui.row && document.body.contains(ui.row)){
       ui.row.classList.remove("downloading");
       ui.btn.innerHTML = ok ? CHECK_ICON : DL_ICON;
       if(ok) ui.btn.classList.add("done");
-      ui.btn.setAttribute("aria-label", "تحميل القرآن كله بصوت " + active.reciter.name);
+      if(active.inSite) ui.btn.dataset.inSite = ok ? "1" : "";
+      ui.btn.setAttribute("aria-label", ok && active.inSite
+        ? "سور " + active.reciter.name + " محمّلة جوه الموقع، دوس لحذفها"
+        : "تحميل القرآن كله بصوت " + active.reciter.name);
       ui.state.className = "rr-state" + (ok ? " done" : "");
       ui.state.textContent = ok
-        ? (active.tracks ? "خلص تحميل السور المتاحة بصوته" : "خلص تحميل القرآن كله بصوته")
-        : stopped
-          ? "التحميل وقف عند سورة " + arN(active.surah) + " — دوس التحميل لو عايز تبدأ من الأول"
-          : "حصلت مشكلة في التحميل عند سورة " + arN(active.surah) + " — دوس التحميل تجرب تاني";
-      if(!ok) ui.bar.style.width = "0%";
+        ? (active.inSite
+            ? "محمّل جوه الموقع — يشتغل من غير نت (دوس علامة الصح لو عايز تحذفه)"
+            : active.tracks ? "خلص تحميل السور المتاحة بصوته" : "خلص تحميل القرآن كله بصوته")
+        : active.inSite && active.quota
+          ? "مساحة التخزين جوه الموقع ما كفّتش — اللي اتحمّل محفوظ، امسح تحميل شيخ تاني ودوس التحميل يكمل الباقي"
+          : active.inSite && active.stored > 0
+            ? "التحميل وقف — اللي اتحمّل محفوظ جوه الموقع، دوس التحميل يكمل الباقي"
+          : stopped
+            ? "التحميل وقف عند سورة " + arN(active.surah) + " — دوس التحميل لو عايز تبدأ من الأول"
+            : "حصلت مشكلة في التحميل عند سورة " + arN(active.surah) + " — دوس التحميل تجرب تاني";
+      var noteEl = ui.row.querySelector(".rr-dl-note");
+      if(noteEl && ok && active.inSite)
+        noteEl.textContent = "محمّل جوه الموقع — يشتغل من غير نت ومش هتحتاج تحمّله تاني";
+      if(!ok && !(active.inSite && active.stored > 0))
+        ui.bar.style.width = "0%";
     }
-    showToast(ok ? "خلص التحميل بصوت " + active.reciter.name
+    showToast(ok
+      ? (active.inSite
+          ? "اتحمّل " + active.reciter.name + " جوه الموقع، هيشتغل بعد كده من غير نت"
+          : "خلص التحميل بصوت " + active.reciter.name)
       : stopped ? "وقفنا التحميل" : "حصلت مشكلة في التحميل، جرّب تاني");
   }
   /* ---------- in-browser compression, like the beta ----------
@@ -3515,7 +3651,11 @@ if(surahBrowser){
     var total = RECITER_BYTES[r.id] || 0;
     var tracks = r.partial || null;
     var trackCount = tracks ? tracks.length : 114;
-    var zipMode = true; /* always one compressed .zip file */
+    /* Every sheikh downloads into the site itself (see
+       RECITER_CACHE), like the ruqyah; the one-.zip download is
+       only the fallback when the browser has no in-site storage. */
+    var inSite = !!window.caches;
+    var zipMode = !inSite; /* one compressed .zip file, unless in-site */
     var msg = (tracks
         ? "تحميل السور الكاملة المتاحة بصوت " + r.name + " (" + arN(trackCount) + " سورة بس، مصحفه مش كامل) — "
         : "تحميل القرآن كله (١١٤ سورة) بصوت " + r.name + " — ") +
@@ -3525,11 +3665,14 @@ if(surahBrowser){
         : mode === "none" && r.id !== "ar.abdulbasitmurattal"
           ? "متصفحك مش بيدعم ضغط الصوت، فهينزل بالحجم الأصلي الكبير.\n"
           : "") +
-      "هينزل في ملف مضغوط واحد على موبايلك أو كمبيوترك.\n" +
+      (inSite
+        ? "هينزل جوه الموقع مرة واحدة، وبعد كده يشتغل من غير نت ومش هتحتاج تحمّله تاني. هيتخزن جوه الموقع على نفس الجهاز والمتصفح، ولو مسحت بيانات الموقع هيحتاج يتحمّل تاني.\n"
+        : "هينزل في ملف مضغوط واحد على موبايلك أو كمبيوترك.\n") +
       "خلي الصفحة دي مفتوحة لحد ما يخلص، وتقدر توقفه في أي وقت من زرار الإيقاف.\n\nنبدأ التحميل؟";
     if(!window.confirm(msg)) return;
     var active = {reciter:r, tracks:tracks, controller:new AbortController(), surah:0,
       bytes:0, pct:0, text:"جارٍ التحميل… ٠٪", wakeLock:null,
+      inSite:inSite, stored:0,
       ui:{row:row, state:state, bar:bar, btn:btn}};
     webDlActive = active;
     row.classList.add("downloading");
@@ -3576,6 +3719,22 @@ if(surahBrowser){
       Array.from({length:114}, function(_, i){ return i + 1; });
     var dlConc = (compress && mode === "mp3wasm") ? 1 : 4;
     function produceSurah(n, wantCrc){
+      /* in-site download resumes: a surah already stored inside
+         the site is not downloaded again */
+      if(inSite){
+        return reciterCachedBlob(r, n).then(function(blob){
+          if(blob){
+            active.stored++;
+            active.bytes += total ? total / trackCount : 0;
+            progress(n, active.bytes);
+            return {n:n, blob:null, crc:0, size:0, cached:true};
+          }
+          return produceFresh(n, wantCrc);
+        });
+      }
+      return produceFresh(n, wantCrc);
+    }
+    function produceFresh(n, wantCrc){
       var attemptBytes = 0;
       function attempt(){
         attemptBytes = 0;
@@ -3707,7 +3866,23 @@ if(surahBrowser){
         abort: function(){ parts = []; return Promise.resolve(); }
       };
     }
-    var run = zipSink((tracks ? "سور " : "القرآن كامل - ") + r.name + ".zip")
+    var run = inSite
+      ? runParallel(function(item){
+          if(item.cached) return Promise.resolve();
+          return reciterStoreBlob(r, item.n, item.blob).then(function(){
+            active.stored++;
+            inSiteManifestSet(r.id, active.stored);
+          }).catch(function(err){
+            if(err && (err.name === "QuotaExceededError" ||
+               /quota/i.test(String(err.message || err))))
+              active.quota = true;
+            throw err;
+          });
+        }).then(function(){
+          if(navigator.storage && navigator.storage.persist)
+            navigator.storage.persist().catch(function(){});
+        })
+      : zipSink((tracks ? "سور " : "القرآن كامل - ") + r.name + ".zip")
       .then(function(sink){
         var written = 0, central = [], enc = new TextEncoder();
         var now = new Date();
@@ -3853,10 +4028,7 @@ if(surahBrowser){
             '<div class="rr-dl-note">' +
             (done
               ? "محمّل على جهازك — تقدر تسمع من غير نت"
-              : r.partial
-                ? "علامة التحميل بتنزّل الـ" + arN(r.partial.length) +
-                  " سورة المتاحة بصوته على جهازك، عشان تسمعها بعد كده من غير نت"
-                : "علامة التحميل بتنزّل القرآن كله بصوته على جهازك، عشان تسمعه بعد كده من غير نت") +
+              : inSiteNote(r)) +
             '</div>' +
             '<div class="rr-prog"><i></i></div></div>' +
             '<button class="rr-dl' + (done ? " done" : "") + '" type="button" data-dl="' + r.id +
@@ -3875,10 +4047,33 @@ if(surahBrowser){
           webDlPaint(webDlActive);
         }
       }
+      /* sheikhs stored inside the site: check mark / stored count
+         painted at once from the manifest, then verified against
+         the real cache (like the ruqyah rows) */
+      if(!nativeRec() && window.caches){
+        var manifest = inSiteManifest();
+        reciters.forEach(function(r){
+          var count = manifest[r.id] || 0;
+          if(!count) return;
+          if(webDlActive && webDlActive.reciter.id === r.id) return;
+          var row0 = listenView.querySelector(
+            '[data-reciter="' + r.id + '"]');
+          paintInSiteRow(row0, r, count);
+          reciterCachedCount(r).then(function(real){
+            if(real === count) return;
+            inSiteManifestSet(r.id, real);
+            if(webDlActive && webDlActive.reciter.id === r.id) return;
+            paintInSiteRow(listenView.querySelector(
+              '[data-reciter="' + r.id + '"]'), r, real);
+          });
+        });
+      }
       if(listenAudio && listenAudio._poll) clearInterval(listenAudio._poll);
       if(listenAudio && !nativeRec()){ listenAudio.pause(); }
       listenAudio = nativeRec() ? makeNativeAudio() : new Audio();
-      listenAudio.preload = "metadata";
+      /* auto, not metadata: the chosen surah should already be
+         buffering while the player paints, so it starts at once */
+      listenAudio.preload = "auto";
       /* real downloaded state from device storage (native only) */
       var nativeStatus = {};
       if(nativeRec()){
@@ -3913,6 +4108,7 @@ if(surahBrowser){
         var t = listenView.querySelector(".pl-title");
         if(t) t.textContent = cleanSurahName(listenSurah.name);
       }
+      var loadToken = 0, listenObjectUrl = null;
       function loadReciter(r, autoplay){
         listenReciter = r;
         paintSurahAvailability();
@@ -3928,13 +4124,38 @@ if(surahBrowser){
           return {url:surahSrc(r, su.n), title:cleanSurahName(su.name),
                   artist:"بصوت " + r.name, surah:su.n};
         });
-        listenAudio.src = surahSrc(r, listenSurah.n);
         seek.value = 0; cur.textContent = "0:00"; dur.textContent = "0:00";
         playBtn.innerHTML = PLAY_ICON;
         listenView.querySelectorAll(".reciter-row").forEach(function(row){
           row.setAttribute("aria-pressed", row.getAttribute("data-reciter") === r.id ? "true" : "false");
         });
-        if(autoplay) listenAudio.play().catch(function(){});
+        var token = ++loadToken;
+        var surahN = listenSurah.n;
+        function setSrc(src){
+          if(token !== loadToken) return;
+          listenAudio.src = src;
+          if(autoplay) listenAudio.play().catch(function(){});
+        }
+        /* A sheikh downloaded into the site plays from the stored
+           copy at once, with no net; otherwise he streams as
+           before (Masaad through the site proxy). */
+        if(!nativeRec()){
+          reciterCachedBlob(r, surahN).then(function(blob){
+            if(token !== loadToken) return;
+            if(listenObjectUrl){
+              URL.revokeObjectURL(listenObjectUrl);
+              listenObjectUrl = null;
+            }
+            if(blob){
+              listenObjectUrl = URL.createObjectURL(blob);
+              setSrc(listenObjectUrl);
+            } else {
+              setSrc(surahSrc(r, surahN));
+            }
+          });
+        } else {
+          setSrc(surahSrc(r, surahN));
+        }
       }
       /* Hamed: tapping a surah after choosing the reciter plays
          it at once; pause/play afterwards is his. A partial
@@ -4010,6 +4231,21 @@ if(surahBrowser){
         setTimeout(function(){ surahBrowser.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
       });
       listenView.querySelectorAll(".reciter-row").forEach(function(row){
+        /* same warm-up as the surah cards: tapping Masaad's row
+           starts his surah's first bytes before the click plays it */
+        row.addEventListener("pointerdown", function(e){
+          if(nativeRec() || e.target.closest(".rr-dl")) return;
+          if(row.getAttribute("data-reciter") !== "ar.abdulrahmanmossad") return;
+          var r0 = reciters.filter(function(x){
+            return x.id === "ar.abdulrahmanmossad"; })[0];
+          if(!r0 || (r0.partial && r0.partial.indexOf(listenSurah.n) === -1)) return;
+          try{
+            fetch("/api/masaad?surah=" + listenSurah.n,
+              {headers:{Range:"bytes=0-131071"}})
+              .then(function(res){ if(res.body) return res.body.cancel(); })
+              .catch(function(){});
+          }catch(err){}
+        });
         row.addEventListener("click", function(e){
           if(e.target.closest(".rr-dl")) return;
           var r = reciters.filter(function(x){ return x.id === row.getAttribute("data-reciter"); })[0];
@@ -4043,6 +4279,18 @@ if(surahBrowser){
             if(webDlActive && webDlActive.reciter.id === id){
               state.textContent = "جارٍ إيقاف التحميل…";
               webDlActive.controller.abort();
+              return;
+            }
+            if(btn.dataset.inSite === "1"){
+              /* already inside the site, like the ruqyah: never
+                 download it again; the check only deletes it */
+              if(!window.confirm("صوت " + r.name +
+                " محمّل جوه الموقع وبيشتغل من غير نت. تحذفه من الموقع؟")) return;
+              reciterDeleteAll(r).then(function(){
+                inSiteManifestSet(r.id, 0);
+                paintInSiteRow(row, r, 0);
+                showToast("اتحذف تحميل " + r.name + " من الموقع");
+              });
               return;
             }
             startWebDownload(r, row, state, bar, btn);
@@ -4120,6 +4368,24 @@ if(surahBrowser){
       setTimeout(function(){ listenView.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
     });
   }
+  /* Warm Masaad's surah the moment the finger lands on its card,
+     before the click opens the player: the first bytes are then
+     already on their way (and in the CDN cache) when play starts,
+     instead of the tap looking ignored while archive.org wakes. */
+  $("surahArea").addEventListener("pointerdown", function(e){
+    if(quranMode !== "listen" || nativeRec()) return;
+    if(!listenReciter || listenReciter.id !== "ar.abdulrahmanmossad") return;
+    var card = e.target.closest(".surah-card");
+    if(!card) return;
+    var n = +card.getAttribute("data-surah");
+    if(listenReciter.partial && listenReciter.partial.indexOf(n) === -1) return;
+    try{
+      fetch("/api/masaad?surah=" + n,
+        {headers:{Range:"bytes=0-131071"}})
+        .then(function(res){ if(res.body) return res.body.cancel(); })
+        .catch(function(){});
+    }catch(err){}
+  }, true);
   $("surahArea").addEventListener("click", function(e){
     if(quranMode !== "listen") return;
     var card = e.target.closest(".surah-card");
