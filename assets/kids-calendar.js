@@ -86,7 +86,7 @@ var KIDS_CARDS = [
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="kDrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd8f2"/><stop offset="1" stop-color="#2b8fc7"/></linearGradient></defs><path d="M48 8c8 16 24 30 24 47a24 24 0 1 1-48 0C24 38 40 24 48 8Z" fill="url(#kDrop)"/><ellipse cx="38" cy="52" rx="6" ry="10" fill="#fff" opacity=".55" transform="rotate(-18 38 52)"/><path d="M48 40l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8Z" fill="#fff3cf"/></svg>'},
   {id:"salah", title:"الصلاة", sub:"حركات الصلاة",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="kDome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fae8f"/><stop offset="1" stop-color="#0d6e5c"/></linearGradient></defs><rect x="12" y="36" width="9" height="44" rx="3" fill="#0d6e5c"/><path d="M16.5 16 23 36H10Z" fill="#f4b942"/><rect x="75" y="36" width="9" height="44" rx="3" fill="#0d6e5c"/><path d="M79.5 16 86 36H73Z" fill="#f4b942"/><path d="M48 14c2.4 11 16 14.8 16 26.8H32C32 28.8 45.6 25 48 14Z" fill="url(#kDome)"/><path d="M53.2 6.8a6.8 6.8 0 1 0 4 11.8 8.4 8.4 0 1 1-4-11.8Z" fill="#f4b942"/><rect x="26" y="40.8" width="44" height="39.2" rx="4" fill="#fdf3dd"/><rect x="26" y="40.8" width="44" height="6.8" fill="#f4b942"/><path d="M48 54c5.2 4 7.6 7.2 7.6 12.4V80H40.4V66.4c0-5.2 2.4-8.4 7.6-12.4Z" fill="#7a4a21"/><rect x="8" y="80" width="80" height="6.8" rx="3.4" fill="#0d6e5c"/></svg>'},
-  {id:"adhkar", title:"أذكار سهلة", sub:"اذكر الله وعد",
+  {id:"adhkar", title:"أذكار سهلة", sub:"اذكر الله وحده",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="kBead" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".55" stop-color="#e8a33d"/><stop offset="1" stop-color="#a86414"/></radialGradient></defs><g fill="url(#kBead)" stroke="#8a5410" stroke-width="1.2">' +
      (function(){ var s=""; for(var i=0;i<12;i++){ var a=i/12*Math.PI*2-Math.PI/2;
        s+='<circle cx="'+(48+Math.cos(a)*31).toFixed(1)+'" cy="'+(42+Math.sin(a)*31).toFixed(1)+'" r="7.2"/>'; } return s; })() +
@@ -138,7 +138,10 @@ function kidsHome(){
   });
 }
 function kidsBack(label, fn){
-  return '<button class="kids-back" type="button" id="kidsBackBtn">رجوع ' + (label || "") + '</button>';
+  /* Back to the Kids main menu reads «الرجوع للقائمة الرئيسية»
+     in every activity (Hamed, 26 Dec). */
+  var text = (label === "لأطفال متاب") ? "الرجوع للقائمة الرئيسية" : ("رجوع " + (label || ""));
+  return '<button class="kids-back" type="button" id="kidsBackBtn">' + text + '</button>';
 }
 function bindBack(fn){
   var b = $id("kidsBackBtn");
@@ -277,7 +280,7 @@ function kidsCelebrate(n, idx){
     '<div class="kids-actions">' +
     (last ? '<button class="kids-btn primary" type="button" id="kcNext">اختار سورة تانية</button>'
           : '<button class="kids-btn primary" type="button" id="kcNext">الآية اللي بعدها</button>') +
-    '<button class="kids-btn" type="button" id="kcHome">أطفال متاب</button>' +
+    '<button class="kids-btn" type="button" id="kcHome">الرجوع للقائمة الرئيسية</button>' +
     '</div></div>';
   $id("kcNext").addEventListener("click", function(){
     if(last) kidsSurahList(); else kidsAyah(n, idx + 1);
@@ -520,10 +523,9 @@ function photoArt(who, pose){
 }
 var salahWho = load("kidsSalahWho", "boy");
 if(salahWho !== "girl") salahWho = "boy";
-var SALAH_POSES = ["count","takbir","fatiha","fatiha","ruku","rise","sujud","tashahhud","salam"];
+var SALAH_POSES = ["count","takbir","fatiha","surah","ruku","rise","sujud","tashahhud","salam"];
 SALAH_STEPS.forEach(function(step, idx){
   step.pose = SALAH_POSES[idx];
-  if(idx === 3) step.poseGirl = "surah";
 });
 var WUDU_POSES = ["hands","mouth","nose","face","arms","head","feet"];
 WUDU_STEPS.forEach(function(step, idx){
@@ -607,7 +609,8 @@ function kidsMorals(){
 }
 
 /* ---------- الأنبياء والرسل + حيوانات في القرآن ----------
-   Twenty-five cards each, same order, symbols and one simple line
+   Twenty-five prophets and twenty-four animals (Hamed removed
+   animal 25, 26 Dec), same order, symbols and one simple line
    as the posters Hamed sent (26 Dec 2026). No signature. */
 var KIDS_PROPHETS = [
   ["آدم","أول البشر وأبوهم، خلقه الله ونفخ فيه وعلمه الأسماء."],
@@ -648,7 +651,7 @@ var KIDS_ANIMALS = [
   ["النحل","سورة النحل"],["الغنم","وردت في مواضع متعددة"],
   ["الماعز","سورة الأنعام (الآية ١٤٢)"],["الخنزير","ورد في أحكام الطعام"],
   ["العجل","قصة موسى وبني إسرائيل"],["الجمل","وردت ألفاظ متعددة تتعلق بالإبل"],
-  ["القردة","قصة أصحاب السبت"],["الخنزير","ذكر صراحة في القرآن"]
+  ["القردة","قصة أصحاب السبت"]
 ];
 function kidsPosterCards(title, items, artKey, peace){
   stopKidsAudio();
@@ -709,7 +712,7 @@ function kidsSteps(steps, title, key){
         awardDone(key);
         kidsView.innerHTML = '<div class="kids-celebrate"><div class="kc-star">' + STAR + '</div>' +
           '<h3>أحسنت يا بطل</h3><p>خلصت خطوات ' + title + ' — نجومك بقت ' + ar(starTotal()) + '</p>' +
-          '<div class="kids-actions"><button class="kids-btn primary" type="button" id="kcHome">أطفال متاب</button></div></div>';
+          '<div class="kids-actions"><button class="kids-btn primary" type="button" id="kcHome">الرجوع للقائمة الرئيسية</button></div></div>';
         $id("kcHome").addEventListener("click", kidsHome);
       }
     });
