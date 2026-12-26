@@ -290,11 +290,11 @@ var WUDU_STEPS = [
    art:faceArt('<path d="M100 84v14c0 5-6 7-10 5" fill="none" stroke="' + SKIN_D + '" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="112" r="5" fill="#8fd8f2"/><circle cx="116" cy="112" r="5" fill="#8fd8f2"/>')},
   {t:"غسل الوجه", p:"اغسل وشك كله من فوق لتحت، ثلاث مرات.",
    art:faceArt('<g fill="#8fd8f2"><circle cx="56" cy="60" r="6"/><circle cx="144" cy="60" r="6"/><circle cx="50" cy="96" r="5"/><circle cx="150" cy="96" r="5"/><circle cx="100" cy="132" r="5"/></g>')},
-  {t:"غسل اليدين", p:"اغسل إيدك اليمين لحد الكوع ثلاث مرات، وبعدين الشمال زيها.",
+  {t:"غسل اليدين", p:"اغسل إيدك اليمين لحد الكوع ثلاث مرات، وبعدين اليسار زيها.",
    art:dropArt('<path d="M34 128 92 62a13 13 0 0 1 19 17l-52 60Z" fill="' + SKIN + '"/><path d="M92 62l26-26a13 13 0 0 1 19 18l-26 25Z" fill="' + SHIRT + '"/><g fill="#8fd8f2"><circle cx="52" cy="96" r="6"/><circle cx="140" cy="96" r="6"/><circle cx="96" cy="128" r="5"/></g>')},
   {t:"مسح الرأس والأذنين", p:"بل إيديك وامسح راسك من قدام لورا مرة واحدة، وبعدين امسح ودانك.",
    art:faceArt('<path d="M52 58a52 52 0 0 1 96 0" fill="none" stroke="#2b8fc7" stroke-width="7" stroke-linecap="round"/><circle cx="54" cy="84" r="9" fill="' + SKIN + '"/><circle cx="146" cy="84" r="9" fill="' + SKIN + '"/>')},
-  {t:"غسل القدمين", p:"اغسل رجلك اليمين لحد الكعب ثلاث مرات، وبعدين الشمال زيها. كده خلصت الوضوء.",
+  {t:"غسل القدمين", p:"اغسل رجلك اليمين لحد الكعب ثلاث مرات، وبعدين اليسار زيها. كده خلصت الوضوء.",
    art:dropArt('<path d="M64 34h30v62c16 4 30 12 30 24H64Z" fill="' + SKIN + '"/><path d="M64 34h30v18H64Z" fill="' + PANTS + '"/><g fill="#8fd8f2"><circle cx="48" cy="92" r="6"/><circle cx="140" cy="104" r="6"/><circle cx="118" cy="132" r="5"/></g>')}
 ];
 function figure(pose){
@@ -432,7 +432,7 @@ var SALAH_STEPS = [
    after:"الفجر ركعتان بس، فبعد الركعة التانية تقعد للتشهد الأخير على طول. أما المغرب والظهر والعصر والعشاء ففيهم تشهد أوسط بعد الركعة التانية، وبعدين تكمل.",
    art:figure("count")},
   {t:"تكبيرة الإحرام", p:"اقف وارفع إيديك جنب ودانك وقول:", say:["الله أكبر"], art:figure("stand")},
-  {t:"قراءة الفاتحة", p:"حط إيدك اليمين على الشمال واقرأ سورة الفاتحة:",
+  {t:"قراءة الفاتحة", p:"حط إيدك اليمين على اليسار واقرأ سورة الفاتحة:",
    say:["بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ","ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","مَـٰلِكِ يَوْمِ ٱلدِّينِ","إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ","ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ","صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"],
    art:figure("qiyam")},
   {t:"قراءة سورة قصيرة", p:"بعد الفاتحة اقرأ سورة قصيرة، زي سورة الإخلاص:",
@@ -511,21 +511,50 @@ function kidsAdhkar(){
     });
     kidsView.innerHTML = kidsBack("لأطفال متاب") + '<h3 class="kids-h">أذكار سهلة</h3>' +
       '<div class="kids-dhikr-list">' + chips + '</div>' +
-      '<div class="kids-count-wrap"><button class="kids-count' + (count >= target ? " done" : "") + '" type="button" id="kidsCountBtn" aria-label="عد الذكر">' +
+      '<div class="kids-count-wrap"><div class="kids-count-fx" id="kidsCountFx" aria-hidden="true"></div>' +
+      '<button class="kids-count' + (count >= target ? " done" : "") + '" type="button" id="kidsCountBtn" aria-label="عد الذكر">' +
       '<span class="kc-word">' + KIDS_ADHKAR[cur] + '</span>' +
-      '<span class="kc-num">' + ar(count) + '</span>' +
+      '<span class="kc-num" id="kidsCountNum">' + ar(count) + '</span>' +
       '<span class="kc-of">من ' + ar(target) + ' — دوس هنا وعد</span></button>' +
-      (count >= target ? '<p style="font-weight:900;font-size:19px;margin:16px 0 0">أحسنت يا بطل، خلصت الذكر</p>' : '') +
+      '<p class="kc-done-msg" id="kidsCountMsg">' + (count >= target ? 'أحسنت يا بطل، خلصت الذكر' : '') + '</p>' +
       '</div>';
     bindBack(kidsHome);
     kidsView.querySelectorAll("[data-dhikr]").forEach(function(b){
       b.addEventListener("click", function(){ cur = +b.getAttribute("data-dhikr"); count = 0; render(); });
     });
     $id("kidsCountBtn").addEventListener("click", function(){
-      if(count < target){
-        count++;
-        if(count >= target) awardDone("dhikr-" + cur);
-        render();
+      if(count >= target) return;
+      count++;
+      var btn = $id("kidsCountBtn"), num = $id("kidsCountNum"), fx = $id("kidsCountFx");
+      if(num) num.textContent = ar(count);
+      /* a gentle pulse plus little stars and hearts flying out, so
+         every tap encourages the child; particles clean themselves
+         up and never block the next tap */
+      if(btn){
+        btn.classList.remove("kc-pulse");
+        void btn.offsetWidth;
+        btn.classList.add("kc-pulse");
+      }
+      if(fx){
+        var big = count >= target, n = big ? 16 : 6, i, el;
+        for(i = 0; i < n; i++){
+          el = document.createElement("span");
+          el.className = "kc-particle" + (i % 2 ? " heart" : "");
+          el.textContent = i % 2 ? "\u2665" : "\u2605";
+          var ang = (i / n) * Math.PI * 2 + (big ? 0 : count * .7);
+          var dist = big ? 168 + (i % 3) * 28 : 142 + (i % 3) * 20;
+          el.style.setProperty("--x", Math.cos(ang) * dist + "px");
+          el.style.setProperty("--y", Math.sin(ang) * dist - 34 + "px");
+          el.style.setProperty("--r", ((i % 5) - 2) * 36 + "deg");
+          fx.appendChild(el);
+          (function(node){ setTimeout(function(){ node.remove(); }, 980); })(el);
+        }
+      }
+      if(count >= target){
+        awardDone("dhikr-" + cur);
+        if(btn) btn.classList.add("done");
+        var msg = $id("kidsCountMsg");
+        if(msg) msg.textContent = "أحسنت يا بطل، خلصت الذكر";
       }
     });
   }
