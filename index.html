@@ -34,7 +34,7 @@
 </script>
 <link rel="stylesheet" href="assets/fonts.css" />
 <link rel="stylesheet" href="assets/mushaf.css?v=20261226tabs1" />
-<link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc16" />
+<link rel="stylesheet" href="assets/kids-calendar.css?v=20261226kc17" />
 <!-- Everything (both adhan voices + the Quran/tafsir data) starts loading
      immediately when the site opens, in the background at low priority, so
      nothing waits for a press and first paint is never blocked. -->
@@ -665,6 +665,9 @@ html[data-mode="dark"] .live-now-head h2{color:#f6dfae}
   .tab svg.sec-icon{
     width:clamp(23px,2.3vw,36px);height:clamp(23px,2.3vw,36px);
   }
+  .tab img.sec-icon{
+    width:clamp(23px,2.3vw,36px);height:clamp(23px,2.3vw,36px);object-fit:contain;flex:none;
+  }
 }
 @media (min-width:641px) and (max-width:1023px){
   /* Tablet: eight tabs must fit the screen width (no sideways overflow);
@@ -672,6 +675,7 @@ html[data-mode="dark"] .live-now-head h2{color:#f6dfae}
   .tabs-inner{gap:6px}
   .tab{flex-direction:column;gap:3px;font-size:12.5px;line-height:1.3;padding:8px 2px;min-height:72px;text-align:center}
   .tab svg{width:22px;height:22px}
+  .tab img.sec-icon{width:26px;height:26px;object-fit:contain}
 }
 @media (max-width:640px){
   /* Bigger section tabs in a sideways-swipeable strip (Hamed, 26 Dec):
@@ -690,6 +694,7 @@ html[data-mode="dark"] .live-now-head h2{color:#f6dfae}
     line-height:1.35;white-space:nowrap;
   }
   .tab svg{width:24px;height:24px}
+  .tab img.sec-icon{width:34px;height:34px;object-fit:contain}
 }
 
 /* ---------- Sadaqah jariyah ---------- */
@@ -6311,7 +6316,7 @@ if(openedDedication){
 <script src="assets/reciters-photos.js?v=20261226j"></script>
 <script src="assets/occasion-designs.js?v=20261226occ6"></script>
 <script src="assets/mushaf.js?v=20261226star1"></script>
-<script src="assets/kids-art.js?v=20261226kc16"></script>
-<script src="assets/kids-calendar.js?v=20261226kc16"></script>
+<script src="assets/kids-art.js?v=20261226kc17"></script>
+<script src="assets/kids-calendar.js?v=20261226kc17"></script>
 </body>
 </html>

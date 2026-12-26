@@ -131,7 +131,9 @@ function kidsHome(){
     '<button class="kids-reset-btn" type="button" id="kidsResetBtn"' +
     (total === 0 ? ' disabled' : '') + '>ابدأ من الأول</button></div><div class="kids-grid">';
   KIDS_CARDS.forEach(function(c){
-    html += '<button class="kids-card" type="button" data-kids="' + c.id + '">' + c.art +
+    var bigIcon = window.KIDS_ART && KIDS_ART.kidsIcons && KIDS_ART.kidsIcons[c.id];
+    var bigArt = bigIcon ? '<img class="kids-card-art" src="' + bigIcon + '" alt="" aria-hidden="true">' : c.art;
+    html += '<button class="kids-card" type="button" data-kids="' + c.id + '">' + bigArt +
       '<b class="kids-card-title"><span class="kids-sec-icon">' + kidsIconFor(c.title) + '</span>' + c.title + '</b><span>' + c.sub + '</span></button>';
   });
   html += '</div>';
@@ -865,6 +867,26 @@ if(kidsView && window.MutationObserver){
   };
   new MutationObserver(decorateKidsHeading).observe(kidsView, {childList:true});
 }
+/* Realistic main-section icons from the poster Hamed sent
+   (26 Dec 2026), beside each section name in the tabs strip. */
+(function(){
+  var icons = window.KIDS_ART && KIDS_ART.mainIcons;
+  if(!icons) return;
+  var map = {"tab-prayer":"prayer","tab-calendar":"calendar","tab-dhikr":"dhikr",
+    "tab-quran":"quran","tab-kids":"kids","tab-hadith":"hadith",
+    "tab-ruqyah":"ruqyah","tab-qibla":"qibla","tab-khatma":"khatma",
+    "tab-sadaqah":"sadaqah"};
+  Object.keys(map).forEach(function(id){
+    var tab = $id(id), src = icons[map[id]];
+    if(!tab || !src) return;
+    var svg = tab.querySelector("svg.sec-icon");
+    if(!svg) return;
+    var img = document.createElement("img");
+    img.className = "sec-icon"; img.src = src; img.alt = "";
+    img.setAttribute("aria-hidden","true");
+    svg.replaceWith(img);
+  });
+})();
 if(kidsView) kidsHome();
 
 /* ================= التقويم ================= */
