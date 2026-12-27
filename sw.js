@@ -5,7 +5,7 @@
    loads when there is net; the stored copy is only the offline
    fallback. Nasheed audio is cache-first. */
 var NASHEED_CACHE = "mataab-nasheed-v1";
-var SITE_CACHE = "mataab-site-v12";
+var SITE_CACHE = "mataab-site-v13";
 var NASHEED_URLS = [
   "https://archive.org/download/alkayedalhareth_gmail_Badr_201505/badr.mp3",
   "https://archive.org/download/afassy_qalby_sghir/qalby_sghir.mp3",
