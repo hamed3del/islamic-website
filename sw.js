@@ -5,7 +5,7 @@
    loads when there is net; the stored copy is only the offline
    fallback. Nasheed audio is cache-first. */
 var NASHEED_CACHE = "mataab-nasheed-v1";
-var SITE_CACHE = "mataab-site-v14";
+var SITE_CACHE = "mataab-site-v15";
 var MUSHAF_CACHE = "mataab-mushaf-pages-v1";
 var NASHEED_URLS = [
   "https://archive.org/download/alkayedalhareth_gmail_Badr_201505/badr.mp3",
@@ -21,6 +21,10 @@ var SHELL = [
   "assets/fonts.css", "assets/icon.svg",
   "assets/kids-art.js", "assets/kids-calendar.js", "assets/kids-calendar.css",
   "assets/quran-data.js", "assets/mushaf.css", "assets/mushaf.js",
+  "assets/mushaf-starts-0.js", "assets/mushaf-starts-1.js",
+  "assets/mushaf-starts-2.js", "assets/mushaf-starts-3.js",
+  "assets/mushaf-starts-4.js", "assets/mushaf-starts-5.js",
+  "assets/mushaf-starts-6.js", "assets/mushaf-starts-7.js",
   "assets/mushaf-logo.js", "assets/mushaf-medina-data.js",
   "assets/mushaf-tafsir-sample.js", "assets/occasion-designs.js",
   "assets/reciters-photos.js"

@@ -12,13 +12,18 @@ function reciterPhoto(r){
 }
 var STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg>';
 /* Website: mushaf pages ship as base64 chunks of 10 pages
-   (assets/mushaf-pages/pNN.js), loaded on demand and cached.
-   A slow or failed chunk must never leave a blank dark page
-   (Hamed, 27 Dec): retry the chunk with a fresh URL, show a
-   clear loading state on the page itself, and if the net is
-   really down say so with a retry button instead of a broken
-   image icon. A failed load is never cached as "done", so the
-   next tap tries again. */
+   (assets/mushaf-pages/pNN.js). The first page of every surah
+   ships separately in assets/mushaf-starts-*.js and loads as soon
+   as the site opens, so tapping any surah to read it shows its
+   page ready at once instead of a loading screen (Hamed,
+   27 Dec: «أول ما أدوس على السورة عشان أقراها تبقى متحملة
+   جاهزة»). The chunk holding the opened page (and the next
+   one) then loads behind it so flipping stays instant too.
+   A slow or failed chunk must never leave a blank dark page:
+   retry the chunk with a fresh URL, show a clear loading state
+   on the page itself, and if the net is really down say so
+   with a retry button instead of a broken image icon. A failed
+   load is never cached as "done", so the next tap tries again. */
 var __mpLoading = {};
 function __mpChunk(idx){ return Math.floor(idx / 10); }
 function __mpHave(idx){
@@ -27,9 +32,59 @@ function __mpHave(idx){
 function __mpChunkHave(c){
   if(!window.MUSHAF_PAGES) return false;
   for(var i = c * 10; i < Math.min(604, c * 10 + 10); i++)
-    if(window.MUSHAF_PAGES[i]) return true;
-  return false;
+    if(!window.MUSHAF_PAGES[i]) return false;
+  return true;
 }
+var __mpStartsLoading = null;
+function __mpLoadStartsPart(part){
+  if(window.__MUSHAF_STARTS_PARTS &&
+     window.__MUSHAF_STARTS_PARTS[part])
+    return Promise.resolve(true);
+  var attempt = 0;
+  function tryOnce(){
+    return new Promise(function(resolve){
+      var sc = document.createElement("script");
+      var done = false;
+      var timer = setTimeout(function(){ finish(false); }, 30000);
+      function finish(ok){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        if(sc.parentNode) sc.parentNode.removeChild(sc);
+        resolve(!!(ok && window.__MUSHAF_STARTS_PARTS &&
+          window.__MUSHAF_STARTS_PARTS[part]));
+      }
+      sc.onload = function(){ finish(true); };
+      sc.onerror = function(){ finish(false); };
+      sc.src = "assets/mushaf-starts-" + part +
+        ".js?v=20261227starts1" +
+        (attempt ? "&r=" + attempt + "&t=" + Date.now() : "");
+      document.head.appendChild(sc);
+    }).then(function(ok){
+      if(ok || attempt >= 3) return ok;
+      attempt++;
+      return new Promise(function(r){
+        setTimeout(r, attempt * 700);
+      }).then(tryOnce);
+    });
+  }
+  return tryOnce();
+}
+function __mpLoadStarts(){
+  if(window.__MUSHAF_STARTS_READY) return Promise.resolve(true);
+  if(__mpStartsLoading) return __mpStartsLoading;
+  var parts = [];
+  for(var part = 0; part < 8; part++)
+    parts.push(__mpLoadStartsPart(part));
+  __mpStartsLoading = Promise.all(parts).then(function(results){
+    var ok = results.every(function(result){ return result; });
+    if(ok) window.__MUSHAF_STARTS_READY = true;
+    else __mpStartsLoading = null;
+    return ok;
+  });
+  return __mpStartsLoading;
+}
+window.__mushafStartsReady = __mpLoadStarts();
 function __mpAttempt(c, attempt){
   return new Promise(function(resolve){
     var sc = document.createElement("script");
@@ -49,9 +104,8 @@ function __mpAttempt(c, attempt){
     document.head.appendChild(sc);
   });
 }
-function __mpLoad(idx){
-  var c = __mpChunk(idx);
-  if(__mpHave(idx)) return Promise.resolve(__mpHave(idx));
+function __mpLoadChunk(c){
+  if(__mpChunkHave(c)) return Promise.resolve(true);
   if(!__mpLoading[c]){
     __mpLoading[c] = (function(){
       var attempt = 0;
@@ -70,7 +124,13 @@ function __mpLoad(idx){
       });
     })();
   }
-  return __mpLoading[c].then(function(){ return __mpHave(idx); });
+  return __mpLoading[c];
+}
+function __mpLoad(idx){
+  if(__mpHave(idx)) return Promise.resolve(__mpHave(idx));
+  return __mpLoadChunk(__mpChunk(idx)).then(function(){
+    return __mpHave(idx);
+  });
 }
 /* Medina mushaf (QuranFlash Medina2, Hamed's link 2026-12-26):
    ayah-rect data pages are the printed page numbers 1..604 while
@@ -97,6 +157,16 @@ function __mpOverlay(img, state, idx){
   }
   host.appendChild(box);
 }
+/* Behind the page on screen, load its whole chunk and the next
+   one so the following pages are already ready when flipping. */
+function __mpWarmAround(idx){
+  setTimeout(function(){
+    __mpLoadChunk(__mpChunk(idx));
+    if(idx + 10 <= 603) __mpLoadChunk(__mpChunk(idx + 10));
+    if(idx % 10 <= 1 && idx >= 10)
+      __mpLoadChunk(__mpChunk(idx - 10));
+  }, 350);
+}
 window.__mushafSetImg = function(img, idx){
   if(!img) return;
   idx = __mpImgIdx(idx);
@@ -115,6 +185,7 @@ window.__mushafSetImg = function(img, idx){
     if(img.complete && img.naturalWidth){
       img.classList.remove("mushaf-img-loading");
     }
+    __mpWarmAround(idx);
     return;
   }
   __mpOverlay(img, "loading", idx);
@@ -126,9 +197,7 @@ window.__mushafSetImg = function(img, idx){
       __mpOverlay(img, "error", idx);
     }
   });
-  /* preload the neighbouring chunk so flipping stays instant */
-  if(idx % 10 >= 8) __mpLoad(Math.min(603, idx + 10));
-  if(idx % 10 <= 1 && idx >= 10) __mpLoad(idx - 10);
+  __mpWarmAround(idx);
 };
 window.__mushafPageData = function(idx){ return __mpLoad(__mpImgIdx(idx)); };
 
