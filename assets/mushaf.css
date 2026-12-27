@@ -2663,3 +2663,14 @@ body .occasion-wrap .ramadan-card.rc-adha .rc-stars{display:none!important}
 .pv-popup button{font-family:"KFGQPC Uthman Taha Naskh","Amiri",serif;font-size:15.5px;line-height:1.5}
 .pv-popup .pp-icon{width:20px;height:20px}
 .pv-popup .pp-icon-img{width:19px;height:19px;display:block;object-fit:contain}
+
+/* Ayah menu icons (Hamed, 27 Dec): no square behind the supplied icons
+   and their colours stay fixed across every theme. Higher specificity
+   than the page's themed-icon rules, which tinted a square behind them. */
+html body .pv-popup .pp-icon{background:transparent;border:none;box-shadow:none;color:#5c7a54;filter:none}
+html body .pv-popup .pp-icon-img{background:transparent;filter:none}
+/* Ayah menu a little narrower (Hamed, 27 Dec). */
+html body .pv-popup{width:min(142px,48vw)}
+html body .pv-popup button{gap:7px;padding:6px 10px;font-size:14.5px}
+html body .pv-popup .pp-icon{width:18px;height:18px}
+html body .pv-popup .pp-icon-img{width:17px;height:17px}
