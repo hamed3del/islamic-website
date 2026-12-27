@@ -2342,6 +2342,15 @@ function loadImg(src){
    12,819 segments of the mushaf. */
 function cleanSharePiece(img, c){
   var IW = img.naturalWidth, IH = img.naturalHeight;
+  /* Printed pages 1-2 (Al-Fatiha / opening Al-Baqarah) sit in the
+     narrow ornamented frame: their glyphs are smaller and the scan
+     ink is far lighter and more spread out than the rest of the
+     mushaf (median ink luminance ~131 vs ~82 on page 3), so the
+     normal alpha curve erodes them into faint broken strokes when
+     the share image upscales the crop (Hamed, 2026-12-27: share
+     from the first two pages is not clear like the rest). Keep
+     more of the grey fringe as ink on those two pages only. */
+  var strongInk = c.page <= 2;
   var ex0 = c.x0 - (c.last ? 3.5 : 1.2), ey0 = c.y0 - 0.9;
   var ex1 = c.x1 + 1.2, ey1 = c.y1 + 0.9;
   var X0 = Math.round(ex0 / 100 * IW), Y0 = Math.round(ey0 / 100 * IH);
@@ -2354,7 +2363,7 @@ function cleanSharePiece(img, c){
   var lum = new Float32Array(w * h), ink = new Uint8Array(w * h);
   for(var i = 0; i < w * h; i++){
     lum[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
-    ink[i] = lum[i] < 150 ? 1 : 0;
+    ink[i] = lum[i] < (strongInk ? 185 : 150) ? 1 : 0;
   }
   /* connected components, 8-connectivity, union-find */
   var lab = new Int32Array(w * h), parent = [0];
@@ -2458,8 +2467,8 @@ function cleanSharePiece(img, c){
     var near = keep[gi] ||
       (gx > 0 && keep[gi - 1]) || (gx < w - 1 && keep[gi + 1]) ||
       (gy > 0 && keep[gi - w]) || (gy < h - 1 && keep[gi + w]);
-    var a = (162 - lum[gi]) / 72;
-    a = a <= 0 ? 0 : a >= 1 ? 1 : Math.pow(a, 1.2);
+    var a = strongInk ? (208 - lum[gi]) / 95 : (162 - lum[gi]) / 72;
+    a = a <= 0 ? 0 : a >= 1 ? 1 : Math.pow(a, strongInk ? 0.8 : 1.2);
     var oi = (y * ow + x) * 4;
     od[oi] = 43; od[oi + 1] = 30; od[oi + 2] = 18;
     od[oi + 3] = near ? Math.round(a * 255) : 0;
@@ -2527,11 +2536,11 @@ function drawShareImage(s, ayah){
         var cleaned = null;
         try{ cleaned = cleanSharePiece(img, c); }catch(e){}
         if(cleaned){
-          pieces.push({img: img, canvas: cleaned.canvas,
+          pieces.push({img: img, canvas: cleaned.canvas, page: c.page,
             sw: cleaned.sw, sh: cleaned.sh, outX0: cleaned.outX0,
             relX: c.relX, relW: c.relW});
         }else{
-          pieces.push({img: img, canvas: null,
+          pieces.push({img: img, canvas: null, page: c.page,
             sx: c.x0 / 100 * img.naturalWidth, sy: c.y0 / 100 * img.naturalHeight,
             sw: (c.x1 - c.x0) / 100 * img.naturalWidth,
             sh: (c.y1 - c.y0) / 100 * img.naturalHeight,
@@ -2548,8 +2557,11 @@ function drawShareImage(s, ayah){
         var ayahTop = 262;
         var maxW = W - 180, maxH = H - ayahTop - 132, gap = 10;
         /* cap the upscale so short ayat stay sharp instead of
-           blowing a small crop up into a pixelated giant */
-        var scale = Math.min(4.2,
+           blowing a small crop up into a pixelated giant. Pages
+           1-2 cap lower still: their narrow text block otherwise
+           hits the 4.2 cap and the small light glyphs blur. */
+        var firstPages = crops.every(function(c){ return c.page <= 2; });
+        var scale = Math.min(firstPages ? 3.3 : 4.2,
           maxW / ((blockR - blockL) / 100 * pieces[0].img.naturalWidth));
         var sumH = pieces.reduce(function(a, p){ return a + p.sh; }, 0);
         if(sumH * scale + gap * (pieces.length - 1) > maxH){
@@ -2583,8 +2595,9 @@ function drawShareImage(s, ayah){
               var d = id.data;
               for(var i = 0; i < d.length; i += 4){
                 var lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-                var a = (162 - lum) / 72;
-                a = a <= 0 ? 0 : a >= 1 ? 1 : Math.pow(a, 1.2);
+                var strong = p.page <= 2;
+                var a = strong ? (208 - lum) / 95 : (162 - lum) / 72;
+                a = a <= 0 ? 0 : a >= 1 ? 1 : Math.pow(a, strong ? 0.8 : 1.2);
                 d[i] = 43; d[i + 1] = 30; d[i + 2] = 18;
                 d[i + 3] = Math.round(a * 255);
               }
