@@ -2674,3 +2674,8 @@ html body .pv-popup{width:min(142px,48vw)}
 html body .pv-popup button{gap:7px;padding:6px 10px;font-size:14.5px}
 html body .pv-popup .pp-icon{width:18px;height:18px}
 html body .pv-popup .pp-icon-img{width:17px;height:17px}
+
+
+/* Player (Hamed, 27 Dec, ported from the app): the surah name sits
+   a little lower, clear of the sheikh's photo and its heart. */
+.player.player-approved .pl-photo-wrap{margin:0 auto 20px}
