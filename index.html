@@ -2209,10 +2209,11 @@ body.ramadan-ui footer{color:var(--muted)}
         <option value="alafasy">الشيخ مشاري راشد العفاسي</option>
         <option value="abdulbasit">الشيخ عبد الباسط عبد الصمد</option>
         <option value="tarabulsi">الشيخ أحمد الطرابلسي</option>
+        <option value="qatami">الشيخ ناصر القطامي</option>
       </select>
     </div>
     <p class="hint" id="adhanStatus"></p>
-    <p class="hint">اختر المؤذن المفضل لديك، وسيتم حفظه تلقائيًا، ثم اضغط «سماع الأذان الآن» لتسمع صوته — و«الصلاة خير من النوم» تُقال في أذان الفجر فقط.</p>
+    <p class="hint" id="adhanVoiceHint">اختر المؤذن المفضل لديك، وسيتم حفظه تلقائيًا، ثم اضغط «سماع الأذان الآن» لتسمع صوته — و«الصلاة خير من النوم» تُقال في أذان الفجر فقط.</p>
   </div>
 
   <div class="card daily">
@@ -2649,6 +2650,7 @@ body.ramadan-ui footer{color:var(--muted)}
 <audio id="adhanAbdulbasitRegularAudio" preload="auto"></audio>
 <audio id="adhanTarabulsiFajrAudio" preload="auto"></audio>
 <audio id="adhanTarabulsiRegularAudio" preload="auto"></audio>
+<audio id="adhanQatamiRegularAudio" preload="auto"></audio>
 <!-- Adhan recordings (assets/adhan-*.js, ~6.3MB) start loading immediately
      when the site opens, in the background without blocking first paint;
      see primeAdhan(). -->
@@ -3921,16 +3923,24 @@ var ADHAN_VOICES = {
   egyptian: "الأذان المصري",
   alafasy: "الشيخ مشاري راشد العفاسي",
   abdulbasit: "الشيخ عبد الباسط عبد الصمد",
-  tarabulsi: "الشيخ أحمد الطرابلسي"
+  tarabulsi: "الشيخ أحمد الطرابلسي",
+  qatami: "الشيخ ناصر القطامي"
 };
 var adhanVoiceAudios = {
   haram: [adhanFajrAudio, adhanRegularAudio],
   egyptian: [adhanEgyptianFajrAudio, adhanEgyptianRegularAudio],
   alafasy: [$("adhanAlafasyFajrAudio"), $("adhanAlafasyRegularAudio")],
   abdulbasit: [$("adhanAbdulbasitFajrAudio"), $("adhanAbdulbasitRegularAudio")],
-  tarabulsi: [$("adhanTarabulsiFajrAudio"), $("adhanTarabulsiRegularAudio")]
+  tarabulsi: [$("adhanTarabulsiFajrAudio"), $("adhanTarabulsiRegularAudio")],
+  /* Sheikh Nasser Al-Qatami has no available Fajr recording with
+     «الصلاة خير من النوم» (Hamed, 28 Dec: the phrase at Fajr only,
+     never at the other prayers), so his regular adhan plays at
+     Dhuhr/Asr/Maghrib/Isha and the Alafasy Fajr recording, which
+     carries the phrase, plays at Fajr. The hint under the picker
+     says this plainly when Qatami is chosen. */
+  qatami: [$("adhanAlafasyFajrAudio"), $("adhanQatamiRegularAudio")]
 };
-var adhanAudios = [].concat.apply([], Object.keys(adhanVoiceAudios).map(function(k){ return adhanVoiceAudios[k]; })).filter(Boolean);
+var adhanAudios = [].concat.apply([], Object.keys(adhanVoiceAudios).map(function(k){ return adhanVoiceAudios[k]; })).filter(function(a, i, arr){ return a && arr.indexOf(a) === i; });
 var adhanAudio = adhanRegularAudio; /* the recording currently in use */
 var adhanReadySub = "";
 var adhanVoice = ADHAN_VOICES[store("adhanVoice")] ? store("adhanVoice") : "haram";
@@ -3940,9 +3950,17 @@ function adhanFor(prayerKey){
      for every muezzin; all other prayers use the regular one. */
   return prayerKey === "Fajr" ? pair[0] : pair[1];
 }
+function adhanVoiceLabel(prayerKey){
+  if(adhanVoice === "qatami" && prayerKey === "Fajr") return ADHAN_VOICES.alafasy;
+  return ADHAN_VOICES[adhanVoice] || ADHAN_VOICES.haram;
+}
 function reflectAdhanVoice(){
   var sel = $("adhanVoiceSelect");
   if(sel) sel.value = adhanVoice;
+  var hint = $("adhanVoiceHint");
+  if(hint) hint.textContent = adhanVoice === "qatami"
+    ? "الأذان بصوت الشيخ ناصر القطامي، و«الصلاة خير من النوم» في أذان الفجر فقط بصوت الشيخ مشاري راشد العفاسي، لأن تسجيل أذان فجر للشيخ ناصر القطامي مش متاح. اختيارك بيتحفظ تلقائيًا، واضغط «سماع الأذان الآن» لتسمع صوت الصلاة القادمة."
+    : "اختر المؤذن المفضل لديك، وسيتم حفظه تلقائيًا، ثم اضغط «سماع الأذان الآن» لتسمع صوته — و«الصلاة خير من النوم» تُقال في أذان الفجر فقط.";
 }
 (function(){
   var sel = $("adhanVoiceSelect");
@@ -3967,6 +3985,16 @@ function stopAdhan(){
 var adhanVoiceLoaded = {};
 var adhanVoiceLoading = {};
 function loadAdhanVoice(voice){
+  if(voice === "qatami" && !adhanVoiceLoaded.qatami){
+    /* Qatami Fajr plays the Alafasy Fajr recording, so both files
+       must be ready before the Fajr adhan can sound. */
+    return Promise.all([loadAdhanVoice("alafasy"), loadAdhanFile("qatami")]).then(function(){
+      adhanVoiceLoaded.qatami = true;
+    });
+  }
+  return loadAdhanFile(voice);
+}
+function loadAdhanFile(voice){
   if(adhanVoiceLoaded[voice]) return Promise.resolve();
   if(adhanVoiceLoading[voice]) return adhanVoiceLoading[voice];
   adhanVoiceLoading[voice] = new Promise(function(resolve, reject){
@@ -4131,7 +4159,7 @@ function playAdhan(prayerName, prayerKey, isPreview){
   adhanAudio.muted = false;
   try{ adhanAudio.currentTime = 0; }catch(e){}
   adhanReadySub = "الله أكبر، الله أكبر — " +
-    (ADHAN_VOICES[adhanVoice] || ADHAN_VOICES.haram) +
+    adhanVoiceLabel(prayerKey) +
     "، بتوقيت " + place.name;
   $("toastTitle").textContent = !prayerName ? "الأذان"
     : isPreview ? "أذان " + prayerName + " — الصلاة القادمة"
@@ -4144,7 +4172,7 @@ function playAdhan(prayerName, prayerKey, isPreview){
     if("mediaSession" in navigator){
       navigator.mediaSession.metadata = new MediaMetadata({
         title: prayerName ? "أذان " + prayerName : "الأذان",
-        artist: ADHAN_VOICES[adhanVoice] || "متاب", album: "متاب",
+        artist: adhanVoiceLabel(prayerKey), album: "متاب",
         artwork: [{src: "assets/icon.svg", sizes: "512x512", type: "image/svg+xml"}]
       });
       navigator.mediaSession.setActionHandler("pause", function(){ stopAdhan(); hideToast(); });
