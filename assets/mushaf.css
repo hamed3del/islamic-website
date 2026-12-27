@@ -2679,3 +2679,42 @@ html body .pv-popup .pp-icon-img{width:17px;height:17px}
 /* Player (Hamed, 27 Dec, ported from the app): the surah name sits
    a little lower, clear of the sheikh's photo and its heart. */
 .player.player-approved .pl-photo-wrap{margin:0 auto 20px}
+
+
+/* Mushaf page loading (Hamed, 27 Dec): while a page chunk is on
+   its way the reader shows a clear loading state on a cream page,
+   never the dark blank page with a broken-image icon he saw.
+   The printed page itself stays cream in light and dark alike. */
+html[data-mode="dark"] .mushaf-page.real,
+.mushaf-page.real{
+  background:#fffef9;background-image:none;
+}
+.mushaf-real img.mushaf-img-loading,
+.mushaf-real img:not([src]),
+.mushaf-real img[src=""]{
+  opacity:0;
+}
+.mushaf-loading{
+  position:absolute;inset:0;z-index:70;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding:24px;text-align:center;
+  background:#fffef9;color:#4c6b3c;
+  font-family:"Tajawal",sans-serif;font-size:19px;font-weight:800;
+}
+.mushaf-loading p{margin:0;line-height:1.7}
+.mushaf-spinner{
+  width:52px;height:52px;border-radius:50%;
+  border:5px solid #dbe8c8;border-top-color:#6f9455;
+  animation:mushafSpin .8s linear infinite;
+}
+@keyframes mushafSpin{to{transform:rotate(360deg)}}
+.mushaf-retry{
+  font:inherit;font-size:17px;font-weight:900;cursor:pointer;
+  padding:12px 28px;border-radius:99px;border:0;
+  background:linear-gradient(160deg,#7d9c66,#5c7a54);color:#fffef9;
+  box-shadow:0 8px 22px rgba(90,110,60,.28);
+}
+.mushaf-retry:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){
+  .mushaf-spinner{animation-duration:2s}
+}

@@ -12,35 +12,120 @@ function reciterPhoto(r){
 }
 var STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg>';
 /* Website: mushaf pages ship as base64 chunks of 10 pages
-   (assets/mushaf-pages/pNN.js), loaded on demand and cached. */
+   (assets/mushaf-pages/pNN.js), loaded on demand and cached.
+   A slow or failed chunk must never leave a blank dark page
+   (Hamed, 27 Dec): retry the chunk with a fresh URL, show a
+   clear loading state on the page itself, and if the net is
+   really down say so with a retry button instead of a broken
+   image icon. A failed load is never cached as "done", so the
+   next tap tries again. */
 var __mpLoading = {};
 function __mpChunk(idx){ return Math.floor(idx / 10); }
+function __mpHave(idx){
+  return (window.MUSHAF_PAGES && window.MUSHAF_PAGES[idx]) || "";
+}
+function __mpChunkHave(c){
+  if(!window.MUSHAF_PAGES) return false;
+  for(var i = c * 10; i < Math.min(604, c * 10 + 10); i++)
+    if(window.MUSHAF_PAGES[i]) return true;
+  return false;
+}
+function __mpAttempt(c, attempt){
+  return new Promise(function(resolve){
+    var sc = document.createElement("script");
+    var done = false;
+    var timer = setTimeout(function(){ finish(false); }, 20000);
+    function finish(ok){
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      if(sc.parentNode) sc.parentNode.removeChild(sc);
+      resolve(ok && __mpChunkHave(c));
+    }
+    sc.onload = function(){ finish(true); };
+    sc.onerror = function(){ finish(false); };
+    sc.src = "assets/mushaf-pages/p" + (c < 10 ? "0" : "") + c +
+      ".js?v=medina2" + (attempt ? "&r=" + attempt + "&t=" + Date.now() : "");
+    document.head.appendChild(sc);
+  });
+}
 function __mpLoad(idx){
   var c = __mpChunk(idx);
-  if(window.MUSHAF_PAGES && window.MUSHAF_PAGES[idx]) return Promise.resolve(window.MUSHAF_PAGES[idx]);
+  if(__mpHave(idx)) return Promise.resolve(__mpHave(idx));
   if(!__mpLoading[c]){
-    __mpLoading[c] = new Promise(function(resolve){
-      var sc = document.createElement("script");
-      sc.src = "assets/mushaf-pages/p" + (c < 10 ? "0" : "") + c + ".js?v=medina1";
-      sc.onload = function(){ resolve(); };
-      sc.onerror = function(){ resolve(); };
-      document.head.appendChild(sc);
-    });
+    __mpLoading[c] = (function(){
+      var attempt = 0;
+      function tryOnce(){
+        return __mpAttempt(c, attempt).then(function(ok){
+          if(ok || attempt >= 3) return ok;
+          attempt++;
+          return new Promise(function(r){
+            setTimeout(r, attempt * 700);
+          }).then(tryOnce);
+        });
+      }
+      return tryOnce().then(function(ok){
+        if(!ok) delete __mpLoading[c];
+        return ok;
+      });
+    })();
   }
-  return __mpLoading[c].then(function(){
-    return (window.MUSHAF_PAGES && window.MUSHAF_PAGES[idx]) || "";
-  });
+  return __mpLoading[c].then(function(){ return __mpHave(idx); });
 }
 /* Medina mushaf (QuranFlash Medina2, Hamed's link 2026-12-26):
    ayah-rect data pages are the printed page numbers 1..604 while
    the shipped page images are numbered 0..603. */
 function __mpImgIdx(idx){ return Math.max(0, Math.min(603, idx - 1)); }
+function __mpOverlay(img, state, idx){
+  var host = img.closest ? img.closest("#mushafReal") : null;
+  if(!host) return;
+  var old = host.querySelector(".mushaf-loading");
+  if(old) old.parentNode.removeChild(old);
+  if(!state) return;
+  var box = document.createElement("div");
+  box.className = "mushaf-loading" + (state === "error" ? " error" : "");
+  box.setAttribute("role", "status");
+  if(state === "error"){
+    box.innerHTML = "<p>تعذر تحميل صفحة المصحف، اتأكد من النت وحاول تاني.</p>" +
+      '<button type="button" class="mushaf-retry">حاول مرة أخرى</button>';
+    box.querySelector(".mushaf-retry").addEventListener("click", function(){
+      window.__mushafSetImg(img, idx + 1);
+    });
+  }else{
+    box.innerHTML = '<span class="mushaf-spinner" aria-hidden="true"></span>' +
+      "<p>جار تحميل صفحة المصحف…</p>";
+  }
+  host.appendChild(box);
+}
 window.__mushafSetImg = function(img, idx){
   if(!img) return;
   idx = __mpImgIdx(idx);
-  var have = window.MUSHAF_PAGES && window.MUSHAF_PAGES[idx];
-  if(have){ img.src = have; return; }
-  __mpLoad(idx).then(function(src){ if(src && img.isConnected) img.src = src; });
+  img.classList.add("mushaf-img-loading");
+  img.onload = function(){
+    img.classList.remove("mushaf-img-loading");
+    __mpOverlay(img, null, idx);
+  };
+  img.onerror = function(){
+    if(img.getAttribute("src")) __mpOverlay(img, "error", idx);
+  };
+  var have = __mpHave(idx);
+  if(have){
+    __mpOverlay(img, null, idx);
+    img.src = have;
+    if(img.complete && img.naturalWidth){
+      img.classList.remove("mushaf-img-loading");
+    }
+    return;
+  }
+  __mpOverlay(img, "loading", idx);
+  __mpLoad(idx).then(function(src){
+    if(!img.isConnected) return;
+    if(src){ img.src = src; }
+    else{
+      img.classList.remove("mushaf-img-loading");
+      __mpOverlay(img, "error", idx);
+    }
+  });
   /* preload the neighbouring chunk so flipping stays instant */
   if(idx % 10 >= 8) __mpLoad(Math.min(603, idx + 10));
   if(idx % 10 <= 1 && idx >= 10) __mpLoad(idx - 10);

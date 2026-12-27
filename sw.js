@@ -5,7 +5,8 @@
    loads when there is net; the stored copy is only the offline
    fallback. Nasheed audio is cache-first. */
 var NASHEED_CACHE = "mataab-nasheed-v1";
-var SITE_CACHE = "mataab-site-v13";
+var SITE_CACHE = "mataab-site-v14";
+var MUSHAF_CACHE = "mataab-mushaf-pages-v1";
 var NASHEED_URLS = [
   "https://archive.org/download/alkayedalhareth_gmail_Badr_201505/badr.mp3",
   "https://archive.org/download/afassy_qalby_sghir/qalby_sghir.mp3",
@@ -84,8 +85,29 @@ self.addEventListener("fetch", function(e){
     );
     return;
   }
+  /* Mushaf page chunks: cache-first once a chunk has loaded, so
+     reopening a surah never waits on the net again (Hamed, 27 Dec:
+     a slow/failed chunk left a blank dark page). Only real JS is
+     stored — an HTML fallback page is never cached as a chunk. */
   if(url.origin === self.location.origin &&
-     url.pathname.indexOf("/assets/mushaf-pages/") === -1 &&
+     url.pathname.indexOf("/assets/mushaf-pages/") !== -1){
+    var chunkKey = url.origin + url.pathname;
+    e.respondWith(
+      caches.open(MUSHAF_CACHE).then(function(cache){
+        return cache.match(chunkKey).then(function(hit){
+          if(hit) return hit;
+          return fetch(e.request).then(function(res){
+            var type = res.headers.get("Content-Type") || "";
+            if(res.ok && type.indexOf("javascript") !== -1)
+              cache.put(chunkKey, res.clone());
+            return res;
+          });
+        });
+      })
+    );
+    return;
+  }
+  if(url.origin === self.location.origin &&
      url.pathname.indexOf("/api/") === -1){
     e.respondWith(
       fetch(e.request).then(function(res){
