@@ -2203,7 +2203,7 @@ body.ramadan-ui footer{color:var(--muted)}
         <option value="alafasy">الشيخ مشاري راشد العفاسي</option>
         <option value="abdulbasit">الشيخ عبد الباسط عبد الصمد</option>
         <option value="tarabulsi">الشيخ أحمد الطرابلسي</option>
-        <option value="qatami">الشيخ ناصر القطامي</option>
+        <option value="qatami">جزء من أذان الشيخ ناصر القطامي</option>
       </select>
     </div>
     <p class="hint" id="adhanStatus"></p>
@@ -2644,7 +2644,6 @@ body.ramadan-ui footer{color:var(--muted)}
 <audio id="adhanAbdulbasitRegularAudio" preload="auto"></audio>
 <audio id="adhanTarabulsiFajrAudio" preload="auto"></audio>
 <audio id="adhanTarabulsiRegularAudio" preload="auto"></audio>
-<audio id="adhanQatamiFajrAudio" preload="auto"></audio>
 <audio id="adhanQatamiRegularAudio" preload="auto"></audio>
 <!-- Adhan recordings (assets/adhan-*.js, ~6.3MB) start loading immediately
      when the site opens, in the background without blocking first paint;
@@ -3919,7 +3918,7 @@ var ADHAN_VOICES = {
   alafasy: "الشيخ مشاري راشد العفاسي",
   abdulbasit: "الشيخ عبد الباسط عبد الصمد",
   tarabulsi: "الشيخ أحمد الطرابلسي",
-  qatami: "الشيخ ناصر القطامي"
+  qatami: "جزء من أذان الشيخ ناصر القطامي"
 };
 var adhanVoiceAudios = {
   haram: [adhanFajrAudio, adhanRegularAudio],
@@ -3927,11 +3926,10 @@ var adhanVoiceAudios = {
   alafasy: [$("adhanAlafasyFajrAudio"), $("adhanAlafasyRegularAudio")],
   abdulbasit: [$("adhanAbdulbasitFajrAudio"), $("adhanAbdulbasitRegularAudio")],
   tarabulsi: [$("adhanTarabulsiFajrAudio"), $("adhanTarabulsiRegularAudio")],
-  /* Sheikh Nasser Al-Qatami Fajr recording carries
-     «الصلاة خير من النوم» twice (Hamed, 28 Dec: the phrase at Fajr
-     only, never at the other prayers); his regular adhan, without
-     the phrase, plays at Dhuhr/Asr/Maghrib/Isha. */
-  qatami: [$("adhanQatamiFajrAudio"), $("adhanQatamiRegularAudio")]
+  /* Hamed, 28 Dec: «حطي جزء من أذان الشيخ ناصر القطامي بس» — only
+     the genuine part of his adhan, at every prayer including Fajr.
+     No other voice and no spliced phrase attributed to him. */
+  qatami: [$("adhanQatamiRegularAudio"), $("adhanQatamiRegularAudio")]
 };
 var adhanAudios = [].concat.apply([], Object.keys(adhanVoiceAudios).map(function(k){ return adhanVoiceAudios[k]; })).filter(function(a, i, arr){ return a && arr.indexOf(a) === i; });
 var adhanAudio = adhanRegularAudio; /* the recording currently in use */
@@ -3950,7 +3948,9 @@ function reflectAdhanVoice(){
   var sel = $("adhanVoiceSelect");
   if(sel) sel.value = adhanVoice;
   var hint = $("adhanVoiceHint");
-  if(hint) hint.textContent = "اختر المؤذن المفضل لديك، وسيتم حفظه تلقائيًا، ثم اضغط «سماع الأذان الآن» لتسمع صوته — و«الصلاة خير من النوم» تُقال في أذان الفجر فقط.";
+  if(hint) hint.textContent = adhanVoice === "qatami"
+    ? "ده جزء من أذان الشيخ ناصر القطامي بس، وبيشتغل في كل الصلوات زي ما هو، ومفيهوش «الصلاة خير من النوم»."
+    : "اختر المؤذن المفضل لديك، وسيتم حفظه تلقائيًا، ثم اضغط «سماع الأذان الآن» لتسمع صوته — و«الصلاة خير من النوم» تُقال في أذان الفجر فقط.";
 }
 (function(){
   var sel = $("adhanVoiceSelect");
