@@ -703,6 +703,18 @@ html[data-mode="dark"] .live-now-head h2{color:#f6dfae}
 .live-card.post-prayer p{color:#ebd9be}
 .live-card.post-prayer .lc-tag{color:#f6dfae}
 .live-card.friday{border-color:var(--gold2);background:linear-gradient(165deg,var(--gold-soft),var(--card) 70%)}
+/* Eid takbir card (Hamed, 28 Dec): first card in «الآن في وقتك» from
+   the Eid eve (waqfa) until the Eid days end, then it disappears. */
+.live-card.eid-takbir{border-color:var(--gold2);background:linear-gradient(165deg,var(--gold-soft),var(--card) 72%)}
+.live-card.eid-takbir .lc-tag{background:var(--card)}
+.eid-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.live-card .eid-actions .btn{margin-top:0}
+.btn.eid-repeat[aria-pressed="true"]{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#33200c;border-color:transparent}
+.eid-source{font-size:13.5px}
+body.ramadan-ui .live-card.eid-takbir,body.ramadan-ui .live-card.eid-takbir p{color:#fff6e3}
+body.ramadan-ui .live-card.eid-takbir .lc-tag{color:#f6dfae}
+body.ramadan-ui .btn.eid-repeat{color:#fff6e3;border-color:rgba(246,223,174,.45)}
+body.ramadan-ui .btn.eid-repeat[aria-pressed="true"]{color:#33200c}
 @media (max-width:900px){.live-grid.three{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.live-grid,.live-grid.three{grid-template-columns:1fr}}
 
@@ -2645,6 +2657,9 @@ body.ramadan-ui footer{color:var(--muted)}
 <audio id="adhanTarabulsiFajrAudio" preload="auto"></audio>
 <audio id="adhanTarabulsiRegularAudio" preload="auto"></audio>
 <audio id="adhanQatamiRegularAudio" preload="auto"></audio>
+<!-- Eid takbir recording (assets/takbir-fitr.js / takbir-adha.js),
+     loaded on open only while the Eid takbir card is showing. -->
+<audio id="eidTakbirAudio" preload="auto"></audio>
 <!-- Adhan recordings (assets/adhan-*.js, ~6.3MB) start loading immediately
      when the site opens, in the background without blocking first paint;
      see primeAdhan(). -->
@@ -5493,6 +5508,74 @@ function adhkarGroupForPhase(phase){
   if(phase === "isha" || phase === "night") return "sleep";
   return "morning";
 }
+/* Eid takbir card (Hamed, 28 Dec): no new section — a card like the
+   «الآن في وقتك» cards, first of them, appearing on the Eid eve
+   (waqfa: the last day of Ramadan / 9 Dhul Hijjah) and staying
+   through the Eid days (1–3 Shawwal / 10–13 Dhul Hijjah), then
+   disappearing on its own. Fitr takbir is the Egyptian Radio
+   recording; Adha takbir is the Haram muezzins. The recording loads
+   in the background as soon as the site opens while the card shows. */
+var eidTakbirLoaded = {}, eidTakbirLoading = {};
+function hijriDayMonth(addDays){
+  var dt = dateInTz(addDays || 0);
+  try{
+    var parts = {};
+    new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",
+      {timeZone:"UTC", day:"numeric", month:"numeric"})
+      .formatToParts(new Date(Date.UTC(dt.y, dt.m - 1, dt.d, 12)))
+      .forEach(function(x){ parts[x.type] = +x.value; });
+    return parts;
+  }catch(e){ return {}; }
+}
+function eidTakbirState(){
+  var today = hijriDayMonth(0), tomorrow = hijriDayMonth(1);
+  if(tomorrow.month === 10 && tomorrow.day === 1)
+    return {kind:"fitr", tag:"وقفة عيد الفطر", source:"بصوت الإذاعة المصرية"};
+  if(today.month === 10 && today.day >= 1 && today.day <= 3)
+    return {kind:"fitr", tag:"عيد الفطر", source:"بصوت الإذاعة المصرية"};
+  if(tomorrow.month === 12 && tomorrow.day === 10)
+    return {kind:"adha", tag:"وقفة عيد الأضحى", source:"بصوت مؤذني الحرم المكي"};
+  if(today.month === 12 && today.day >= 10 && today.day <= 13)
+    return {kind:"adha", tag:"عيد الأضحى", source:"بصوت مؤذني الحرم المكي"};
+  return null;
+}
+function loadEidTakbir(kind){
+  if(eidTakbirLoaded[kind]) return Promise.resolve();
+  if(eidTakbirLoading[kind]) return eidTakbirLoading[kind];
+  eidTakbirLoading[kind] = new Promise(function(resolve, reject){
+    var sc = document.createElement("script");
+    sc.async = true;
+    try{ sc.fetchPriority = "low"; }catch(e){}
+    sc.src = "assets/takbir-" + kind + ".js";
+    sc.onload = function(){
+      eidTakbirLoaded[kind] = true;
+      var a = $("eidTakbirAudio");
+      if(a && a.src){ a.preload = "auto"; if(a.readyState === 0) a.load(); }
+      resolve();
+    };
+    sc.onerror = function(){ delete eidTakbirLoading[kind]; reject(new Error("takbir load failed")); };
+    document.head.appendChild(sc);
+  });
+  return eidTakbirLoading[kind];
+}
+function reflectEidTakbir(){
+  var audio = $("eidTakbirAudio"); if(!audio) return;
+  var playing = !audio.paused && !audio.ended;
+  document.querySelectorAll("[data-eid-takbir-play]").forEach(function(b){
+    b.textContent = playing ? "❚❚ إيقاف التكبيرات" : "▶ شغّل التكبيرات";
+    b.setAttribute("aria-pressed", playing ? "true" : "false");
+  });
+  document.querySelectorAll("[data-eid-takbir-repeat]").forEach(function(b){
+    b.setAttribute("aria-pressed", audio.loop ? "true" : "false");
+  });
+}
+(function(){
+  var a = $("eidTakbirAudio"); if(!a) return;
+  a.loop = !!store("eidTakbirRepeat");
+  ["play", "pause", "ended"].forEach(function(ev){
+    a.addEventListener(ev, reflectEidTakbir);
+  });
+})();
 var liveSignature = "", postPrayerSwitchedFor = "", adhkarAutoSet = false;
 function updateLiving(){
   if(!todayData) return;
@@ -5551,11 +5634,26 @@ function updateLiving(){
     }
   }
 
-  var sig = [sky.phase, friday ? "fri" : "", postPrayer ? postPrayer.key : "", place.name, loadedForDate].join("|");
+  var eid = eidTakbirState();
+  var sig = [sky.phase, friday ? "fri" : "", postPrayer ? postPrayer.key : "", place.name, loadedForDate,
+             eid ? eid.kind + eid.tag : ""].join("|");
   if(sig === liveSignature) return;
   liveSignature = sig;
 
   var cards = "";
+  if(eid){
+    loadEidTakbir(eid.kind).catch(function(){});
+    cards += '<div class="card live-card eid-takbir">' +
+      '<span class="lc-tag">' + eid.tag + '</span><h3>تكبيرات العيد</h3>' +
+      '<p>الله أكبر، الله أكبر، لا إله إلا الله، والله أكبر، الله أكبر، ولله الحمد.<br>' +
+      '<span class="eid-source">' + eid.source + '</span></p>' +
+      '<div class="eid-actions">' +
+      '<button class="btn gold" type="button" data-eid-takbir-play="' + eid.kind +
+      '" aria-pressed="false">▶ شغّل التكبيرات</button>' +
+      '<button class="btn eid-repeat" type="button" data-eid-takbir-repeat="1" aria-pressed="false">' +
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>' +
+      'التكرار</button></div></div>';
+  }
   if(postPrayer){
     cards += '<div class="card live-card post-prayer">' +
       '<span class="lc-tag">دخل وقت صلاة ' + esc(postPrayer.name) + '</span>' +
@@ -5594,7 +5692,7 @@ function updateLiving(){
      reading below them, absorb any height change so nothing shifts. */
   var gridTop = grid.getBoundingClientRect().top + window.scrollY;
   var gridHeightBefore = grid.offsetHeight;
-  grid.className = "live-grid" + (friday ? " three" : "");
+  grid.className = "live-grid" + ((friday || eid) ? " three" : "");
   grid.innerHTML = cards;
   var gridDelta = grid.offsetHeight - gridHeightBefore;
   if(gridDelta && window.scrollY > gridTop) instantScrollTo(window.scrollY + gridDelta);
@@ -5617,6 +5715,27 @@ function updateLiving(){
       var n = $("sadaqahName"); if(n) n.focus({preventScroll: true});
     });
   });
+  grid.querySelectorAll("[data-eid-takbir-play]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var audio = $("eidTakbirAudio"); if(!audio) return;
+      if(!audio.paused){ audio.pause(); return; }
+      b.textContent = "جار تحميل التكبيرات…";
+      loadEidTakbir(b.getAttribute("data-eid-takbir-play")).then(function(){
+        return audio.play();
+      }).then(reflectEidTakbir).catch(function(){
+        b.textContent = "تعذر تشغيل التكبيرات، حاول مرة أخرى";
+      });
+    });
+  });
+  grid.querySelectorAll("[data-eid-takbir-repeat]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var audio = $("eidTakbirAudio"); if(!audio) return;
+      audio.loop = !audio.loop;
+      store("eidTakbirRepeat", audio.loop);
+      reflectEidTakbir();
+    });
+  });
+  reflectEidTakbir();
 }
 updateLiving();
 setInterval(updateLiving, 1000);
