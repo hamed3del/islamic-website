@@ -269,7 +269,7 @@ select,input[type="search"],input[type="text"]{
 .adhan-row .hint{color:var(--muted);font-size:14px;flex:1;min-width:220px}
 /* Adhan voice choice (Haram / Egyptian) beside «سماع الأذان الآن» */
 .adhan-voice{align-items:center;max-width:100%}
-.adhan-voice select{min-width:0;max-width:100%;flex:1 1 160px}
+.adhan-voice select{min-width:0;max-width:100%;flex:1 1 160px;font-size:14.5px}
 .adhan-voice-label{font-weight:800;color:var(--muted);font-size:14.5px}
 
 .daily{margin-top:26px;padding:26px 24px;text-align:center;position:relative;overflow:hidden}
@@ -3941,9 +3941,12 @@ var adhanVoiceAudios = {
   alafasy: [$("adhanAlafasyFajrAudio"), $("adhanAlafasyRegularAudio")],
   abdulbasit: [$("adhanAbdulbasitFajrAudio"), $("adhanAbdulbasitRegularAudio")],
   tarabulsi: [$("adhanTarabulsiFajrAudio"), $("adhanTarabulsiRegularAudio")],
-  /* Hamed, 28 Dec: «حطي جزء من أذان الشيخ ناصر القطامي بس» — only
-     the genuine part of his adhan, at every prayer including Fajr.
-     No other voice and no spliced phrase attributed to him. */
+  /* Hamed, 28 Dec: «حطي جزء من أذان الشيخ ناصر القطامي بس» and
+     «أنا عايز لحد أشهد أن محمد رسول الله بس والأذان يقف» — only
+     the genuine part of Sheikh Nasser Al-Qatami's adhan, ending after
+     the second «أشهد أن محمد رسول الله» and stopping before
+     «حي على الصلاة», at every prayer including Fajr. No other voice
+     and no spliced «الصلاة خير من النوم» is attributed to him. */
   qatami: [$("adhanQatamiRegularAudio"), $("adhanQatamiRegularAudio")]
 };
 var adhanAudios = [].concat.apply([], Object.keys(adhanVoiceAudios).map(function(k){ return adhanVoiceAudios[k]; })).filter(function(a, i, arr){ return a && arr.indexOf(a) === i; });
@@ -3964,7 +3967,7 @@ function reflectAdhanVoice(){
   if(sel) sel.value = adhanVoice;
   var hint = $("adhanVoiceHint");
   if(hint) hint.textContent = adhanVoice === "qatami"
-    ? "ده جزء من أذان الشيخ ناصر القطامي بس، وبيشتغل في كل الصلوات زي ما هو، ومفيهوش «الصلاة خير من النوم»."
+    ? "ده جزء من أذان الشيخ ناصر القطامي بس، وبيقف بعد «أشهد أن محمد رسول الله»، وبيشتغل في كل الصلوات، ومفيهوش «الصلاة خير من النوم»."
     : "اختر المؤذن المفضل لديك، وسيتم حفظه تلقائيًا، ثم اضغط «سماع الأذان الآن» لتسمع صوته — و«الصلاة خير من النوم» تُقال في أذان الفجر فقط.";
 }
 (function(){
