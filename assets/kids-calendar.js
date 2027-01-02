@@ -191,11 +191,11 @@ function confirmResetStars(){
   wrap.innerHTML = '<div class="kids-reset-bg" data-kids-reset-cancel></div>' +
     '<div class="kids-reset-card" role="dialog" aria-modal="true" aria-labelledby="kidsResetTitle">' +
     '<div class="kids-reset-star">' + STAR_BIG + '</div>' +
-    '<h3 id="kidsResetTitle">تبدأ من الأول؟</h3>' +
-    '<p>النجوم وتقدم الحفظ هيتمسحوا كلهم، وهنبدأ من جديد.</p>' +
+    '<h3 id="kidsResetTitle">هل تبدأ من جديد؟</h3>' +
+    '<p>ستُحذف النجوم وتقدم الحفظ كلها، وسنبدأ من جديد.</p>' +
     '<div class="kids-reset-actions">' +
-    '<button class="kids-btn primary" type="button" id="kidsResetYes">أيوه، ابدأ من الأول</button>' +
-    '<button class="kids-btn" type="button" id="kidsResetNo">لا، خلي نجومي</button>' +
+    '<button class="kids-btn primary" type="button" id="kidsResetYes">نعم، ابدأ من جديد</button>' +
+    '<button class="kids-btn" type="button" id="kidsResetNo">لا، اترك نجومي</button>' +
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector("[data-kids-reset-cancel]").addEventListener("click", closeResetConfirm);
@@ -229,15 +229,15 @@ var KIDS_CARDS = [
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 22c-9-7-21-8.6-30-6v48c9-2.6 21-1 30 6 9-7 21-8.6 30-6V16c-9-2.6-21-1-30 6Z" fill="#fdf6ec" stroke="#2fae8f" stroke-width="3.4"/><path d="M48 22v48" stroke="#2fae8f" stroke-width="3.4"/><path d="M62 12a13 13 0 1 0 9 20 16 16 0 0 1-9-20Z" fill="#f4b942"/><path d="M76 8l1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6Z" fill="#e8a33d"/></svg>'},
   {id:"animals", title:"حيوانات", sub:"حيوانات ذكرت في القرآن",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="44" cy="56" rx="30" ry="22" fill="#8fd8f2"/><path d="M70 48c8-8 14-10 18-8-1 6-4 12-10 16Z" fill="#5cb8e0"/><circle cx="32" cy="50" r="3.4" fill="#173a4d"/><path d="M18 62c6 5 14 6 20 2" fill="none" stroke="#2b7fb8" stroke-width="3.4" stroke-linecap="round"/><path d="M14 84c8-5 16-5 24 0s16 5 24 0 14-5 20-1" fill="none" stroke="#2b8fc7" stroke-width="4.4" stroke-linecap="round"/></svg>'},
-  {id:"morals", title:"أخلاق المسلم الصغير", sub:"اتناشر خلق جميل",
+  {id:"morals", title:"أخلاق المسلم الصغير", sub:"اثنا عشر خلقًا جميلًا",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 82C34 72 22 62 22 48c0-8 6-14 13-14 5 0 9 2.6 13 7 4-4.4 8-7 13-7 7 0 13 6 13 14 0 14-12 24-26 34Z" fill="#c94f3d"/><path d="M48 66c-5-4-8-7.6-8-11.4 0-3.2 2.4-5.6 5.2-5.6 1.6 0 2.8.8 3.6 2 .8-1.2 2-2 3.6-2 2.8 0 5.2 2.4 5.2 5.6C57.6 58.4 54.6 62 49.6 66l-1.6 1.2Z" fill="#fdf3dd" transform="translate(-.8,2)"/><path d="M78 12l2.2 4.6 5 .7-3.7 3.5.9 5-4.4-2.4-4.4 2.4.9-5-3.7-3.5 5-.7Z" fill="#f4b942"/></svg>'},
-  {id:"nasheed", title:"أناشيد أطفال إسلامية", sub:"أناشيد من غير موسيقى",
+  {id:"nasheed", title:"أناشيد أطفال إسلامية", sub:"أناشيد دون موسيقى",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#fdf3dd" stroke="#e8a33d" stroke-width="3"/><path d="M38 62c-6-2-14 0-18 6 6 2 10 0 13-4-1 6 1 12 6 16 1-7 0-13-1-18Z" fill="#2fae8f"/><ellipse cx="52" cy="50" rx="20" ry="15" fill="#5cb8e0"/><circle cx="68" cy="40" r="10" fill="#8fd8f2"/><path d="M77 40l10 3-10 4Z" fill="#f4b942"/><circle cx="70" cy="38" r="2" fill="#173a4d"/><path d="M46 48c6-6 14-7 20-3-4 7-12 10-20 8Z" fill="#2b8fc7"/><path d="M30 24c3-3 7-3 10 0M24 32c3-3 7-3 10 0" fill="none" stroke="#e8a33d" stroke-width="3" stroke-linecap="round"/></svg>'},
   {id:"asma", title:"أسماء الله الحسنى", sub:"تسعة وتسعون اسمًا",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 6l9 22 23-8-13 20 20 13-24 3 4 24-19-15-19 15 4-24-24-3 20-13-13-20 23 8Z" fill="#f4b942" stroke="#c47f1d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="48" cy="48" r="17" fill="#0d6e5c"/><path d="M56 38a12 12 0 1 0 4 16 14 14 0 0 1-4-16Z" fill="#fdf3dd"/></svg>'},
   {id:"stories", title:"قصص الأنبياء", sub:"قصة قصيرة لكل نبي",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 24c-9-7-21-8.6-30-6v50c9-2.6 21-1 30 6 9-7 21-8.6 30-6V18c-9-2.6-21-1-30 6Z" fill="#fdf6ec" stroke="#8e6cc8" stroke-width="3.4"/><path d="M48 24v50" stroke="#8e6cc8" stroke-width="3.4"/><path d="M62 30a9 9 0 1 0 3 12 11 11 0 0 1-3-12Z" fill="#f4b942"/><path d="M26 34h14M26 44h14M26 54h10" stroke="#c9b8e8" stroke-width="3.4" stroke-linecap="round"/></svg>'},
-  {id:"quiz", title:"لعبة أسئلة دينية", sub:"جاوب وخد نجمة",
+  {id:"quiz", title:"لعبة أسئلة دينية", sub:"أجب وخذ نجمة",
    art:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#e2f4dc" stroke="#2fae6a" stroke-width="3"/><path d="M38 36c0-7 5-12 11-12s11 4.4 11 11c0 8-10 9-10 17" fill="none" stroke="#0d6e5c" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="66" r="5" fill="#e8a33d"/></svg>'}
 
 ];
@@ -256,7 +256,7 @@ var KIDS_ICONS = {
   "حيوانات":'<img src="data:image/png;base64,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" alt="" aria-hidden="true">',
   "أخلاق المسلم الصغير":'<img src="data:image/png;base64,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" alt="" aria-hidden="true">'
 };
-KIDS_ICONS["اختار سورة تحفظها"] = KIDS_ICONS["حفظ القرآن"];
+KIDS_ICONS["اختر سورة تحفظها"] = KIDS_ICONS["حفظ القرآن"];
 KIDS_ICONS["أناشيد أطفال إسلامية"] = '<img src="data:image/png;base64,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" alt="" aria-hidden="true">';
 KIDS_ICONS["أسماء الله الحسنى"] = '<img src="data:image/png;base64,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" alt="" aria-hidden="true">';
 KIDS_ICONS["قصص الأنبياء"] = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAARZUlEQVR42u2Zd5hW9ZXHP7e+vcz7zjt9hhlg6CAdBZEiasQgiTXBFGN3U2xINFnXmNgSY826do0aE0XsgqIQpIh0qQNMg5mB6e2dt9/22z/YsGZNstnVPOYPzz/3ec59zu+e7z3fU+658KV8KV+sCHH/sWvr9eqfdPFN35vb8d63H9n50Kyn3r56WDHAnrunSv+I58uf9QBJug5x+HpFKrnPev+G4sGi/YE1PndsdcOeupkd7fEnhBboBDAtW/xTRiC5dpEM8NrV7mrR/2S/6HxSLP9+yfbj91dN44HJnn9O+my9axxCHHux2ZprtwnxjnjrR4PE6iXFswA+vnus/o/24TNR6IRZkxVJkjj45IwzXVXDJh1euRJNTjfXTX38I4CGI7a5+edj/nkBaEVeCcAb8p9Goh+RbqWorKD3qvMWGEL8UYp5TDHt3/b+mc2bN45lzc2jvngA624aBiQEgJ1Nl9DRiKLaaIFw2Qs/HB+UpLmirTshia4bjlWpjh8DMHvOcHn2nfuO6VK3fnEATrm7FjoGJIBcxoxbAwP4IuFccZE/f/iwwLkAFy4+17X1xRp5zyNnSTuW7pBF80+04PxljiRJiPprJMl322cGoH4W40R7GgDH1jf2tnRdYUcdKVRYRIHd/cAT5+dtlkY/XPPJlsEP33fqf7fw5FwqPVwa+uBT7S+frRSd/6b9heVAf1vKBmhqEC+3tqfb++vq9a7OHqN87KDgN248f3Pjaxf86IULqbjaTXDDfXPLuj667gYt4HvP6B84VmazxhffGwaWzlMAdj8448y9D04Wq5dUiX3PnpYRR+8QQrwkRN8LaaP53pa+bTfkxKaLxJY7x94EMLD8PA3gwFMXf3HO22/NB8B4d4ECsOn+k8/ZcPeU5JZbR4p1Px0u9j17luh471LRvmy+2HjXeLH51qHXf9J++c8WqQDP33bpcd13l5zGd5ac8fdPAp8XmNTyryq+s962655ZUJTLJS6zc+Zsx0wU2LnkgEDbnEmbT5xyR+MBgCUnjQlOmaIq5z+0s+/9Jd+WL6uqEadmo3JZtMzZ29Qhv3rLcvuGRy7g3quX/mMj8PO5Q3n8/FHSjjvOVOoeOkfNvHqu63+z2XzrzKn27rvqVtxzcfutC06eDSBWP/pnuXj+LxbopfOGSQBzb5z7+Tm8//Z5ALzzg+nyxhtnqGL7VZ8qAk+dOlYTQkjbV4yT2n4FYsM5imi5WgfoX3PLdGPTEiHqbhHLrj9NPH3ZnCMAZ18zcey375j1FSHWeL928+k3/umsM6+bI39uFNp7+1zG/OsfWX3DDOXUez88Xvq+VuIK/cu3ZoxQdSYVRj3T9jX2zH13Vc07T+8fuOKFK0/ULnpsk7nk5Imu6eP0aVNPrX6oeFTFCa11bebSpftkTc9X0uWuh5vKrdr92zoWS7IWl1XFcJB/m4gnl295dmvjrGtmSWsfXCs+Ux+o+/V8qhev4MObZ2kz7lprPr5owoiALn7k1tVRqlcdFYq4YqOHldDY0sc76w9hyK7Lbz99SMNFj236JcAtP5v5cltz3wLbhvoPa5z84qhWWBJl+8GcKCzI/77d2d3U0WsWJBKp8lDYY+jIJ4VU63kAx7A/WyPb9ttrqb74ATb+5BRl+p1rzcXTK0eGA9qmsjw9qHo0IgVRXD5d1B7ptf/j+W1Egm5JVVX5QFvq7sXTKzpuvm52lZlMLkgjzGzapXh9EXnnnnYa9rdQmlckHenqtHotUVZV4c+Ifc3drbJXMyxHT3p81cBWE1UC/n8RKAYmffd+SXx3sSJJZdbbN54xFbLveRQpmNLUXDYj1MYDnbJpWtKK9fVq0KUytCxK2pJEPGVhCfuZ7gGHjpQljFRKy6a6GD6yGCNjMagqRn3zAG5dlYeESuU6R7RP7XUv2zRcLiofWfLSg1fW7nh15SzpvveCzv85B8y9v0cbswghhCRJ0nH0143zPF4yZNDl8aRjmZat+l0KAxmTcNCDojh0xQ1aExZ+XaXA5xOTpo8SxWUxUt3dct3e/bjCEUpKwkR0i844vP5BE2UlZaRDHuHRo1JMStF64P35d67qfAdga+1L8pRhFzp/9yjRs+JyAHatfUay9jziliRJHN3022us9o+2CaPm2Z/+4cXyRMo2E4aphsNePAGdqoowlltn2JAYLgV2NvZQ09JLJOaTBjKGvGf7HnnXll3UNXSSdcBUw9S2OTR3WZz99fGMG6cQs1KSpnid3sQAvrIpD9ut69e0rHvk5inDLnSyW+5z191/sgTQ+btz/zaFovOfoHfVlVJk3mMC3s/++zcGj0H336tomvL2bx6dVF/TgO5ScQvI82vEMxaxkE5xoUZ9S4JUxmLR6aOpKA0SUmxqD+zmUEucorCPwRVR3lu5k/O+EWHizOEMGVOA7vOw7t5HiRYpkKfJNcl2pz0bqjp0qLXKpXtm33de1Rr31Os3HRtZzpGCF7wi/iaAPc9fLEXmPSY2PXtJudXbcW1Kq1xYXDlUefr2nxsblq+Qk7ZHmjVpkDK8PIwlHMIBFzYSEZ+H0kIoirqJhrxkk2naehLkB/xYJSrJtInlCHSXm4knBBg5rxqnK0n3gTo8ReWke3rQkq3MHh+UM5kB0b3zNXPIGVfolZNnv7T2hIpXInn+h4MXvNpQ/9jX5KFXvu78VQpVhG0FwO49dGlJQez6SOmQIZLb5ygeVff4w+rMKYMVVYLeRI6+pAm2TS5ncbi5j2K/QsSrg2NTXBJhUHk+WQG5jI1HV2jts4gVx6gcXEx8y06693yMP6Ax5eIFDDpxEllDoqPLIpcWkm4ldNUTcfJKBlVo/th1bW0dPwDwaYb8V3Pg7Wunk+xsdACs7vis/Udy+PKiJoYhDxkSIyNc1DR2ks4apDMmhT6ZgbSJZQuieR7e2tyKqkDQ76WrO04ikcLKmXQkLUAiYwq8YR9aqhPDMPAWFtPba7B/2Ur6dm6iqgSqimzyCnzgpFFlSY4WllgH2gx6O7MzAYovWWF9dPMpfxnAu0eSUumlHzq//94E/10H7FE5l4uA16caiR7GVcqUl8TIGhaOorCnJYGm63QmbHriaWzDJJUxifel6W3voLOtm44jXfQkbDKWRK9hkTZkzhyr0GnJGIqL/au3cvCtVSQ6mrFHzmJXyXxq8iYTiMUo8iaxkj0EQmFF0VUebab66SvGxADeaEpIfzEH1gQLJUAsOuoMmlBZVFAVLSQQCNHU3s6y9AzcpxQQePlxjnaniGk227cexO9X0X1BGo4mmFzuo9NTTl9rC2rFdLqPHKJ+6zpipcVIkod+3ce+yZejBr3ota9RPKSYQAh6xl9PeMZCxgPvtfbz+q6dnBN/jNP6dpEJTZAqQi6Rzi8MXnKofxDQ9aYr+meN7XgECsoiMkBezH/S7MpiYgWlVigakXYd6eXp9w+xOhmkqWgi/d0DpDU/wXnfwplzBZsPZzna0MKOw32s3lTD0EWLuenXTzL+/pcYddMvsVJpjqZkWkfMZkuri0yfjfdIC05rLbLLTc42aXzxZn71m0cJHt7H4KFl3CgW8E7TAMX5YUKxEntGSZig3zULIBT0yp+KQKiqAFM/pney1uzqQADFH4RwhLXNvTQnB9CcTkR5KWNnXkNvxQjiJcUMDUfp1wrp3bqB4oDClIXn8puao9T9YSkvrtrG2dddip0x2L58HXbapnXNKpzsDsaNHExg2iW05XTc699gdMDmkdcb6OrLEvUIvL48nhuIMN/vRY+USoMD7WiGNRe41+dzifyJw+necfC/AVSdNEba8K9/sL5/20+11/esnj4i4sVRNRnhUNeZJOTy4isqYubYKmaMHsmYomLW7KrhiQ8+wJcXxLPgPJSRQ9na0cOOho1s/OAjBo8ewbJX3qVwSDUVl1RyaNdedIKUzLuILhtW7N1HT/9RNNcJvJzTmflVjQ2NTbTv2Mu42dPoq46B5eDJK5TLXQK/I6b0TJ0UXHXnywMlcyYep5EKEC2LyoD9VtPWMRXRUFVlyCNc3qBs9HcjDRvM6cESSpUMDTu288Zzb3Dld84joKoUOAqWomLKChvfXkVxpofFZ05jSFkJHzbUs3N7DfGaNK5IlGA0yqjifOTOIwQGxZgwYwy1H+/DSCbxDooiBYO4WjoZXRVlUFU+e/ocBhJ9hMJhKerRnap8f6xdzk7IwdpYZb7cCvZxAKZXkQDiRnrmgmHDCQdCdiBaoO6qrWXL2hpOqO5nR0cvhj+Ka0yQH9/zHPh8aEUx8gMuwl6JoYOLKBw+jryAh6iRJSIMTpw5mtr6duKNBwgX5rP24zrsRCsnLTyDd7fvJez1kOcNIrXFkRvaGeI1mXPhbHarpTS/s5HdDfWcXD0Kvz/ojCuNyjsyR+bmYK07zyPzSQBSsUcAOJncaWMLI+DOk9RAkLW799PbcIS1/WnUoI8R+SaVpXlULhxHVBNUFhURyQ+RtR2a0yZb123iyR2N4AlT5RNo6Qyu6moYO5FseoDpsSSTx8xDz0B1qY3sytKXNegxB8j6dfrUPJ7a3U977U6cjj5Wb4pz8tSTUfwF0vBwHAx7NkC4LM/+1DR6zeILAksbDtX/7utzCoZWDhcVU78qpbrqaeloI5MzcKs60XCESDiKGs0DYYNlgylAVcDlAiPDup27uG3Zeta3WMQ0idb+FNOG+Hjo0jOZOu5EEA4ke0GyQZZBc4NjY/a0cvhIK30DKTSXTjDgo7igEG/JBHa/9YhoOrhDumrN/kRJYWDItmfWdH16nF4wbfrEsvCHb379dMfy58mJpEUgnI/P5UaSbNLJfvq6euiPJ+nv7SY50EM2k8RxLGRVw+vPo6CskrHDqomFVH723Cpue/cIPz6rnLuvWkiiH7Zv20ZPx2ES8T6yuRyKrKK7Xbg9AYKhMNFolPxoDH9eFFlzk8pmGejvRCWL0VxrX7H+gLKlI/MV3t248lON7Bcj1W/KsTIUX57T0tIkm9kkR+t3kTNMcpkMppFGOCaa5sbj9RKO+EDy4wiBbZpkUykO7V7P9g/eomLwCC47fToleoaFp03i9VdW0Lh3G5H8EKFQPvlFMVRVQ5JBOBbCsTBzPTQ1ttF40EJCoGo6Xr8fn9+DyxvG74+KOWVRZvkPffMeWPk/IvC4su3ep/aHBp9R3dRnON1NtbLL7cWWBG6vB7fHjcfrQ1c1EBaObSEJUGQZIcmYpkUuk6Y/kaQvniQZHyAYzmfUiJEcbKynp7OdYDhENBwk5PfhdrvQdQ1JEgjhICQZWXUhqRpG1iBnZMjlcmQzBsJxwHbw+IIim0xIyfoNrdt6wsPvWfpR8jiArc+cPTbdHd/Wbg3TbDPluNxeKepRhFtyhCUcHAeypsFAwiCRydKbzpJI5zAcBwuBLsuEPDrFQTeF4aCUM02ls7ONjkSCqNtNYVEpPrfX7oonRHNfingmR8aykSVwuTSiXg8RrwufruFxq3hdKpqqoes6piNJnamc5BgWmZyE1b1TjgXlUxb88uP1xynk8xctmDx+qP7yso8RmayiyhKPtQmaJA3ZNOnPmGQciawQZG2HnJAQQiAkcCwHx7BRBbhcCicFNQYZPWJpbb/TkxL4NVg0ulNuc0eVDxMWyVQGy3KQdR1VV1BlGYk+NAdcioxHU/BoMj5VRlJUipwc36nUyFng0hTOWTiBg00958EnAGxfubt2yx9Fg9clcslExjatHAPNZs9GEWjK86pCCGwZydRUxXSpiuVCmKokWzi27djCtGTZEkJYiUSqZ0W3c6rH71rkLi5RymUJQ1V5MWmS6Rx4Q9eV5Xled0h1kEFokiKriiprtlA02xGqg6QNWI7aY1iahND7M8iziJfFPWokJWRCQY/6+2W7fJrC7r/0US/913Bnf9YNXsW8yaciiRmK31WoOFKvGc9uaPpg+8rPYTmo/Gmv/OUf+i/lSzkm/wmrTdpINZiURwAAAABJRU5ErkJggg==" alt="" aria-hidden="true">';
@@ -270,10 +270,10 @@ function kidsHome(){
   if(total === 0) row = STAR_DIM + STAR_DIM + STAR_DIM;
   var html = '<div class="kids-stars"><span class="ks-star">' + STAR + '</span>' +
     '<b>نجومي: ' + ar(total) + '</b>' +
-    '<span style="color:var(--muted);font-weight:800">كل ما تحفظ آية أو تخلص خطوة تاخد نجمة</span>' +
+    '<span style="color:var(--muted);font-weight:800">كلما حفظت آية أو أنهيت خطوة تأخذ نجمة</span>' +
     '<span class="ks-row">' + row + '</span>' +
     '<button class="kids-reset-btn" type="button" id="kidsResetBtn"' +
-    (total === 0 ? ' disabled' : '') + '>ابدأ من الأول</button></div><div class="kids-grid">';
+    (total === 0 ? ' disabled' : '') + '>ابدأ من جديد</button></div><div class="kids-grid">';
   KIDS_CARDS.forEach(function(c){
     var bigIcon = window.KIDS_ART && KIDS_ART.kidsIcons && KIDS_ART.kidsIcons[c.id];
     var bigArt = bigIcon ? '<img class="kids-card-art" src="' + bigIcon + '" alt="" aria-hidden="true">' : c.art;
@@ -335,7 +335,7 @@ function ayahText(d, idx){
 function kidsSurahList(){
   stopKidsAudio();
   var render = function(){
-    var html = kidsBack("لأطفال متاب") + '<h3 class="kids-h">اختار سورة تحفظها</h3><div class="kids-surahs">';
+    var html = kidsBack("لأطفال متاب") + '<h3 class="kids-h">اختر سورة تحفظها</h3><div class="kids-surahs">';
     KIDS_SURAHS.forEach(function(n){
       var d = surahData(n);
       if(!d) return;
@@ -414,9 +414,9 @@ function kidsAyah(n, idx){
     '<div class="kids-dots">' + dots + '</div>' +
     '<div class="kids-actions">' +
     '<button class="kids-btn primary" type="button" id="kidsListenBtn">' +
-    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>اسمع الآية</button>' +
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>استمع إلى الآية</button>' +
     '<button class="kids-btn" type="button" id="kidsRepeatBtn" aria-pressed="false">' +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>كرر معايا</button>' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>كرر معي</button>' +
     '<button class="kids-btn" type="button" id="kidsDoneBtn">' +
     STAR + 'أنا حفظتها</button>' +
     '</div></div>';
@@ -440,12 +440,12 @@ function kidsCelebrate(n, idx){
   var d = surahData(n), last = idx >= d.ayahs.length - 1;
   kidsView.innerHTML = '<div class="kids-celebrate"><div class="kc-star">' + STAR_BIG + '</div>' +
     '<h3>أحسنت يا بطل</h3>' +
-    '<p>' + (last ? 'خلصت سورة ' + escH(surahShortName(d)) + ' كلها، ما شاء الله عليك' :
+    '<p>' + (last ? 'أنهيت سورة ' + escH(surahShortName(d)) + ' كلها، ما شاء الله عليك' :
       'حفظت الآية ' + ar(idx + 1) + ' من سورة ' + escH(surahShortName(d))) +
-    ' — نجومك بقت ' + ar(starTotal()) + '</p>' +
+    ' — أصبحت نجومك ' + ar(starTotal()) + '</p>' +
     '<div class="kids-actions">' +
-    (last ? '<button class="kids-btn primary" type="button" id="kcNext">اختار سورة تانية</button>'
-          : '<button class="kids-btn primary" type="button" id="kcNext">الآية اللي بعدها</button>') +
+    (last ? '<button class="kids-btn primary" type="button" id="kcNext">اختر سورة أخرى</button>'
+          : '<button class="kids-btn primary" type="button" id="kcNext">الآية التالية</button>') +
     '<button class="kids-btn" type="button" id="kcHome">الرجوع للقائمة الرئيسية</button>' +
     '</div></div>';
   $id("kcNext").addEventListener("click", function(){
@@ -468,19 +468,19 @@ function faceArt(extra){
     '<path d="M86 100c8 7 20 7 28 0" fill="none" stroke="#b06a3b" stroke-width="4" stroke-linecap="round"/>' + (extra || ""));
 }
 var WUDU_STEPS = [
-  {t:"النية وغسل الكفين", p:"قول بسم الله في قلبك، واغسل كفيك ثلاث مرات.",
+  {t:"النية وغسل الكفين", p:"قل بسم الله في قلبك، واغسل كفيك ثلاث مرات.",
    art:dropArt('<path d="M62 118V62a10 10 0 0 1 20 0v-8a9 9 0 0 1 18 0v8a9 9 0 0 1 18 0v46c0 22-12 34-28 34s-28-12-28-24Z" fill="' + SKIN + '"/><g fill="#8fd8f2"><circle cx="52" cy="52" r="6"/><circle cx="140" cy="44" r="7"/><circle cx="150" cy="78" r="5"/><circle cx="44" cy="86" r="5"/></g>')},
-  {t:"المضمضة", p:"خد مية في بقك وحركها، وبعدين طلعها. اعمل كده ثلاث مرات.",
+  {t:"المضمضة", p:"خذ ماء في فمك وحرّكه، ثم أخرجه. افعل ذلك ثلاث مرات.",
    art:faceArt('<ellipse cx="100" cy="102" rx="15" ry="9" fill="#8fd8f2"/><circle cx="72" cy="118" r="5" fill="#8fd8f2"/><circle cx="128" cy="118" r="5" fill="#8fd8f2"/>')},
-  {t:"الاستنشاق", p:"شم المية بأنفك بهدوء، وبعدين طلعها. اعمل كده ثلاث مرات.",
+  {t:"الاستنشاق", p:"استنشق الماء بأنفك بهدوء، ثم أخرجه. افعل ذلك ثلاث مرات.",
    art:faceArt('<path d="M100 84v14c0 5-6 7-10 5" fill="none" stroke="' + SKIN_D + '" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="112" r="5" fill="#8fd8f2"/><circle cx="116" cy="112" r="5" fill="#8fd8f2"/>')},
-  {t:"غسل الوجه", p:"اغسل وشك كله من فوق لتحت، ثلاث مرات.",
+  {t:"غسل الوجه", p:"اغسل وجهك كله من الأعلى إلى الأسفل، ثلاث مرات.",
    art:faceArt('<g fill="#8fd8f2"><circle cx="56" cy="60" r="6"/><circle cx="144" cy="60" r="6"/><circle cx="50" cy="96" r="5"/><circle cx="150" cy="96" r="5"/><circle cx="100" cy="132" r="5"/></g>')},
-  {t:"غسل اليدين", p:"اغسل إيدك اليمين لحد الكوع ثلاث مرات، وبعدين اليسار زيها.",
+  {t:"غسل اليدين", p:"اغسل يدك اليمنى حتى المرفق ثلاث مرات، ثم اليسرى مثلها.",
    art:dropArt('<path d="M34 128 92 62a13 13 0 0 1 19 17l-52 60Z" fill="' + SKIN + '"/><path d="M92 62l26-26a13 13 0 0 1 19 18l-26 25Z" fill="' + SHIRT + '"/><g fill="#8fd8f2"><circle cx="52" cy="96" r="6"/><circle cx="140" cy="96" r="6"/><circle cx="96" cy="128" r="5"/></g>')},
-  {t:"مسح الرأس والأذنين", p:"بل إيديك وامسح راسك من قدام لورا مرة واحدة، وبعدين امسح ودانك.",
+  {t:"مسح الرأس والأذنين", p:"بلّل يديك وامسح رأسك من الأمام إلى الخلف مرة واحدة، ثم امسح أذنيك.",
    art:faceArt('<path d="M52 58a52 52 0 0 1 96 0" fill="none" stroke="#2b8fc7" stroke-width="7" stroke-linecap="round"/><circle cx="54" cy="84" r="9" fill="' + SKIN + '"/><circle cx="146" cy="84" r="9" fill="' + SKIN + '"/>')},
-  {t:"غسل القدمين", p:"اغسل رجلك اليمين لحد الكعب ثلاث مرات، وبعدين اليسار زيها. كده خلصت الوضوء.",
+  {t:"غسل القدمين", p:"اغسل قدمك اليمنى حتى الكعب ثلاث مرات، ثم اليسرى مثلها. هكذا أنهيت الوضوء.",
    art:dropArt('<path d="M64 34h30v62c16 4 30 12 30 24H64Z" fill="' + SKIN + '"/><path d="M64 34h30v18H64Z" fill="' + PANTS + '"/><g fill="#8fd8f2"><circle cx="48" cy="92" r="6"/><circle cx="140" cy="104" r="6"/><circle cx="118" cy="132" r="5"/></g>')}
 ];
 function figure(pose){
@@ -641,31 +641,31 @@ function figure(pose){
     head(93, 34, 16, true) + '</svg>';
 }
 var SALAH_STEPS = [
-  {t:"عدد ركعات كل صلاة", p:"كل صلاة لها عدد ركعات، والركعة الواحدة هي اللي هنتعلم حركاتها دلوقتي:",
+  {t:"عدد ركعات كل صلاة", p:"لكل صلاة عدد ركعات، والركعة الواحدة هي التي سنتعلم حركاتها الآن:",
    say:["الفجر: ركعتان","الظهر: أربع ركعات","العصر: أربع ركعات","المغرب: ثلاث ركعات","العشاء: أربع ركعات"],
-   after:"الفجر ركعتان بس، فبعد الركعة التانية تقعد للتشهد الأخير على طول. أما المغرب والظهر والعصر والعشاء ففيهم تشهد أوسط بعد الركعة التانية، وبعدين تكمل.",
-   afterGirl:"الفجر ركعتان بس، فبعد الركعة التانية تقعدي للتشهد الأخير على طول. أما المغرب والظهر والعصر والعشاء ففيهم تشهد أوسط بعد الركعة التانية، وبعدين تكملي.",
+   after:"الفجر ركعتان فقط، فبعد الركعة الثانية تجلس للتشهد الأخير مباشرة. أما المغرب والظهر والعصر والعشاء ففيها تشهد أوسط بعد الركعة الثانية، ثم تكمل.",
+   afterGirl:"الفجر ركعتان فقط، فبعد الركعة الثانية تجلسين للتشهد الأخير مباشرة. أما المغرب والظهر والعصر والعشاء ففيها تشهد أوسط بعد الركعة الثانية، ثم تكملين.",
    art:figure("count")},
-  {t:"تكبيرة الإحرام", p:"اقف وارفع إيديك جنب ودانك وقول:", pGirl:"اقفي وارفعي إيديك جنب ودانك وقولي:", say:["الله أكبر"], art:figure("stand")},
-  {t:"قراءة الفاتحة", p:"حط إيدك اليمين على اليسار واقرأ سورة الفاتحة:", pGirl:"حطي إيدك اليمين على اليسار واقرئي سورة الفاتحة:",
+  {t:"تكبيرة الإحرام", p:"قف وارفع يديك بجانب أذنيك وقل:", pGirl:"قفي وارفعي يديك بجانب أذنيك وقولي:", say:["الله أكبر"], art:figure("stand")},
+  {t:"قراءة الفاتحة", p:"ضع يدك اليمنى على اليسرى واقرأ سورة الفاتحة:", pGirl:"ضعي يدك اليمنى على اليسرى واقرئي سورة الفاتحة:",
    say:["بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ","ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ","مَـٰلِكِ يَوْمِ ٱلدِّينِ","إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ","ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ","صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"],
    art:figure("qiyam")},
-  {t:"قراءة سورة قصيرة", p:"بعد الفاتحة اقرأ سورة قصيرة، زي سورة الإخلاص:", pGirl:"بعد الفاتحة اقرئي سورة قصيرة، زي سورة الإخلاص:",
+  {t:"قراءة سورة قصيرة", p:"بعد الفاتحة اقرأ سورة قصيرة، مثل سورة الإخلاص:", pGirl:"بعد الفاتحة اقرئي سورة قصيرة، مثل سورة الإخلاص:",
    say:["قُلْ هُوَ ٱللَّهُ أَحَدٌ","ٱللَّهُ ٱلصَّمَدُ","لَمْ يَلِدْ وَلَمْ يُولَدْ","وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌ"],
    art:figure("surah")},
-  {t:"الركوع", p:"انحني وحط إيديك على ركبك وقول ثلاث مرات:", pGirl:"انحني وحطي إيديك على ركبك وقولي ثلاث مرات:", say:["سبحان ربي العظيم"], art:figure("ruku")},
-  {t:"الرفع من الركوع", p:"اقف تاني وقول:", pGirl:"اقفي تاني وقولي:", say:["سمع الله لمن حمده","ربنا ولك الحمد"], art:figure("qiyam")},
-  {t:"السجود", p:"اسجد وحط جبهتك على الأرض وقول ثلاث مرات:", pGirl:"اسجدي وحطي جبهتك على الأرض وقولي ثلاث مرات:", say:["سبحان ربي الأعلى"], art:figure("sujud")},
-  {t:"التشهد الأوسط", p:"لو الصلاة ثلاث ركعات زي المغرب، أو أربع ركعات زي الظهر والعصر والعشاء، بعد الركعة التانية اقعد واقرأ نص التشهد:", pGirl:"لو الصلاة ثلاث ركعات زي المغرب، أو أربع ركعات زي الظهر والعصر والعشاء، بعد الركعة التانية اقعدي واقرئي نص التشهد:",
+  {t:"الركوع", p:"انحنِ وضع يديك على ركبتيك وقل ثلاث مرات:", pGirl:"انحني وضعي يديك على ركبتيك وقولي ثلاث مرات:", say:["سبحان ربي العظيم"], art:figure("ruku")},
+  {t:"الرفع من الركوع", p:"قف مرة أخرى وقل:", pGirl:"قفي مرة أخرى وقولي:", say:["سمع الله لمن حمده","ربنا ولك الحمد"], art:figure("qiyam")},
+  {t:"السجود", p:"اسجد وضع جبهتك على الأرض وقل ثلاث مرات:", pGirl:"اسجدي وضعي جبهتك على الأرض وقولي ثلاث مرات:", say:["سبحان ربي الأعلى"], art:figure("sujud")},
+  {t:"التشهد الأوسط", p:"إذا كانت الصلاة ثلاث ركعات مثل المغرب، أو أربع ركعات مثل الظهر والعصر والعشاء، فبعد الركعة الثانية اجلس واقرأ نص التشهد:", pGirl:"إذا كانت الصلاة ثلاث ركعات مثل المغرب، أو أربع ركعات مثل الظهر والعصر والعشاء، فبعد الركعة الثانية اجلسي واقرئي نص التشهد:",
    say:["التحيات لله والصلوات والطيبات",
         "السلام عليك أيها النبي ورحمة الله وبركاته",
         "السلام علينا وعلى عباد الله الصالحين",
         "أشهد أن لا إله إلا الله",
         "وأشهد أن محمدًا عبده ورسوله"],
-   after:"وبعدين قوم وكمل باقي الركعات: في المغرب ركعة كمان، وفي الظهر والعصر والعشاء ركعتين كمان. وفي الركعات اللي بعد كده اقرأ سورة الفاتحة بس، من غير سورة قصيرة بعدها.",
-   afterGirl:"وبعدين قومي وكملي باقي الركعات: في المغرب ركعة كمان، وفي الظهر والعصر والعشاء ركعتين كمان. وفي الركعات اللي بعد كده اقرئي سورة الفاتحة بس، من غير سورة قصيرة بعدها.",
+   after:"ثم قم وأكمل بقية الركعات: في المغرب ركعة أخرى، وفي الظهر والعصر والعشاء ركعتان أخريان. وفي الركعات التالية اقرأ سورة الفاتحة فقط، دون سورة قصيرة بعدها.",
+   afterGirl:"ثم قومي وأكملي بقية الركعات: في المغرب ركعة أخرى، وفي الظهر والعصر والعشاء ركعتان أخريان. وفي الركعات التالية اقرئي سورة الفاتحة فقط، دون سورة قصيرة بعدها.",
    art:figure("sit")},
-  {t:"التشهد الأخير والسلام", p:"في آخر ركعة اقعد واقرأ التشهد كامل:", pGirl:"في آخر ركعة اقعدي واقرئي التشهد كامل:",
+  {t:"التشهد الأخير والسلام", p:"في آخر ركعة اجلس واقرأ التشهد كاملًا:", pGirl:"في آخر ركعة اجلسي واقرئي التشهد كاملًا:",
    say:["التحيات لله والصلوات والطيبات",
         "السلام عليك أيها النبي ورحمة الله وبركاته",
         "السلام علينا وعلى عباد الله الصالحين",
@@ -677,8 +677,8 @@ var SALAH_STEPS = [
         "اللهم بارك على محمد وعلى آل محمد",
         "كما باركت على إبراهيم وعلى آل إبراهيم",
         "إنك حميد مجيد"],
-   after:"وبعدين سلم يمين ويسار وقول: السلام عليكم ورحمة الله.",
-   afterGirl:"وبعدين سلمي يمين ويسار وقولي: السلام عليكم ورحمة الله.",
+   after:"ثم سلّم يمينًا ويسارًا وقل: السلام عليكم ورحمة الله.",
+   afterGirl:"ثم سلّمي يمينًا ويسارًا وقولي: السلام عليكم ورحمة الله.",
    art:figure("sit")}
 ];
 
@@ -706,17 +706,17 @@ function arkanArt(inner){
     '<circle cx="100" cy="82" r="72" fill="var(--gold-soft)"/>' + inner + '</svg>';
 }
 var ARKAN_STEPS = [
-  {t:"الشهادتان", p:"أول ركن: نقول من قلبنا إن مفيش إله إلا الله، وإن سيدنا محمد رسول الله.",
+  {t:"الشهادتان", p:"الركن الأول: نقول من قلوبنا إنه لا إله إلا الله، وإن سيدنا محمدًا رسول الله.",
    say:["أشهد أن لا إله إلا الله","وأشهد أن محمدًا رسول الله"],
    art:arkanArt('<path d="M122 34a46 46 0 1 0 34 74 54 54 0 0 1-34-74Z" fill="#f4b942"/><path d="M138 52l4.6 9.4 10.4 1.4-7.6 7.2 1.9 10.2-9.3-5-9.3 5 1.9-10.2-7.6-7.2 10.4-1.4Z" fill="#e8a33d"/><path d="M72 128c-14-10-20-19-20-28 0-8 6-14 13-14 4 0 7 2 9 5 2-3 5-5 9-5 7 0 13 6 13 14 0 9-6 18-20 28l-2 1.6Z" fill="#c94f3d" transform="translate(18,-6)"/>')},
-  {t:"إقام الصلاة", p:"تاني ركن: نصلي الصلوات الخمس كل يوم، الفجر والظهر والعصر والمغرب والعشاء.",
+  {t:"إقام الصلاة", p:"الركن الثاني: نصلي الصلوات الخمس كل يوم، الفجر والظهر والعصر والمغرب والعشاء.",
    say:["الفجر","الظهر","العصر","المغرب","العشاء"],
    art:arkanArt('<rect x="42" y="86" width="116" height="52" rx="8" fill="#fdf3dd"/><path d="M100 30c3 16 24 21 24 40H76c0-19 21-24 24-40Z" fill="#2fae8f"/><path d="M108 20a10 10 0 1 0 6 17 12 12 0 1 1-6-17Z" fill="#f4b942"/><rect x="30" y="62" width="12" height="76" rx="4" fill="#0d6e5c"/><path d="M36 42l7 20H29Z" fill="#f4b942"/><rect x="158" y="62" width="12" height="76" rx="4" fill="#0d6e5c"/><path d="M164 42l7 20h-14Z" fill="#f4b942"/><path d="M100 100c8 6 12 11 12 19v19H88v-19c0-8 4-13 12-19Z" fill="#7a4a21"/><rect x="42" y="86" width="116" height="10" fill="#f4b942"/>')},
-  {t:"إيتاء الزكاة", p:"تالت ركن: اللي عنده فلوس كتير يدي جزء منها للفقراء والمحتاجين، عشان نساعد بعض.",
+  {t:"إيتاء الزكاة", p:"الركن الثالث: من عنده مال كثير يعطي جزءًا منه للفقراء والمحتاجين، لنساعد بعضنا بعضًا.",
    art:arkanArt('<rect x="52" y="92" width="96" height="48" rx="10" fill="#2fae8f"/><rect x="52" y="92" width="96" height="14" rx="7" fill="#0d6e5c"/><rect x="84" y="97" width="32" height="5" rx="2.5" fill="#083f31"/><circle cx="100" cy="66" r="24" fill="#f4b942" stroke="#c47f1d" stroke-width="4"/><path d="M100 52l4.2 8.6 9.5 1.3-6.9 6.6 1.7 9.4-8.5-4.6-8.5 4.6 1.7-9.4-6.9-6.6 9.5-1.3Z" fill="#fff3cf"/><path d="M64 140c-8-6-12-11-12-17 0-5 4-9 8-9 3 0 5 1 6 3 1-2 3-3 6-3 4 0 8 4 8 9 0 6-4 11-12 17l-2 1.4Z" fill="#c94f3d" transform="translate(66,-2)"/>')},
-  {t:"صوم رمضان", p:"رابع ركن: في شهر رمضان نصوم من الفجر للمغرب، ما ناكلش وما نشربش، ونتعلم الصبر.",
+  {t:"صوم رمضان", p:"الركن الرابع: في شهر رمضان نصوم من الفجر إلى المغرب، لا نأكل ولا نشرب، ونتعلم الصبر.",
    art:arkanArt('<path d="M118 26a52 52 0 1 0 38 84 62 62 0 0 1-38-84Z" fill="#f4b942"/><path d="M142 44l4.6 9.4 10.4 1.4-7.6 7.2 1.9 10.2-9.3-5-9.3 5 1.9-10.2-7.6-7.2 10.4-1.4Z" fill="#e8a33d"/><g><rect x="82" y="96" width="36" height="44" rx="8" fill="#c94f3d"/><rect x="90" y="106" width="20" height="24" rx="6" fill="#ffe9b8"/><path d="M100 96V84M86 84h28" stroke="#7a4a21" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="118" r="6" fill="#f4b942"/></g>')},
-  {t:"حج البيت", p:"خامس ركن: اللي يقدر يسافر يروح يحج بيت الله الحرام في مكة، مرة واحدة في العمر.",
+  {t:"حج البيت", p:"الركن الخامس: من يستطيع السفر يذهب ليحج بيت الله الحرام في مكة، مرة واحدة في العمر.",
    say:["حج البيت لمن استطاع إليه سبيلا"],
    art:arkanArt('<path d="M58 58 100 40l42 18v78H58Z" fill="#2b2b30"/><path d="M58 58 100 76l42-18-42-18Z" fill="#3a3a41"/><path d="M58 74l42 18 42-18v14l-42 18-42-18Z" fill="#f4b942"/><rect x="88" y="104" width="24" height="32" rx="3" fill="#c47f1d"/><ellipse cx="100" cy="146" rx="62" ry="9" fill="#e8dcc0"/>')}
 ];
@@ -887,10 +887,10 @@ function kidsSteps(steps, title, key){
       (stepAfter ? '<p class="kstep-after">' + stepAfter + '</p>' : '') +
       '<div class="kids-dots">' + dots + '</div>' +
       '<div class="kids-step-nav">' +
-      '<button class="kids-btn" type="button" id="kPrev"' + (i === 0 ? " disabled" : "") + '>اللي قبلها</button>' +
+      '<button class="kids-btn" type="button" id="kPrev"' + (i === 0 ? " disabled" : "") + '>السابقة</button>' +
       (i < steps.length - 1
-        ? '<button class="kids-btn primary" type="button" id="kNext">الخطوة اللي بعدها</button>'
-        : '<button class="kids-btn primary" type="button" id="kNext">خلصت</button>') +
+        ? '<button class="kids-btn primary" type="button" id="kNext">الخطوة التالية</button>'
+        : '<button class="kids-btn primary" type="button" id="kNext">انتهيت</button>') +
       '</div></div>';
     bindBack(kidsHome);
     kidsView.querySelectorAll("[data-who]").forEach(function(b){
@@ -908,7 +908,7 @@ function kidsSteps(steps, title, key){
       else{
         awardDone(key);
         kidsView.innerHTML = '<div class="kids-celebrate"><div class="kc-star">' + STAR_BIG + '</div>' +
-          '<h3>' + (key === "salah" && salahWho === "girl" ? "أحسنتِ يا بطلة" : "أحسنت يا بطل") + '</h3><p>خلصت خطوات ' + title + ' — نجومك بقت ' + ar(starTotal()) + '</p>' +
+          '<h3>' + (key === "salah" && salahWho === "girl" ? "أحسنتِ يا بطلة" : "أحسنت يا بطل") + '</h3><p>أنهيت خطوات ' + title + ' — أصبحت نجومك ' + ar(starTotal()) + '</p>' +
           '<div class="kids-actions"><button class="kids-btn primary" type="button" id="kcHome">الرجوع للقائمة الرئيسية</button></div></div>';
         $id("kcHome").addEventListener("click", kidsHome);
       }
@@ -974,7 +974,7 @@ function nasheedPlay(i, btn){
     kidsAudio.src = src;
     kidsAudio.play().catch(function(){
       var st = btn.querySelector(".kn-state");
-      if(st) st.textContent = "ما قدرناش نشغلها، اتأكد من النت وجرّب تاني";
+      if(st) st.textContent = "تعذر تشغيلها، تأكد من الإنترنت وحاول مرة أخرى";
     });
     nasheedPaint();
   }
@@ -1011,7 +1011,7 @@ function nasheedPaint(){
       : '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>';
     var st = btn.querySelector(".kn-state");
     if(st) st.textContent = i === nasheedCurrent
-      ? (kidsAudio && kidsAudio.paused ? "متوقفة مؤقتا" : "بتشتغل دلوقتي")
+      ? (kidsAudio && kidsAudio.paused ? "متوقفة مؤقتا" : "تعمل الآن")
       : "";
   });
 }
@@ -1020,7 +1020,7 @@ function kidsNasheed(){
   nasheedCurrent = -1;
   var html = kidsBack("لأطفال متاب") +
     '<h3 class="kids-h">أناشيد أطفال إسلامية</h3>' +
-    '<p class="kids-new-sub">أناشيد جميلة من غير موسيقى، دوس على الأنشودة عشان تسمعها، ودوس تاني عشان توقفها. الأناشيد بتتخزن على جهازك أول ما الموقع يفتح عشان تتسمع من غير نت.</p>' +
+    '<p class="kids-new-sub">أناشيد جميلة دون موسيقى، اضغط الأنشودة لتسمعها، واضغط مرة أخرى لإيقافها. الأناشيد تُحفظ على جهازك عند فتح الموقع لتُسمع دون إنترنت.</p>' +
     '<div class="kids-nasheed-list">';
   KIDS_NASHEED.forEach(function(t, i){
     html += '<button class="kids-nasheed" type="button" data-nasheed="' + i +
@@ -1072,7 +1072,7 @@ if(kidsAudio){
     var btn = kidsView.querySelector('[data-nasheed="' + nasheedCurrent + '"]');
     if(btn){
       var st = btn.querySelector(".kn-state");
-      if(st) st.textContent = "خلصتها، خدت نجمة";
+      if(st) st.textContent = "أنهيتها، أخذت نجمة";
       var bar = btn.querySelector(".kn-prog i");
       if(bar) bar.style.width = "100%";
     }
@@ -1083,105 +1083,105 @@ if(kidsAudio){
 
 /* ---------- أسماء الله الحسنى للأطفال ---------- */
 var KIDS_ASMA = [
-["الرحمن","اللي رحمته واسعة وبتوصل لكل خلقه."],
-["الرحيم","اللي بيرحم عباده المؤمنين رحمة خاصة."],
+["الرحمن","الذي رحمته واسعة وتصل إلى كل خلقه."],
+["الرحيم","الذي يرحم عباده المؤمنين رحمة خاصة."],
 ["الملك","الملك الحقيقي لكل شيء في الدنيا والآخرة."],
 ["القدوس","الطاهر المنزه عن كل نقص."],
-["السلام","اللي بيسلم عباده من كل شر وأذى."],
-["المؤمن","اللي بيأمن عباده وبيصدق وعده."],
+["السلام","الذي يسلّم عباده من كل شر وأذى."],
+["المؤمن","الذي يؤمّن عباده ويصدق وعده."],
 ["المهيمن","الرقيب الحافظ على كل شيء."],
-["العزيز","القوي الغالب اللي محدش يقدر عليه."],
-["الجبار","اللي بيجبر الكسير وبيصلح أحوال عباده."],
+["العزيز","القوي الغالب الذي لا يقدر عليه أحد."],
+["الجبار","الذي يجبر الكسير ويصلح أحوال عباده."],
 ["المتكبر","العظيم المتعالي عن صفات الخلق."],
-["الخالق","اللي خلق كل شيء من العدم."],
-["البارئ","اللي خلق الخلق من غير مثال سابق."],
-["المصور","اللي صور الخلق في أجمل صورة."],
-["الغفار","اللي بيغفر ذنوب عباده مهما كترت."],
+["الخالق","الذي خلق كل شيء من العدم."],
+["البارئ","الذي خلق الخلق دون مثال سابق."],
+["المصور","الذي صوّر الخلق في أجمل صورة."],
+["الغفار","الذي يغفر ذنوب عباده مهما كثرت."],
 ["القهار","الغالب لكل شيء بقدرته."],
-["الوهاب","اللي بيدي العطايا الكتير من غير مقابل."],
-["الرزاق","اللي بيرزق كل مخلوق رزقه."],
-["الفتاح","اللي بيفتح أبواب الرحمة والرزق لعباده."],
-["العليم","اللي يعلم كل شيء، الظاهر والخفي."],
-["القابض","اللي بيضيق الرزق على من يشاء بحكمته."],
-["الباسط","اللي بيوسع الرزق على من يشاء."],
-["الخافض","اللي بيخفض المتكبرين الظالمين."],
-["الرافع","اللي بيرفع المؤمنين الطائعين درجات."],
-["المعز","اللي بيدي العزة لمن يشاء."],
-["المذل","اللي بيذل من يشاء بعدله."],
-["السميع","اللي يسمع كل شيء، حتى دعاءنا الخفي."],
-["البصير","اللي يشوف كل شيء، حتى في الضلمة."],
-["الحكم","العدل اللي بيحكم بين عباده بالحق."],
+["الوهاب","الذي يعطي العطايا الكثيرة دون مقابل."],
+["الرزاق","الذي يرزق كل مخلوق رزقه."],
+["الفتاح","الذي يفتح أبواب الرحمة والرزق لعباده."],
+["العليم","الذي يعلم كل شيء، الظاهر والخفي."],
+["القابض","الذي يضيّق الرزق على من يشاء بحكمته."],
+["الباسط","الذي يوسّع الرزق على من يشاء."],
+["الخافض","الذي يخفض المتكبرين الظالمين."],
+["الرافع","الذي يرفع المؤمنين الطائعين درجات."],
+["المعز","الذي يعطي العزة من يشاء."],
+["المذل","الذي يذل من يشاء بعدله."],
+["السميع","الذي يسمع كل شيء، حتى دعاءنا الخفي."],
+["البصير","الذي يرى كل شيء، حتى في الظلمة."],
+["الحكم","العدل الذي يحكم بين عباده بالحق."],
 ["العدل","المنزه عن الظلم، عدله كامل."],
-["اللطيف","اللي بيلطف بعباده ويرفق بيهم."],
-["الخبير","اللي يعلم بواطن الأمور وخفاياها."],
-["الحليم","اللي ما بيعجلش بالعقوبة ويدي فرصة للتوبة."],
+["اللطيف","الذي يلطف بعباده ويرفق بهم."],
+["الخبير","الذي يعلم بواطن الأمور وخفاياها."],
+["الحليم","الذي لا يعجّل بالعقوبة ويعطي فرصة للتوبة."],
 ["العظيم","العظيم في ذاته وصفاته وأفعاله."],
-["الغفور","اللي بيستر ذنوب عباده وبيغفرها."],
-["الشكور","اللي بيجازي على العمل القليل بالثواب الكتير."],
+["الغفور","الذي يستر ذنوب عباده ويغفرها."],
+["الشكور","الذي يجازي على العمل القليل بالثواب الكثير."],
 ["العلي","المتعالي فوق كل خلقه."],
 ["الكبير","الأكبر من كل شيء."],
-["الحفيظ","اللي بيحفظ السماوات والأرض وكل شيء."],
-["المقيت","اللي بيوصل لكل مخلوق رزقه وقوته."],
+["الحفيظ","الذي يحفظ السماوات والأرض وكل شيء."],
+["المقيت","الذي يوصل إلى كل مخلوق رزقه وقوته."],
 ["الحسيب","الكافي عباده، والمحاسب لهم يوم القيامة."],
 ["الجليل","العظيم الجليل صاحب الكمال."],
-["الكريم","اللي بيدي من غير ما يطلب مقابل."],
-["الرقيب","اللي شايف كل شيء وما بيغيبش عنه شيء."],
-["المجيب","اللي بيستجيب دعاء اللي يدعيه."],
-["الواسع","اللي وسع كل شيء رحمة وعلمًا."],
-["الحكيم","اللي بيحط كل شيء في مكانه الصح."],
-["الودود","اللي بيحب عباده الصالحين وبيحبوه."],
+["الكريم","الذي يعطي دون أن يطلب مقابلًا."],
+["الرقيب","الذي يرى كل شيء ولا يغيب عنه شيء."],
+["المجيب","الذي يستجيب دعاء من يدعوه."],
+["الواسع","الذي وسع كل شيء رحمة وعلمًا."],
+["الحكيم","الذي يضع كل شيء في مكانه الصحيح."],
+["الودود","الذي يحب عباده الصالحين ويحبونه."],
 ["المجيد","الشريف العظيم الكريم."],
-["الباعث","اللي بيبعث الناس يوم القيامة للحساب."],
-["الشهيد","الحاضر اللي ما بيغيبش عنه شيء."],
-["الحق","الثابت اللي وجوده حق لا شك فيه."],
-["الوكيل","اللي بنتوكل عليه في كل أمورنا."],
-["القوي","كامل القوة، ما بيعجزوش شيء."],
+["الباعث","الذي يبعث الناس يوم القيامة للحساب."],
+["الشهيد","الحاضر الذي لا يغيب عنه شيء."],
+["الحق","الثابت الذي وجوده حق لا شك فيه."],
+["الوكيل","الذي نتوكل عليه في كل أمورنا."],
+["القوي","كامل القوة، لا يعجزه شيء."],
 ["المتين","شديد القوة الثابت."],
 ["الولي","الناصر الحافظ لعباده المؤمنين."],
-["الحميد","المستحق للحمد والثناء دايمًا."],
-["المحصي","اللي أحصى كل شيء وعدّه."],
-["المبدئ","اللي بدأ الخلق أول مرة."],
-["المعيد","اللي بيعيد الخلق بعد الموت."],
-["المحيي","اللي بيحيي الموتى وبيهب الحياة."],
-["المميت","اللي كتب الموت على كل مخلوق."],
-["الحي","الحي دايمًا، لا يموت أبدًا."],
+["الحميد","المستحق للحمد والثناء دائمًا."],
+["المحصي","الذي أحصى كل شيء وعدّه."],
+["المبدئ","الذي بدأ الخلق أول مرة."],
+["المعيد","الذي يعيد الخلق بعد الموت."],
+["المحيي","الذي يحيي الموتى ويهب الحياة."],
+["المميت","الذي كتب الموت على كل مخلوق."],
+["الحي","الحي دائمًا، لا يموت أبدًا."],
 ["القيوم","القائم بنفسه، والقائم على تدبير كل شيء."],
-["الواجد","الغني اللي ما يحتاجش لحد."],
+["الواجد","الغني الذي لا يحتاج إلى أحد."],
 ["الماجد","الشريف الكريم العظيم."],
 ["الواحد","الواحد الأحد، لا شريك له."],
 ["الأحد","المنفرد بالكمال، لا مثيل له ولا شريك."],
-["الصمد","اللي كل الخلق يحتاجوه وهو ما يحتاجش لحد."],
+["الصمد","الذي كل الخلق يحتاجون إليه وهو لا يحتاج إلى أحد."],
 ["القادر","كامل القدرة على كل شيء."],
 ["المقتدر","تام القدرة، لا يمتنع عليه شيء."],
-["المقدم","اللي بيقدم من يشاء بحكمته."],
-["المؤخر","اللي بيؤخر من يشاء بحكمته."],
-["الأول","اللي كان قبل كل شيء."],
-["الآخر","اللي بيبقى بعد كل شيء."],
+["المقدم","الذي يقدم من يشاء بحكمته."],
+["المؤخر","الذي يؤخر من يشاء بحكمته."],
+["الأول","الذي كان قبل كل شيء."],
+["الآخر","الذي يبقى بعد كل شيء."],
 ["الظاهر","الظاهر بآياته فوق كل شيء."],
-["الباطن","اللي ما فيش شيء أقرب منه لعباده."],
+["الباطن","الذي لا شيء أقرب منه إلى عباده."],
 ["الوالي","المالك المدبر لأمور الخلق كلها."],
 ["المتعالي","المنزه المتعالي عن كل نقص."],
 ["البر","اللطيف بعباده، المحسن إليهم."],
-["التواب","اللي بيقبل توبة عباده مهما رجعوا."],
-["المنتقم","اللي بينتقم من الظالمين بعدله."],
-["العفو","اللي بيعفو عن الذنوب ويمحوها."],
+["التواب","الذي يقبل توبة عباده مهما رجعوا."],
+["المنتقم","الذي ينتقم من الظالمين بعدله."],
+["العفو","الذي يعفو عن الذنوب ويمحوها."],
 ["الرؤوف","شديد الرحمة والرأفة بعباده."],
-["مالك الملك","اللي الملك كله بيده، يديه لمن يشاء."],
+["مالك الملك","الذي الملك كله بيده، يعطيه من يشاء."],
 ["ذو الجلال والإكرام","صاحب العظمة والكرم والفضل."],
-["المقسط","العدل اللي بينصف المظلوم."],
-["الجامع","اللي بيجمع الناس ليوم القيامة."],
+["المقسط","العدل الذي ينصف المظلوم."],
+["الجامع","الذي يجمع الناس ليوم القيامة."],
 ["الغني","الغني عن كل الخلق."],
-["المغني","اللي بيغني من يشاء من عباده."],
-["المانع","اللي بيمنع العطاء عمن يشاء بحكمته."],
-["الضار","اللي بيقدر الضر على من يشاء بعدله."],
-["النافع","اللي بيقدر النفع لمن يشاء."],
+["المغني","الذي يغني من يشاء من عباده."],
+["المانع","الذي يمنع العطاء عمن يشاء بحكمته."],
+["الضار","الذي يقدّر الضر على من يشاء بعدله."],
+["النافع","الذي يقدّر النفع لمن يشاء."],
 ["النور","نور السماوات والأرض وهادي أهلها."],
-["الهادي","اللي بيهدي عباده للطريق الصح."],
-["البديع","اللي خلق كل شيء على غير مثال."],
-["الباقي","الباقي دايمًا بعد فناء كل شيء."],
-["الوارث","اللي بيرث الأرض ومن عليها."],
-["الرشيد","اللي بيرشد الخلق لمصالحهم."],
-["الصبور","اللي ما بيعجلش بعقوبة العاصين."]
+["الهادي","الذي يهدي عباده إلى الطريق الصحيح."],
+["البديع","الذي خلق كل شيء على غير مثال."],
+["الباقي","الباقي دائمًا بعد فناء كل شيء."],
+["الوارث","الذي يرث الأرض ومن عليها."],
+["الرشيد","الذي يرشد الخلق إلى مصالحهم."],
+["الصبور","الذي لا يعجّل بعقوبة العاصين."]
 ];
 function kidsAsma(){
   stopKidsAudio();
@@ -1215,23 +1215,23 @@ var KIDS_STORIES = [
 "سيدنا أيوب ابتلاه الله بمرض طويل وفقد ماله وأولاده، فصبر ولم يشتكِ إلا إلى الله. دعا أيوب ربه: أني مسني الضر وأنت أرحم الراحمين. فشفاه الله ورد إليه صحته وأهله وماله. تعلمنا الصبر عند المرض والشدة، وأن الفرج قريب لمن يصبر ويدعو.",
 "سيدنا شعيب أرسله الله إلى أهل مدين، وكانوا يغشون في الميزان وينقصون حقوق الناس. دعاهم شعيب إلى عبادة الله والعدل في البيع والشراء، فكذبوه وهددوه. أهلكهم الله بالرجفة والصيحة، ونجا شعيب والمؤمنون. تعلمنا الأمانة والصدق في التعامل مع الناس.",
 "سيدنا موسى كليم الله، ألقته أمه في النهر وهو رضيع خوفًا من فرعون، فربّاه الله في قصر فرعون نفسه. كلّمه الله عند جبل الطور وأعطاه العصا التي صارت ثعبانًا، وشق له البحر فنجا هو وبنو إسرائيل وغرق فرعون. أنزل الله عليه التوراة. تعلمنا أن الله يحفظ من يتوكل عليه وينصر الحق.",
-"سيدنا هارون أخو موسى، كان فصيح الكلام، فدعا موسى ربه أن يجعله وزيرًا يعينه في دعوة فرعون. ذهب هارون مع موسى إلى فرعون يدعوانه إلى الله. كان هارون حليمًا رحيمًا بقومه. تعلمنا أن نساعد إخوتنا ونقف جنبهم في الخير.",
+"سيدنا هارون أخو موسى، كان فصيح الكلام، فدعا موسى ربه أن يجعله وزيرًا يعينه في دعوة فرعون. ذهب هارون مع موسى إلى فرعون يدعوانه إلى الله. كان هارون حليمًا رحيمًا بقومه. تعلمنا أن نساعد إخوتنا ونقف بجانبهم في الخير.",
 "سيدنا ذو الكفل كان نبيًا صالحًا صبورًا، تكفّل أن يحكم بين الناس بالعدل ويصوم النهار ويقوم الليل فوفّى بما وعد. كان أمينًا حسن الخلق، فمدحه الله في القرآن مع الصابرين الأخيار. تعلمنا الوفاء بالوعد والصبر على الطاعة.",
 "سيدنا داود كان نبيًا وملكًا عادلًا، آتاه الله الزبور وصوتًا جميلًا كانت الجبال والطير تسبح معه. قتل داود وهو شاب جالوت الجبار بحجر صغير لأنه توكل على الله. كان يصنع الدروع بيده ويأكل من كسبه. تعلمنا الشجاعة والتوكل وأن الله ينصر من يثق به.",
-"سيدنا سليمان ابن داود، آتاه الله ملكًا عظيمًا وعلّمه كلام الطير والحيوان، وسخّر له الجن والريح. جاءه الهدهد بخبر ملكة سبأ، فدعاها إلى الإسلام فأسلمت. كان سليمان يشكر الله على نعمه دايمًا. تعلمنا شكر الله على النعم واستعمالها في الخير.",
+"سيدنا سليمان ابن داود، آتاه الله ملكًا عظيمًا وعلّمه كلام الطير والحيوان، وسخّر له الجن والريح. جاءه الهدهد بخبر ملكة سبأ، فدعاها إلى الإسلام فأسلمت. كان سليمان يشكر الله على نعمه دائمًا. تعلمنا شكر الله على النعم واستعمالها في الخير.",
 "سيدنا إلياس دعا قومه إلى عبادة الله وترك عبادة صنم اسمه بعل. كذبه أكثر قومه، فصبر على دعوتهم ولم ييأس. مدح الله إلياس في القرآن وجعله من عباده المؤمنين. تعلمنا الثبات على الحق حتى لو خالفنا أكثر الناس.",
 "سيدنا اليسع كان تلميذ إلياس وواصل دعوة قومه بعده إلى عبادة الله. كان نبيًا صالحًا صبورًا، وذكره الله في القرآن مع الأخيار. تعلمنا أن نكمل عمل الخير الذي بدأه من قبلنا.",
 "سيدنا يونس دعا قومه في نينوى فلم يستجيبوا، فتركهم غاضبًا وركب سفينة. هاج البحر فألقوه في الماء فابتلعه حوت عظيم. دعا يونس في بطن الحوت: لا إله إلا أنت سبحانك إني كنت من الظالمين، فنجاه الله. رجع يونس إلى قومه فآمنوا كلهم. تعلمنا أن دعاء الله ينجينا من كل كرب.",
 "سيدنا زكريا كان نبيًا صالحًا يكفل مريم عليها السلام، وكان شيخًا كبيرًا لم يرزق بولد. دعا ربه سرًا أن يهبه ذرية طيبة، فبشّرته الملائكة بيحيى. تعلمنا ألا نيأس من الدعاء، فالله قادر على كل شيء.",
 "سيدنا يحيى ابن زكريا، آتاه الله الحكمة وهو صغير، وكان طاهرًا زاهدًا يحب الخير ويأمر الناس بالطاعة. كان بارًا بوالديه ولم يكن متكبرًا ولا عاصيًا. تعلمنا حب القرآن والطاعة من الصغر وبر الوالدين.",
-"سيدنا عيسى ابن مريم، خلقه الله بكلمة كن من غير أب، وتكلم وهو رضيع في المهد دفاعًا عن أمه. أيده الله بمعجزات: كان يشفي المرضى بإذن الله ويحيي الموتى بإذن الله. دعا عيسى الناس إلى عبادة الله وحده، وأنزل الله عليه الإنجيل. تعلمنا أن الله قادر على كل شيء.",
+"سيدنا عيسى ابن مريم، خلقه الله بكلمة كن دون أب، وتكلم وهو رضيع في المهد دفاعًا عن أمه. أيده الله بمعجزات: كان يشفي المرضى بإذن الله ويحيي الموتى بإذن الله. دعا عيسى الناس إلى عبادة الله وحده، وأنزل الله عليه الإنجيل. تعلمنا أن الله قادر على كل شيء.",
 "سيدنا محمد صلى الله عليه وسلم خاتم الأنبياء والرسل، أرسله الله رحمة للعالمين. كان صادقًا أمينًا منذ صغره، ودعا الناس إلى عبادة الله وحده والأخلاق الحسنة. صبر على الأذى وهاجر إلى المدينة وبنى مجتمعًا قائمًا على العدل والمحبة. أنزل الله عليه القرآن. تعلمنا من سيرته الصدق والأمانة والرحمة بالناس كلهم."
 ];
 function kidsStories(){
   stopKidsAudio();
   var html = kidsBack("لأطفال متاب") +
     '<h3 class="kids-h">قصص الأنبياء</h3>' +
-    '<p class="kids-new-sub">اختار نبي واقرأ قصته القصيرة، ولما تخلصها خد نجمة.</p>' +
+    '<p class="kids-new-sub">اختر نبيًا واقرأ قصته القصيرة، وعندما تنهيها خذ نجمة.</p>' +
     '<div class="kids-stories-grid">';
   KIDS_PROPHETS.forEach(function(p, i){
     var done = !!stars.done["story-" + i];
@@ -1257,7 +1257,7 @@ function kidsStory(i){
     '<span class="kids-peace">' + (i < 24 ? "عليه السلام" : "صلى الله عليه وسلم") + '</span>' +
     '<p>' + KIDS_STORIES[i] + '</p>' +
     '<div class="kids-actions">' +
-    '<button class="kids-btn primary" type="button" id="storyDone">خلصت القصة</button>' +
+    '<button class="kids-btn primary" type="button" id="storyDone">أنهيت القصة</button>' +
     '<button class="kids-btn" type="button" id="storyList">رجوع للقصص</button>' +
     '</div></div>';
   bindBack(kidsHome);
@@ -1265,10 +1265,10 @@ function kidsStory(i){
   $id("storyDone").addEventListener("click", function(){
     awardDone("story-" + i);
     kidsView.innerHTML = '<div class="kids-celebrate"><div class="kc-star">' + STAR_BIG + '</div>' +
-      '<h3>أحسنت يا بطل</h3><p>خلصت قصة سيدنا ' + KIDS_PROPHETS[i][0] +
-      ' — نجومك بقت ' + ar(starTotal()) + '</p>' +
+      '<h3>أحسنت يا بطل</h3><p>أنهيت قصة سيدنا ' + KIDS_PROPHETS[i][0] +
+      ' — أصبحت نجومك ' + ar(starTotal()) + '</p>' +
       '<div class="kids-actions">' +
-      '<button class="kids-btn primary" type="button" id="storyMore">قصة تانية</button>' +
+      '<button class="kids-btn primary" type="button" id="storyMore">قصة أخرى</button>' +
       '<button class="kids-btn" type="button" id="storyHome">الرجوع للقائمة الرئيسية</button>' +
       '</div></div>';
     $id("storyMore").addEventListener("click", kidsStories);
@@ -1278,21 +1278,21 @@ function kidsStory(i){
 
 /* ---------- لعبة أسئلة دينية للأطفال ---------- */
 var KIDS_QUIZ = [
-["كام عدد أركان الإسلام؟",["أربعة","خمسة","ستة"],1],
+["كم عدد أركان الإسلام؟",["أربعة","خمسة","ستة"],1],
 ["أول سورة في القرآن الكريم هي سورة…",["البقرة","الفاتحة","الإخلاص"],1],
-["كام عدد الصلوات المفروضة في اليوم؟",["ثلاث صلوات","أربع صلوات","خمس صلوات"],2],
+["كم عدد الصلوات المفروضة في اليوم؟",["ثلاث صلوات","أربع صلوات","خمس صلوات"],2],
 ["من هو أول الأنبياء؟",["سيدنا نوح","سيدنا آدم","سيدنا إبراهيم"],1],
 ["في أي شهر بنصوم؟",["شعبان","رمضان","محرم"],1],
-["من هو النبي اللي بنى السفينة؟",["سيدنا هود","سيدنا صالح","سيدنا نوح"],2],
-["إيه أول حاجة بنعملها قبل الصلاة؟",["الوضوء","النوم","الأكل"],0],
-["كام عدد سور القرآن الكريم؟",["١٠٠ سورة","١١٤ سورة","١٢٠ سورة"],1],
+["من النبي الذي بنى السفينة؟",["سيدنا هود","سيدنا صالح","سيدنا نوح"],2],
+["ما أول شيء نفعله قبل الصلاة؟",["الوضوء","النوم","الأكل"],0],
+["كم عدد سور القرآن الكريم؟",["١٠٠ سورة","١١٤ سورة","١٢٠ سورة"],1],
 ["من هو خاتم الأنبياء والرسل؟",["سيدنا عيسى","سيدنا موسى","سيدنا محمد صلى الله عليه وسلم"],2],
 ["أطول سورة في القرآن هي سورة…",["آل عمران","البقرة","النساء"],1],
-["من هو النبي اللي ابتلعه الحوت؟",["سيدنا يونس","سيدنا يوسف","سيدنا أيوب"],0],
-["إيه اسم الملك اللي بينزل بالوحي على الأنبياء؟",["ميكائيل","جبريل","إسرافيل"],1],
-["في أي مدينة اتولد سيدنا محمد صلى الله عليه وسلم؟",["المدينة المنورة","مكة المكرمة","الطائف"],1],
-["كام عدد أسماء الله الحسنى؟",["٩٠ اسم","٩٩ اسم","١٠٠ اسم"],1],
-["من هو النبي اللي كلمه الله؟",["سيدنا موسى","سيدنا داود","سيدنا سليمان"],0]
+["من النبي الذي ابتلعه الحوت؟",["سيدنا يونس","سيدنا يوسف","سيدنا أيوب"],0],
+["ما اسم الملك الذي ينزل بالوحي على الأنبياء؟",["ميكائيل","جبريل","إسرافيل"],1],
+["في أي مدينة وُلد سيدنا محمد صلى الله عليه وسلم؟",["المدينة المنورة","مكة المكرمة","الطائف"],1],
+["كم عدد أسماء الله الحسنى؟",["٩٠ اسم","٩٩ اسم","١٠٠ اسم"],1],
+["من النبي الذي كلّمه الله؟",["سيدنا موسى","سيدنا داود","سيدنا سليمان"],0]
 ];
 /* صوت الإجابة في اللعبة: نغمة فرحة طالعة للصح، ونغمة هادية
    نازلة للغلط، متولدة في مكانها وقصيرة وهادية. */
@@ -1342,7 +1342,7 @@ function kidsQuiz(){
     html += '</div><p class="kids-quiz-msg" id="quizMsg"></p>' +
       '<div class="kids-actions" id="quizNextWrap" hidden>' +
       '<button class="kids-btn primary" type="button" id="quizNext">' +
-      (i < KIDS_QUIZ.length - 1 ? "السؤال اللي بعده" : "شوف النتيجة") +
+      (i < KIDS_QUIZ.length - 1 ? "السؤال التالي" : "اعرض النتيجة") +
       '</button></div></div>';
     kidsView.innerHTML = html;
     bindBack(kidsHome);
@@ -1362,7 +1362,7 @@ function kidsQuiz(){
         if(pick === right){
           score++;
           awardDone("quiz-" + i);
-          msg.textContent = "إجابة صح، أحسنت يا بطل، خدت نجمة";
+          msg.textContent = "إجابة صحيحة، أحسنت يا بطل، أخذت نجمة";
           msg.className = "kids-quiz-msg ok";
           /* نجوم وقلوب ملونة بتطير من الإجابة الصح (حامد) */
           var fx = document.createElement("span");
@@ -1385,7 +1385,7 @@ function kidsQuiz(){
           }
           setTimeout(function(){ fx.remove(); }, 1400);
         } else {
-          msg.textContent = "مش صح، الإجابة الصح هي: " + q[1][right];
+          msg.textContent = "ليست صحيحة، الإجابة الصحيحة هي: " + q[1][right];
           msg.className = "kids-quiz-msg bad";
         }
         $id("quizNextWrap").hidden = false;
@@ -1397,15 +1397,15 @@ function kidsQuiz(){
     });
   }
   function finish(){
-    var praise = score === KIDS_QUIZ.length ? "ممتاز، جاوبت كل الأسئلة صح"
+    var praise = score === KIDS_QUIZ.length ? "ممتاز، أجبت عن كل الأسئلة إجابة صحيحة"
       : score >= 10 ? "رائع، معلوماتك الدينية جميلة"
-      : score >= 5 ? "كويس، كمّل تعلم وهتبقى أحسن"
-      : "محاولة حلوة، العب تاني وهتتعلم أكتر";
+      : score >= 5 ? "جيد، أكمل التعلم وستصبح أفضل"
+      : "محاولة جميلة، العب مرة أخرى وستتعلم أكثر";
     kidsView.innerHTML = '<div class="kids-celebrate"><div class="kc-star">' + STAR_BIG + '</div>' +
       '<h3>نتيجتك: ' + ar(score) + ' من ' + ar(KIDS_QUIZ.length) + '</h3>' +
-      '<p>' + praise + ' — نجومك كلها بقت ' + ar(starTotal()) + '</p>' +
+      '<p>' + praise + ' — أصبحت نجومك كلها ' + ar(starTotal()) + '</p>' +
       '<div class="kids-actions">' +
-      '<button class="kids-btn primary" type="button" id="quizAgain">العب تاني</button>' +
+      '<button class="kids-btn primary" type="button" id="quizAgain">العب مرة أخرى</button>' +
       '<button class="kids-btn" type="button" id="quizHome">الرجوع للقائمة الرئيسية</button>' +
       '</div></div>';
     $id("quizAgain").addEventListener("click", kidsQuiz);
@@ -1464,8 +1464,8 @@ function kidsAdhkar(){
       '<button class="kids-count' + (count >= target ? " done" : "") + '" type="button" id="kidsCountBtn" aria-label="عد الذكر">' +
       '<span class="kc-word">' + KIDS_ADHKAR[cur] + '</span>' +
       '<span class="kc-num" id="kidsCountNum">' + ar(count) + '</span>' +
-      '<span class="kc-of">دوس هنا وعد لحد ' + ar(target) + '</span></button>' +
-      '<p class="kc-done-msg" id="kidsCountMsg">' + (count >= target ? 'أحسنت يا بطل، خلصت الذكر' : '') + '</p>' +
+      '<span class="kc-of">اضغط هنا وعدّ حتى ' + ar(target) + '</span></button>' +
+      '<p class="kc-done-msg" id="kidsCountMsg">' + (count >= target ? 'أحسنت يا بطل، أنهيت الذكر' : '') + '</p>' +
       '</div>';
     bindBack(kidsHome);
     kidsView.querySelectorAll("[data-dhikr]").forEach(function(b){
@@ -1504,7 +1504,7 @@ function kidsAdhkar(){
         awardDone("dhikr-" + cur);
         if(btn) btn.classList.add("done");
         var msg = $id("kidsCountMsg");
-        if(msg) msg.textContent = "أحسنت يا بطل، خلصت الذكر";
+        if(msg) msg.textContent = "أحسنت يا بطل، أنهيت الذكر";
       }
     });
   }
@@ -1590,12 +1590,12 @@ function renderCalendar(){
       " " + ar(hLast.y) + " هـ";
   }
   var html = '<div class="cal-head">' +
-    '<button class="cal-nav" type="button" id="calPrev" aria-label="الشهر اللي قبله">' +
+    '<button class="cal-nav" type="button" id="calPrev" aria-label="الشهر السابق">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>' +
     '<div class="cal-title"><b>' + GREG_MONTHS[calMonth] + ' ' + ar(calYear) + '</b><span>' + hijriTitle + '</span></div>' +
-    '<button class="cal-nav" type="button" id="calNext" aria-label="الشهر اللي بعده">' +
+    '<button class="cal-nav" type="button" id="calNext" aria-label="الشهر التالي">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>' +
-    '<div class="cal-today-row"><button class="cal-today-btn" type="button" id="calToday">النهاردة</button></div>';
+    '<div class="cal-today-row"><button class="cal-today-btn" type="button" id="calToday">اليوم</button></div>';
   html += '<div class="cal-week">' + WEEK.map(function(w){ return '<span>' + w + '</span>'; }).join("") + '</div>';
   html += '<div class="cal-grid">';
   var cells = lead + daysInMonth, rows = Math.ceil(cells / 7) * 7, occList = [];
@@ -1635,7 +1635,7 @@ function renderCalendar(){
     html += '<ul>' + occList.map(function(o){
       return '<li>' + o.occ + '<span>' + fmtGreg(o.d) + ' — ' + fmtHijri(o.h) + '</span></li>';
     }).join("") + '</ul>';
-  } else html += '<p class="cal-none">مفيش مناسبات إسلامية في الشهر ده.</p>';
+  } else html += '<p class="cal-none">لا توجد مناسبات إسلامية في هذا الشهر.</p>';
   html += '</div>';
   calView.innerHTML = html;
   $id("calPrev").addEventListener("click", function(){
@@ -1692,11 +1692,11 @@ var convHBtn = $id("convHBtn"), convGBtn = $id("convGBtn");
 if(convHBtn) convHBtn.addEventListener("click", function(){
   var hd = +$id("convHDay").value, hm = +$id("convHMonth").value, hy = +$id("convHYear").value;
   if(!(hd >= 1 && hd <= 30 && hm >= 1 && hm <= 12 && hy >= 1)){
-    convResult("convHResult", "اكتب يوم وشهر وسنة هجرية صح.", true); return;
+    convResult("convHResult", "اكتب يومًا وشهرًا وسنة هجرية صحيحة.", true); return;
   }
   var g = hijriToGreg(hd, hm, hy);
   if(!g){
-    convResult("convHResult", "التاريخ ده مش موجود في الشهر ده، جرب يوم أصغر.", true); return;
+    convResult("convHResult", "هذا التاريخ غير موجود في هذا الشهر، جرّب يومًا أصغر.", true); return;
   }
   var local = new Date(g.getUTCFullYear(), g.getUTCMonth(), g.getUTCDate(), 12);
   convResult("convHResult", fmtHijri({d:hd, m:hm, y:hy}) + " = " + fmtGreg(local), false);
@@ -1706,10 +1706,10 @@ if(convGBtn) convGBtn.addEventListener("click", function(){
   var d = new Date(gy, gm - 1, gd, 12);
   if(!(gd >= 1 && gd <= 31 && gm >= 1 && gm <= 12 && gy >= 1) ||
      d.getDate() !== gd || d.getMonth() !== gm - 1 || d.getFullYear() !== gy){
-    convResult("convGResult", "اكتب يوم وشهر وسنة ميلادية صح.", true); return;
+    convResult("convGResult", "اكتب يومًا وشهرًا وسنة ميلادية صحيحة.", true); return;
   }
   var h = hijriOf(d);
-  if(!h){ convResult("convGResult", "التحويل مش متاح في المتصفح ده.", true); return; }
+  if(!h){ convResult("convGResult", "التحويل غير متاح في هذا المتصفح.", true); return; }
   convResult("convGResult", fmtGreg(d) + " = " + fmtHijri(h), false);
 });
 /* املأ المحول بتاريخ النهارده */

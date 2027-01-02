@@ -2718,3 +2718,68 @@ html[data-mode="dark"] .mushaf-page.real,
 @media (prefers-reduced-motion:reduce){
   .mushaf-spinner{animation-duration:2s}
 }
+
+
+/* ===== 2 Jan (Hamed): mushaf on mobile like the app — desktop
+   already fine, so every rule here is mobile-only. Original page
+   turn, page fixed in place and same size before/during/after the
+   flip, surah name clear, bottom buttons smaller so the page
+   takes their place. ===== */
+@media (max-width:700px){
+  body.pv-mushaf-full{overflow:hidden}
+  .mushaf-topbar{
+    top:0;inset-inline:0;gap:4px;
+    padding:calc(5px + env(safe-area-inset-top)) 6px 5px;
+  }
+  .mushaf-topbar .mt-btn{
+    flex:none;box-sizing:border-box;
+    width:30px;height:30px;min-width:30px;min-height:30px;
+    border-radius:50%;padding:0;margin:0;
+    display:grid;place-items:center;line-height:0;
+    background:rgba(255,254,249,.92);border:1.5px solid #c9a45c;color:#6d4c12;
+    box-shadow:0 2px 8px rgba(122,90,30,.22);cursor:pointer;
+  }
+  .mushaf-topbar .mt-btn svg{width:15px;height:15px;display:block;margin:0}
+  .mushaf-topbar .mt-btn:active{transform:scale(.94);background:#f3e5c3}
+  /* search beside the list button on the right so it no longer
+     covers the printed surah name; close stays alone on the left */
+  .mushaf-topbar{justify-content:flex-start}
+  .mushaf-topbar #mtList{margin-inline:0}
+  .mushaf-topbar #mtSearch{margin-inline-start:0;margin-inline-end:auto}
+  .mushaf-topbar #mtClose{margin-inline:0}
+  /* the turning leaf, its back and the page underneath share the
+     settled page's exact rect — no jump after the turn */
+  .mushaf-flip-layer{inset:0;margin:0;transform-origin:100% 50%;
+    transform-style:preserve-3d;will-change:transform}
+  .mushaf-real,
+  .mushaf-flip-layer .mushaf-real,
+  .mushaf-flip-under,
+  .mushaf-flip-front>img,
+  .mushaf-flip-back>img{
+    position:absolute;width:108.5%;height:103.6%;
+    left:-4.35%;top:-1.95%;max-width:none;
+  }
+  .mushaf-flip-under,.mushaf-flip-front>img,.mushaf-flip-back>img{right:auto}
+  /* bottom buttons smaller, page takes the freed space */
+  .mushaf-tools{gap:6px;padding:3px 8px calc(3px + env(safe-area-inset-bottom))}
+  .mushaf-tools .btn{padding:3px 6px;font-size:12.5px;min-height:28px;line-height:1.2}
+  .mushaf-tafsir{bottom:calc(42px + env(safe-area-inset-bottom))}
+  /* clear close button inside the tafsir sheet */
+  .mushaf-tafsir{position:absolute}
+  .mushaf-tafsir-close{
+    position:absolute;top:10px;inset-inline-end:10px;z-index:3;
+    width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);
+    background:var(--card2);color:var(--ink);font-size:16px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .mushaf-tafsir h4{padding-inline-end:44px}
+  /* every surah name on one line beside itself */
+  .surah-name{white-space:nowrap}
+  .surah-card>span{min-width:0}
+}
+@media (max-width:560px){
+  .surah-card{gap:8px;padding:12px 10px}
+  .surah-num{width:32px;height:32px;font-size:14px}
+  .surah-name{font-size:min(19px,4.7vw)}
+  .surah-meta{white-space:nowrap;font-size:12.5px}
+}

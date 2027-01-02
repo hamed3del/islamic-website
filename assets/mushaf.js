@@ -146,7 +146,7 @@ function __mpOverlay(img, state, idx){
   box.className = "mushaf-loading" + (state === "error" ? " error" : "");
   box.setAttribute("role", "status");
   if(state === "error"){
-    box.innerHTML = "<p>تعذر تحميل صفحة المصحف، اتأكد من النت وحاول تاني.</p>" +
+    box.innerHTML = "<p>تعذر تحميل صفحة المصحف، تأكد من الإنترنت وحاول مرة أخرى.</p>" +
       '<button type="button" class="mushaf-retry">حاول مرة أخرى</button>';
     box.querySelector(".mushaf-retry").addEventListener("click", function(){
       window.__mushafSetImg(img, idx + 1);
@@ -443,7 +443,7 @@ var cornerSvg =
         '<span class="rc-date"><small>بدأ</small><b>' + dateTxt(st.start) + '</b></span>' +
         '<span class="rc-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/></svg></span>' +
         '<span class="rc-date"><small>ينتهي</small><b>' + dateTxt(st.end) + '</b></span>';
-      duration = "إحنا في اليوم " + (DAY_ORD[st.day - 1] || arN(st.day)) +
+      duration = "نحن في اليوم " + (DAY_ORD[st.day - 1] || arN(st.day)) +
                  " من العيد · " + arN(st.hijriYear) + " هـ";
       dua = o.duaDuring;
     }else{
@@ -943,7 +943,9 @@ function renderDuasList(){
   var q = normalizeAr(duasQuery);
   var html = "";
   var shown = 0;
-  items.forEach(function(item, i){
+  items.map(function(item, i){ return {item:item, i:i}; })
+    .sort(function(a, b){ return a.item.t.length - b.item.t.length || a.i - b.i; })
+    .forEach(function(e){ var item = e.item, i = e.i;
     if(isFav && favs.indexOf(i) === -1) return;
     if(q && normalizeAr(item.t + " " + (item.note || "")).indexOf(q) === -1) return;
     shown++;
@@ -959,7 +961,7 @@ function renderDuasList(){
   });
   if(!shown){
     html = '<div class="duas-empty">' + (isFav && !duasQuery
-      ? 'لسه ما فيش أدعية في المفضلة، دوس على النجمة جنب أي دعاء عشان يظهر هنا.'
+      ? 'لا توجد أدعية في المفضلة بعد، اضغط النجمة بجانب أي دعاء ليظهر هنا.'
       : 'لا يوجد دعاء مطابق لبحثك.') + '</div>';
   }
   adhkarListEl.innerHTML = html;
@@ -969,7 +971,7 @@ function renderDuasList(){
       var text = (item.note ? item.note + "\n" : "") + item.t +
         "\nمن موقع متاب: https://mataab-official.vercel.app";
       if(window.copyText) window.copyText(text, function(ok){
-        showToast(ok ? "اتنسخ الدعاء" : "ما قدرناش ننسخ، جرّب تاني");
+        showToast(ok ? "نُسخ الدعاء" : "تعذر النسخ، حاول مرة أخرى");
       });
     });
   });
@@ -1015,14 +1017,18 @@ if(surahBrowser){
   choiceWrap.innerHTML =
     '<button class="qc-card read" type="button" id="qcRead">' +
       '<span class="qc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.2-2.4-8-2.4v14c3.8 0 6.2.8 8 2.4 1.8-1.6 4.2-2.4 8-2.4v-14c-3.8 0-6.2.8-8 2.4Z"/><path d="M12 6v14"/></svg></span>' +
-      '<h3>قراءة</h3><p>مصحف صفحة صفحة بشكل المصحف المدني الراقي، ومعاه التفسير الميسر.</p>' +
+      '<h3>قراءة</h3><p>مصحف صفحة صفحة بشكل المصحف المدني الراقي، ومعه التفسير الميسر.</p>' +
       '<span class="qc-go">افتح المصحف</span></button>' +
     '<button class="qc-card listen" type="button" id="qcListen">' +
       '<span class="qc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg></span>' +
-      '<h3>استماع</h3><p>الآيات والسورة كاملة، اسمع السورة كلها مرة واحدة بأصوات ١٦ قارئًا.</p>' +
-      '<span class="qc-go">اسمع الآن</span></button>';
+      '<h3>استماع</h3><p>الآيات والسورة كاملة، استمع إلى السورة كلها مرة واحدة بأصوات ١٦ قارئًا.</p>' +
+      '<span class="qc-go">استمع الآن</span></button>';
   var sub = surahBrowser.querySelector(".section-sub");
-  if(sub) sub.after(choiceWrap); else surahBrowser.prepend(choiceWrap);
+  /* 2 Jan: the radio card sits at the very top of المصحف والتلاوة,
+     above the reading/listening choice, as in the app */
+  var radioCard = surahBrowser.querySelector(".radio-card");
+  if(radioCard) radioCard.after(choiceWrap);
+  else if(sub) sub.after(choiceWrap); else surahBrowser.prepend(choiceWrap);
 
   modeRow = document.createElement("div");
   modeRow.className = "quran-mode-row"; modeRow.id = "quranModeRow";
@@ -1273,11 +1279,11 @@ if(surahBrowser){
     input.value = ""; $("mdClear").hidden = true;
     input.placeholder = mode === "surahs" ? "ابحث عن سورة…" :
       mode === "juz" ? "ابحث برقم الجزء أو اسمه…" :
-      "اكتب كلمات من الآية من غير تشكيل…";
+      "ابحث عن آية أو برقم الصفحة…";
     drawerWrap.classList.add("show");
     if(mode === "surahs") renderSurahDrawer("");
     else if(mode === "juz") renderJuzDrawer("");
-    else $("mdList").innerHTML = '<div class="md-empty">اكتب كلمات من الآية من غير تشكيل وهتظهر لك هنا، والدوس عليها يوديك لصفحتها في المصحف.</div>';
+    else $("mdList").innerHTML = '<div class="md-empty">اكتب كلمات من الآية دون تشكيل وستظهر لك هنا، أو اكتب رقم الصفحة (من ١ إلى ٦٠٤) للانتقال إليها مباشرة.</div>';
     setTimeout(function(){ input.focus(); }, 250);
   }
   $("mdTabSurahs").addEventListener("click", function(){ openDrawer("surahs"); });
@@ -1315,7 +1321,7 @@ if(surahBrowser){
         '<span class="md-name">الجزء ' + arN(i + 1) + ' · ' + esc(j[0]) + '</span>' +
         '<span class="md-meta">' + esc(surahName) + ' ' + arN(j[2]) + '</span></button>';
     });
-    $("mdList").innerHTML = html || '<div class="md-empty">مفيش جزء بالرقم أو الاسم ده</div>';
+    $("mdList").innerHTML = html || '<div class="md-empty">لا يوجد جزء بهذا الرقم أو الاسم</div>';
     $("mdList").querySelectorAll(".md-item").forEach(function(b){
       b.addEventListener("click", function(){
         var n = +b.getAttribute("data-surah"), a = +b.getAttribute("data-ayah");
@@ -1336,7 +1342,7 @@ if(surahBrowser){
         '<span class="md-name">' + esc(cleanSurahName(s.name)) + '</span>' +
         '<span class="md-meta">' + arN(s.ayahs.length) + ' آية</span></button>';
     });
-    $("mdList").innerHTML = html || '<div class="md-empty">مفيش سورة بالاسم ده</div>';
+    $("mdList").innerHTML = html || '<div class="md-empty">لا توجد سورة بهذا الاسم</div>';
     $("mdList").querySelectorAll(".md-item").forEach(function(b){
       b.addEventListener("click", function(){
         closeDrawer();
@@ -1349,11 +1355,29 @@ if(surahBrowser){
     /* beta-11: clearing the in-mushaf ayah search restores the
        drawer's starting hint instead of leaving results behind */
     if(!nq){
-      $("mdList").innerHTML = '<div class="md-empty">اكتب كلمات من الآية من غير تشكيل وهتظهر لك هنا، والدوس عليها يوديك لصفحتها في المصحف.</div>';
+      $("mdList").innerHTML = '<div class="md-empty">اكتب كلمات من الآية دون تشكيل وستظهر لك هنا، أو اكتب رقم الصفحة (من ١ إلى ٦٠٤) للانتقال إليها مباشرة.</div>';
+      return;
+    }
+    var pageNum = nq.replace(/^صفحة\s*/, "")
+      .replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+    if(/^\d+$/.test(pageNum)){
+      var pg = parseInt(pageNum, 10);
+      if(pg >= 1 && pg <= 604){
+        $("mdList").innerHTML =
+          '<button class="md-item" type="button" id="mdGoPage">' +
+          '<span class="md-num">' + arN(pg) + '</span>' +
+          '<span class="md-name">الصفحة ' + arN(pg) + '</span>' +
+          '<span class="md-meta">اضغط للانتقال إليها</span></button>';
+        $("mdGoPage").addEventListener("click", function(){
+          closeDrawer(); goToMushafPage(pg);
+        });
+      } else {
+        $("mdList").innerHTML = '<div class="md-empty">رقم الصفحة من ١ إلى ٦٠٤.</div>';
+      }
       return;
     }
     if(nq.length < 2){
-      $("mdList").innerHTML = '<div class="md-empty">اكتب حرفين على الأقل من الآية.</div>';
+      $("mdList").innerHTML = '<div class="md-empty">اكتب حرفين على الأقل من الآية، أو رقم الصفحة.</div>';
       return;
     }
     var html = "", shown = 0;
@@ -1373,7 +1397,7 @@ if(surahBrowser){
           '<span class="md-ayah-text">' + highlightSearchText(ayahText(s, ai + 1), nq) + '</span></button>';
       }
     }
-    $("mdList").innerHTML = html || '<div class="md-empty">مفيش آية مطابقة لبحثك</div>';
+    $("mdList").innerHTML = html || '<div class="md-empty">لا توجد آية مطابقة لبحثك</div>';
     $("mdList").querySelectorAll(".md-item").forEach(function(b){
       b.addEventListener("click", function(){
         var n = +b.getAttribute("data-surah"), a = +b.getAttribute("data-ayah");
@@ -1505,7 +1529,8 @@ if(surahBrowser){
     $("mushafPrev").disabled = idx <= 1;
     $("mushafNext").disabled = idx >= 604;
     var seen = {};
-    var tafsirHtml = '<h4>التفسير الميسر — ' + esc(cleanSurahName(s.name)) + '</h4>';
+    var tafsirHtml = '<button class="mushaf-tafsir-close" type="button" id="mushafTafsirClose" aria-label="إغلاق التفسير">✕</button>' +
+      '<h4>التفسير الميسر — ' + esc(cleanSurahName(s.name)) + '</h4>';
     pageAyahs(idx).forEach(function(entry){
       if(entry[0] !== s.n || seen[entry[1]]) return;
       seen[entry[1]] = true;
@@ -1555,6 +1580,23 @@ if(surahBrowser){
      mushaf page of the saved ayah, highlighted */
   /* khatma wird button opens the full mushaf at the wird position */
   window.__mataabOpenMushaf = function(surah, ayah){ openMushaf(surah, ayah, true); };
+  /* 2 Jan (Hamed): search by mushaf page number — type the page
+     and go straight to it (printed pages 1..604) */
+  function goToMushafPage(idx){
+    idx = Math.max(1, Math.min(604, idx|0));
+    ensureQuranData(function(ok){
+      if(!ok) return;
+      var n = 1;
+      while(n < 114 && idx > MD.ends[n]) n++;
+      mushaf.surah = window.QURAN_DATA[n - 1];
+      mushaf.pageIdx = idx;
+      surahBrowser.style.display = "none";
+      mushafView.classList.add("show");
+      document.body.classList.add("pv-mushaf-full");
+      renderMushafPage();
+    });
+  }
+  window.__mataabOpenMushafPage = goToMushafPage;
   window.__mataabOpenBookmark = function(){
     var bm = loadBookmark();
     if(!bm) return false;
@@ -1592,7 +1634,7 @@ if(surahBrowser){
     resetBtn.type = "button";
     resetBtn.className = "mushaf-zoom-reset";
     resetBtn.textContent = "الحجم الطبيعي";
-    resetBtn.setAttribute("aria-label", "رجوع لحجم الصفحة الطبيعي");
+    resetBtn.setAttribute("aria-label", "العودة إلى حجم الصفحة الطبيعي");
     mushafView.appendChild(resetBtn);
     resetBtn.addEventListener("click", function(){ animateZoom(1, 0, 0); });
 
@@ -1699,9 +1741,7 @@ if(surahBrowser){
       var lift = Math.sin(a * Math.PI / 180);
       /* paper bend: slight tilt + scale as the leaf lifts, so it
          reads as a turning page, not a rigid board */
-      flip.layer.style.transform = "rotateY(" + a + "deg) rotateX(" +
-        (lift * 2.4).toFixed(2) + "deg) scaleY(" +
-        (1 - lift * 0.012).toFixed(4) + ")";
+      flip.layer.style.transform = "rotateY(" + a + "deg)";
       flip.layer.style.setProperty("--flip-shade", (lift * 0.38).toFixed(3));
       flip.shadow.style.opacity = (lift * 0.45).toFixed(3);
     }
@@ -1932,6 +1972,12 @@ if(surahBrowser){
     var show = !t.classList.contains("show");
     t.classList.toggle("show", show);
     this.setAttribute("aria-pressed", show ? "true" : "false");
+  });
+  /* 2 Jan (Hamed): clear close button inside the tafsir sheet */
+  $("mushafTafsir").addEventListener("click", function(e){
+    if(!e.target.closest("#mushafTafsirClose")) return;
+    this.classList.remove("show");
+    $("mushafTafsirBtn").setAttribute("aria-pressed", "false");
   });
   /* Android back: drawer first, then the mushaf, then the app's own layers */
   if(window.__mataabHandleBack){
@@ -2312,11 +2358,12 @@ function openAyahMenu(s, ayah, btn){
         host2.appendChild(glow2);
       }
     }
-    showToast(removing ? "اتشالت العلامة من " + ayahRef(s, ayah)
-                       : "اتحفظت العلامة عند " + ayahRef(s, ayah));
+    showToast(removing ? "أُزيلت العلامة من " + ayahRef(s, ayah)
+                       : "حُفظت العلامة عند " + ayahRef(s, ayah));
   });
   $("amListen").addEventListener("click", function(){ closePopup(); openListenSheet(s, hafsAyah, printed); });
   $("amShare").addEventListener("click", function(){ closePopup(); openShareSheet(s, ayah, hafsAyah); });
+  prewarmShareImage(s, ayah);
 }
 
 function openTafsirSheet(s, ayah, printed){
@@ -2344,7 +2391,7 @@ function openTafsirSheet(s, ayah, printed){
       if($("tafsirBody") === body) body.textContent = text;
     }).catch(function(){
       if($("tafsirBody") === body)
-        body.textContent = "التفسير ده محتاج اتصال بالإنترنت، جرّب تاني وانت متصل.";
+        body.textContent = "هذا التفسير يحتاج إلى اتصال بالإنترنت، حاول مرة أخرى وأنت متصل.";
     });
   }
   $("tafsirChips").querySelectorAll(".chip").forEach(function(c){
@@ -2367,7 +2414,7 @@ function openListenSheet(s, ayah, printed){
     '<h3>الاستماع للآيات</h3>' +
     '<div class="sheet-ref">' + esc(ayahRef(s, printed || ayah)) + '</div>' +
     '<div class="sheet-ayah">' + esc(ayahText(s, ayah)) + '</div>' +
-    '<div class="sheet-ref">اختر الشيخ وهتتقرأ الآية بصوته على طول</div>' +
+    '<div class="sheet-ref">اختر الشيخ وستُقرأ الآية بصوته مباشرة</div>' +
     '<div class="sheet-chips" id="reciterChips">' +
       RECITERS.filter(function(r){ return !r.surahOnly; }).map(function(r){
         return '<button class="chip chip-reciter" type="button" data-reciter="' + r.id +
@@ -2399,12 +2446,12 @@ function openListenSheet(s, ayah, printed){
       if(sheetAudio) sheetAudio.pause();
       sheetAudio = new Audio(url);
       playingId = id;
-      setStatus("بتتقرأ بصوت " + name + "… دوس عليه تاني للإيقاف");
+      setStatus("تُقرأ بصوت " + name + "… اضغط عليه مرة أخرى للإيقاف");
       sheetAudio.play().catch(function(){
         playingId = null;
         c.setAttribute("aria-pressed", "false");
         setStatus("");
-        showToast("التلاوة محتاجة اتصال بالإنترنت");
+        showToast("التلاوة تحتاج إلى اتصال بالإنترنت");
       });
       sheetAudio.onended = function(){
         if(playingId === id){ playingId = null; c.setAttribute("aria-pressed", "false"); setStatus(""); }
@@ -2415,14 +2462,26 @@ function openListenSheet(s, ayah, printed){
 
 /* rectangular share image (1350x900): the ayah cropped from the ornamented Medina page
    itself (exact ayah rectangles), framed, small Mataab logo in corner */
+var __shareCropCache = {};
 function ayahPageCrops(s, ayah){
   /* one crop per line segment of the ayah, keeping each segment's
      horizontal offset inside the text block so the shared image
-     reads like the mushaf lines themselves */
+     reads like the mushaf lines themselves.
+     2 Jan (Hamed: share image is slow to appear): scan only this
+     surah's own page range instead of all 604 pages, and cache. */
   var MD = window.MUSHAF_MEDINA;
   if(!MD || !MD.pages) return [];
+  var cacheKey = s.n + ":" + ayah;
+  if(__shareCropCache[cacheKey]) return __shareCropCache[cacheKey];
   var segs = [];
-  Object.keys(MD.pages).forEach(function(k){
+  var pageKeys;
+  if(MD.starts && MD.ends && MD.starts[s.n] != null && MD.ends[s.n] != null){
+    pageKeys = [];
+    for(var pk = MD.starts[s.n]; pk <= MD.ends[s.n]; pk++) pageKeys.push(String(pk));
+  }else{
+    pageKeys = Object.keys(MD.pages);
+  }
+  pageKeys.forEach(function(k){
     var idx = +k;
     var pageRects = [];
     (MD.pages[k] || []).forEach(function(entry){
@@ -2471,15 +2530,23 @@ function ayahPageCrops(s, ayah){
     });
   });
   segs.sort(function(a, b){ return a.page - b.page || a.y0 - b.y0; });
+  __shareCropCache[cacheKey] = segs;
   return segs;
 }
+var __shareImgCache = {};
 function loadImg(src){
-  return new Promise(function(resolve){
+  /* 2 Jan: cache decoded images — a long ayah's segments all sit
+     on the same page, and each segment used to decode that page
+     image again from scratch. */
+  if(!src) return Promise.resolve(null);
+  if(__shareImgCache[src]) return __shareImgCache[src];
+  __shareImgCache[src] = new Promise(function(resolve){
     var img = new Image();
     img.onload = function(){ resolve(img); };
     img.onerror = function(){ resolve(null); };
     img.src = src;
   });
+  return __shareImgCache[src];
 }
 
 /* Share cleanup (Hamed, 2026-12-25: Al-Baqarah 3's share carried a
@@ -2802,6 +2869,30 @@ function drawShareImage(s, ayah){
     });
 }
 
+/* 2 Jan: build the share image in the background as soon as the
+   ayah menu opens, so tapping «المشاركة» shows it at once instead
+   of building it after the tap. Keep only the last few canvases. */
+var __shareCanvasCache = {}, __shareCanvasOrder = [];
+function shareImageReady(s, ayah){
+  var key = s.n + ":" + ayah;
+  if(!__shareCanvasCache[key]){
+    __shareCanvasCache[key] = drawShareImage(s, ayah).then(function(cv){
+      return new Promise(function(resolve){
+        cv.toBlob(function(blob){ resolve({cv: cv, blob: blob}); }, "image/png");
+      });
+    });
+    __shareCanvasOrder.push(key);
+    while(__shareCanvasOrder.length > 4){
+      delete __shareCanvasCache[__shareCanvasOrder.shift()];
+    }
+  }
+  return __shareCanvasCache[key];
+}
+function prewarmShareImage(s, ayah){
+  var run = function(){ try{ shareImageReady(s, ayah); }catch(e){} };
+  if(window.requestIdleCallback) requestIdleCallback(run, {timeout: 400});
+  else setTimeout(run, 60);
+}
 window.__pvDrawShareImage = drawShareImage;
 window.__pvAyahPageCrops = ayahPageCrops;
 function openShareSheet(s, ayah, hafsAyah){
@@ -2813,19 +2904,19 @@ function openShareSheet(s, ayah, hafsAyah){
       '<button type="button" id="shareSave">حفظ الصورة</button>' +
       '<button type="button" class="wa" id="shareWa">مشاركة واتساب</button>' +
     '</div>');
-  drawShareImage(s, ayah).then(function(cv){
+  shareImageReady(s, ayah).then(function(built){
+    var cv = built.cv;
     var img = $("shareImg");
     if(!img) return;
-    img.src = cv.toDataURL("image/png");
     var fileName = "mataab-ayah-" + s.n + "-" + ayah + ".png";
-    /* Pre-build the share File now: iOS Safari only opens the
-       system share sheet (which carries «Save Image» into Photos)
-       from inside the tap itself, so no async work may sit
-       between the tap and navigator.share. */
-    var shareFile = null;
-    cv.toBlob(function(blob){
-      if(blob) shareFile = new File([blob], fileName, {type:"image/png"});
-    }, "image/png");
+    /* PNG was encoded during prewarm; reuse it for the preview and
+       the share File (also keeps iOS Safari's system share sheet,
+       «Save Image» into Photos, inside the tap). */
+    var shareBlob = built.blob || null;
+    var shareFile = shareBlob
+      ? new File([shareBlob], fileName, {type:"image/png"}) : null;
+    if(shareBlob) img.src = URL.createObjectURL(shareBlob);
+    else img.src = cv.toDataURL("image/png");
     var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     $("shareSave").addEventListener("click", function(){
@@ -2841,9 +2932,9 @@ function openShareSheet(s, ayah, hafsAyah){
           base64: dataUrl.slice(dataUrl.indexOf(",") + 1),
           fileName: fileName
         }).then(function(){
-          showToast("اتحفظت الصورة في ألبوم الموبايل");
+          showToast("حُفظت الصورة في ألبوم الهاتف");
         }).catch(function(){
-          showToast("ما اتحفظتش الصورة، جرّب تاني");
+          showToast("لم تُحفظ الصورة، حاول مرة أخرى");
         });
         return;
       }
@@ -2859,14 +2950,14 @@ function openShareSheet(s, ayah, hafsAyah){
           a.download = fileName;
           a.click();
         });
-        showToast("اختار «حفظ الصورة» عشان تنزل في المعرض");
+        showToast("اختر «حفظ الصورة» لتنزل في المعرض");
         return;
       }
       var a = document.createElement("a");
       a.href = cv.toDataURL("image/png");
       a.download = fileName;
       a.click();
-      showToast("اتحفظت الصورة");
+      showToast("حُفظت الصورة");
     });
     $("shareWa").addEventListener("click", function(){
       if(shareFile && navigator.canShare && navigator.canShare({files:[shareFile]})){
@@ -2905,7 +2996,7 @@ if(surahBrowser){
      list itself, not only after opening a surah. In listen mode a
      reciter picker sits above the list; picking a partial reciter
      badges his surahs «متاحة بصوته», fades the rest «غير متاحة
-     بصوته», and offers «المتاحة بس» to show only his. Same logic
+     بصوته», and offers «المتاحة فقط» to show only his. Same logic
      for any future partial reciter (r.partial). */
   var availOnly = false, availPainting = false;
   var listenBar = document.createElement("div");
@@ -2914,7 +3005,7 @@ if(surahBrowser){
   listenBar.innerHTML =
     '<label for="listenReciterSelect">القارئ:</label>' +
     '<select id="listenReciterSelect" aria-label="اختر القارئ"></select>' +
-    '<button class="chip" type="button" id="availOnlyBtn" aria-pressed="false" style="display:none">المتاحة بس</button>' +
+    '<button class="chip" type="button" id="availOnlyBtn" aria-pressed="false" style="display:none">المتاحة فقط</button>' +
     '<span class="lrb-note" id="listenReciterNote"></span>';
   var qTools = surahBrowser.querySelector(".quran-tools");
   if(qTools) qTools.after(listenBar); else surahBrowser.appendChild(listenBar);
@@ -2922,7 +3013,7 @@ if(surahBrowser){
   (window.RECITERS || []).forEach(function(r){
     var o = document.createElement("option");
     o.value = r.id;
-    o.textContent = r.name + (r.partial ? " (" + arN(r.partial.length) + " سورة بس)" : "");
+    o.textContent = r.name + (r.partial ? " (" + arN(r.partial.length) + " سورة فقط)" : "");
     listenSelect.appendChild(o);
   });
   function paintSurahAvailability(){
@@ -2937,10 +3028,10 @@ if(surahBrowser){
         btn.style.display = partial ? "" : "none";
         btn.setAttribute("aria-pressed", availOnly && partial ? "true" : "false");
         btn.textContent = partial
-          ? "المتاحة بس (" + arN(partial.length) + ")" : "المتاحة بس";
+          ? "المتاحة فقط (" + arN(partial.length) + ")" : "المتاحة فقط";
       }
       if(note) note.textContent = partial
-        ? "متاح له " + arN(partial.length) + " سورة كاملة بس — المعلّمة «متاحة بصوته»"
+        ? "متاح له " + arN(partial.length) + " سورة كاملة فقط — المعلّمة «متاحة بصوته»"
         : "";
       if(listenSelect && r && listenSelect.value !== r.id) listenSelect.value = r.id;
       document.querySelectorAll("#surahArea .surah-card").forEach(function(card){
@@ -3362,8 +3453,8 @@ if(surahBrowser){
   function inSiteNote(r){
     return r.partial
       ? "علامة التحميل بتنزّل الـ" + arN(r.partial.length) +
-        " سورة المتاحة بصوته جوه الموقع مرة واحدة، وبعد كده تشتغل من غير نت ومش هتحتاج تحمّلها تاني"
-      : "علامة التحميل بتنزّل القرآن كله بصوته جوه الموقع مرة واحدة، وبعد كده يشتغل من غير نت ومش هتحتاج تحمّله تاني";
+        " سورة المتاحة بصوته داخل الموقع مرة واحدة، وبعد ذلك تعمل دون إنترنت ولن تحتاج إلى تحميلها مرة أخرى"
+      : "علامة التحميل تُنزّل القرآن كله بصوته داخل الموقع مرة واحدة، وبعد ذلك يعمل دون إنترنت ولن تحتاج إلى تحميله مرة أخرى";
   }
   function paintInSiteRow(row, r, count){
     if(!row) return;
@@ -3378,21 +3469,21 @@ if(surahBrowser){
       btn.classList.toggle("done", complete);
       btn.dataset.inSite = complete ? "1" : "";
       btn.setAttribute("aria-label", complete
-        ? "صوت " + r.name + " محمّل جوه الموقع، دوس لحذفه"
+        ? "صوت " + r.name + " محمّل داخل الموقع، اضغط لحذفه"
         : "تحميل صوت " + r.name);
     }
     if(state){
       state.className = "rr-state" + (complete ? " done" : "");
       state.textContent = complete
-        ? "محمّل جوه الموقع — يشتغل من غير نت (دوس علامة الصح لو عايز تحذفه)"
+        ? "محمّل داخل الموقع — يعمل دون إنترنت (اضغط علامة الصح إذا أردت حذفه)"
         : count > 0
           ? "اتحمّل " + arN(count) + " من " + arN(trackCount) +
-            " سورة جوه الموقع — دوس التحميل يكمل الباقي"
+            " سورة داخل الموقع — اضغط التحميل ليكمل الباقي"
           : r.partial
             ? "متاح له " + arN(r.partial.length) + " سورة كاملة بس" : "";
     }
     if(note) note.textContent = complete
-      ? "محمّل جوه الموقع — يشتغل من غير نت ومش هتحتاج تحمّله تاني"
+      ? "محمّل داخل الموقع — يعمل دون إنترنت ولن تحتاج إلى تحميله مرة أخرى"
       : inSiteNote(r);
     if(bar) bar.style.width = count > 0
       ? Math.max(1, Math.round(count / trackCount * 100)) + "%" : "0%";
@@ -3458,31 +3549,31 @@ if(surahBrowser){
       if(ok) ui.btn.classList.add("done");
       if(active.inSite) ui.btn.dataset.inSite = ok ? "1" : "";
       ui.btn.setAttribute("aria-label", ok && active.inSite
-        ? "سور " + active.reciter.name + " محمّلة جوه الموقع، دوس لحذفها"
+        ? "سور " + active.reciter.name + " محمّلة داخل الموقع، اضغط لحذفها"
         : "تحميل القرآن كله بصوت " + active.reciter.name);
       ui.state.className = "rr-state" + (ok ? " done" : "");
       ui.state.textContent = ok
         ? (active.inSite
-            ? "محمّل جوه الموقع — يشتغل من غير نت (دوس علامة الصح لو عايز تحذفه)"
-            : active.tracks ? "خلص تحميل السور المتاحة بصوته" : "خلص تحميل القرآن كله بصوته")
+            ? "محمّل داخل الموقع — يعمل دون إنترنت (اضغط علامة الصح إذا أردت حذفه)"
+            : active.tracks ? "انتهى تحميل السور المتاحة بصوته" : "انتهى تحميل القرآن كله بصوته")
         : active.inSite && active.quota
-          ? "مساحة التخزين جوه الموقع ما كفّتش — اللي اتحمّل محفوظ، امسح تحميل شيخ تاني ودوس التحميل يكمل الباقي"
+          ? "مساحة التخزين داخل الموقع لم تكفِ — ما حُمّل محفوظ، احذف تحميل شيخ آخر واضغط التحميل ليكمل الباقي"
           : active.inSite && active.stored > 0
-            ? "التحميل وقف — اللي اتحمّل محفوظ جوه الموقع، دوس التحميل يكمل الباقي"
+            ? "توقف التحميل — ما حُمّل محفوظ داخل الموقع، اضغط التحميل ليكمل الباقي"
           : stopped
-            ? "التحميل وقف عند سورة " + arN(active.surah) + " — دوس التحميل لو عايز تبدأ من الأول"
-            : "حصلت مشكلة في التحميل عند سورة " + arN(active.surah) + " — دوس التحميل تجرب تاني";
+            ? "توقف التحميل عند سورة " + arN(active.surah) + " — اضغط التحميل إذا أردت البدء من جديد"
+            : "حدثت مشكلة في التحميل عند سورة " + arN(active.surah) + " — اضغط التحميل لتحاول مرة أخرى";
       var noteEl = ui.row.querySelector(".rr-dl-note");
       if(noteEl && ok && active.inSite)
-        noteEl.textContent = "محمّل جوه الموقع — يشتغل من غير نت ومش هتحتاج تحمّله تاني";
+        noteEl.textContent = "محمّل داخل الموقع — يعمل دون إنترنت ولن تحتاج إلى تحميله مرة أخرى";
       if(!ok && !(active.inSite && active.stored > 0))
         ui.bar.style.width = "0%";
     }
     showToast(ok
       ? (active.inSite
-          ? "اتحمّل " + active.reciter.name + " جوه الموقع، هيشتغل بعد كده من غير نت"
+          ? "حُمّل " + active.reciter.name + " داخل الموقع، وسيعمل بعد ذلك دون إنترنت"
           : "خلص التحميل بصوت " + active.reciter.name)
-      : stopped ? "وقفنا التحميل" : "حصلت مشكلة في التحميل، جرّب تاني");
+      : stopped ? "أوقفنا التحميل" : "حدثت مشكلة في التحميل، حاول مرة أخرى");
   }
   /* ---------- in-browser compression, like the beta ----------
      MP3 frames are parsed streaming from the download, decoded
@@ -3875,7 +3966,7 @@ if(surahBrowser){
   }
   function startWebDownload(r, row, state, bar, btn){
     if(webDlActive){
-      showToast("في تحميل شغال دلوقتي، استناه يخلص أو وقّفه الأول");
+      showToast("يوجد تحميل جارٍ الآن، انتظر حتى ينتهي أو أوقفه أولًا");
       return;
     }
     detectWebCompress().then(function(mode){
@@ -3893,18 +3984,18 @@ if(surahBrowser){
     var inSite = !!window.caches;
     var zipMode = !inSite; /* one compressed .zip file, unless in-site */
     var msg = (tracks
-        ? "تحميل السور الكاملة المتاحة بصوت " + r.name + " (" + arN(trackCount) + " سورة بس، مصحفه مش كامل) — "
+        ? "تحميل السور الكاملة المتاحة بصوت " + r.name + " (" + arN(trackCount) + " سورة فقط، مصحفه غير كامل) — "
         : "تحميل القرآن كله (١١٤ سورة) بصوت " + r.name + " — ") +
       reciterSizeTxt(r.id) + ".\n" +
       (compress
-        ? "الصوت هيتضغط أثناء التحميل زي التطبيق عشان المساحة تبقى أصغر، والجودة أقل حاجة بسيطة. وكذا سورة هتنزل مع بعض عشان التحميل يخلص بسرعة.\n"
+        ? "سيُضغط الصوت أثناء التحميل كما في التطبيق لتكون المساحة أصغر، والجودة أقل قليلًا. وستنزل عدة سور معًا لينتهي التحميل بسرعة.\n"
         : mode === "none" && r.id !== "ar.abdulbasitmurattal"
-          ? "متصفحك مش بيدعم ضغط الصوت، فهينزل بالحجم الأصلي الكبير.\n"
+          ? "متصفحك لا يدعم ضغط الصوت، فسينزل بالحجم الأصلي الكبير.\n"
           : "") +
       (inSite
-        ? "هينزل جوه الموقع مرة واحدة، وبعد كده يشتغل من غير نت ومش هتحتاج تحمّله تاني. هيتخزن جوه الموقع على نفس الجهاز والمتصفح، ولو مسحت بيانات الموقع هيحتاج يتحمّل تاني.\n"
-        : "هينزل في ملف مضغوط واحد على موبايلك أو كمبيوترك.\n") +
-      "خلي الصفحة دي مفتوحة لحد ما يخلص، وتقدر توقفه في أي وقت من زرار الإيقاف.\n\nنبدأ التحميل؟";
+        ? "سينزل داخل الموقع مرة واحدة، وبعد ذلك يعمل دون إنترنت ولن تحتاج إلى تحميله مرة أخرى. سيُحفظ داخل الموقع على الجهاز والمتصفح نفسيهما، وإذا حذفت بيانات الموقع فسيحتاج إلى التحميل مرة أخرى.\n"
+        : "سينزل في ملف مضغوط واحد على هاتفك أو حاسوبك.\n") +
+      "اترك هذه الصفحة مفتوحة حتى ينتهي، ويمكنك إيقافه في أي وقت من زر الإيقاف.\n\nهل نبدأ التحميل؟";
     if(!window.confirm(msg)) return;
     var active = {reciter:r, tracks:tracks, controller:new AbortController(), surah:0,
       bytes:0, pct:0, doneCount:0, text:"جارٍ التحميل… ٠٪", wakeLock:null,
@@ -4238,7 +4329,7 @@ if(surahBrowser){
         row.classList.remove("downloading");
         btn.innerHTML = DL_ICON;
         state.textContent = active.reciter.partial
-          ? "متاح له " + arN(active.reciter.partial.length) + " سورة كاملة بس" : "";
+          ? "متاح له " + arN(active.reciter.partial.length) + " سورة كاملة فقط" : "";
         bar.style.width = "0%";
         return;
       }
@@ -4288,18 +4379,18 @@ if(surahBrowser){
             '<div class="rr-state' + (done ? " done" : "") + '">' +
             (r.partial
               ? (r.partial.indexOf(listenSurah.n) !== -1
-                  ? "متاح له " + arN(r.partial.length) + " سورة كاملة بس"
-                  : "مش متاحة السورة دي بصوته — متاح له " + arN(r.partial.length) + " سورة كاملة بس")
+                  ? "متاح له " + arN(r.partial.length) + " سورة كاملة فقط"
+                  : "هذه السورة غير متاحة بصوته — متاح له " + arN(r.partial.length) + " سورة كاملة فقط")
               : "") + '</div>' +
             '<div class="rr-dl-note">' +
             (done
-              ? "محمّل على جهازك — تقدر تسمع من غير نت"
+              ? "محمّل على جهازك — يمكنك الاستماع دون إنترنت"
               : inSiteNote(r)) +
             '</div>' +
             '<div class="rr-prog"><i></i></div></div>' +
             '<button class="rr-dl' + (done ? " done" : "") + '" type="button" data-dl="' + r.id +
             '" aria-label="تحميل صوت ' + esc(r.name) + '">' + (done ? CHECK_ICON : DL_ICON) + '</button></div>';
-        }).join("") + '<div class="reciter-empty" id="reciterEmpty">مفيش شيخ بالاسم ده</div></div>';
+        }).join("") + '<div class="reciter-empty" id="reciterEmpty">لا يوجد شيخ بهذا الاسم</div></div>';
 
       if(webDlActive){
         var dlRow = listenView.querySelector('[data-reciter="' + webDlActive.reciter.id + '"]');
@@ -4352,10 +4443,10 @@ if(surahBrowser){
             var btn = row.querySelector(".rr-dl");
             if(st.complete){
               state.className = "rr-state done";
-              state.textContent = "محمّل على الجهاز — يسمع من غير نت (دوس علامة التحميل لحذفه)";
+              state.textContent = "محمّل على الجهاز — يُسمع دون إنترنت (اضغط علامة التحميل لحذفه)";
               btn.classList.add("done"); btn.innerHTML = CHECK_ICON;
             } else if(st.downloaded > 0){
-              state.textContent = "اتحمّل " + arN(st.downloaded) + " من ١١٤ سورة — دوس التحميل يكمل من مكانه";
+              state.textContent = "حُمّل " + arN(st.downloaded) + " من ١١٤ سورة — اضغط التحميل ليكمل من مكانه";
             }
           }).catch(function(){});
         });
@@ -4573,7 +4664,7 @@ if(surahBrowser){
           if(e.target.closest(".rr-dl")) return;
           var r = reciters.filter(function(x){ return x.id === row.getAttribute("data-reciter"); })[0];
           if(r && r.partial && r.partial.indexOf(listenSurah.n) === -1){
-            showToast("السورة دي مش متاحة بصوت " + r.name + " — متاح له " + arN(r.partial.length) + " سورة كاملة بس");
+            showToast("هذه السورة غير متاحة بصوت " + r.name + " — متاح له " + arN(r.partial.length) + " سورة كاملة فقط");
             return;
           }
           if(r) loadReciter(r, true);
@@ -4608,7 +4699,7 @@ if(surahBrowser){
               /* already inside the site, like the ruqyah: never
                  download it again; the check only deletes it */
               if(!window.confirm("صوت " + r.name +
-                " محمّل جوه الموقع وبيشتغل من غير نت. تحذفه من الموقع؟")) return;
+                " محمّل داخل الموقع ويعمل دون إنترنت. هل تحذفه من الموقع؟")) return;
               reciterDeleteAll(r).then(function(){
                 inSiteManifestSet(r.id, 0);
                 paintInSiteRow(row, r, 0);
@@ -4624,10 +4715,10 @@ if(surahBrowser){
             nativeRec().deleteReciter({reciterId:id}).then(function(ns){
               nativeStatus[id] = ns;
               state.className = "rr-state";
-              state.textContent = "حمّل صوت الشيخ كامل (السور كلها)";
+              state.textContent = "حمّل صوت الشيخ كاملًا (السور كلها)";
               btn.classList.remove("done"); btn.innerHTML = DL_ICON;
               bar.style.width = "0%";
-              showToast("اتحذف تحميل " + r.name);
+              showToast("حُذف تحميل " + r.name);
             }).catch(function(){});
             return;
           }
@@ -4661,13 +4752,13 @@ if(surahBrowser){
               nativeStatus[id] = ev;
               if(ev.complete){
                 state.className = "rr-state done";
-                state.textContent = "محمّل على الجهاز — يسمع من غير نت (دوس علامة التحميل لحذفه)";
+                state.textContent = "محمّل على الجهاز — يُسمع دون إنترنت (اضغط علامة التحميل لحذفه)";
                 btn.classList.add("done"); btn.innerHTML = CHECK_ICON;
-                showToast("خلص تحميل " + r.name + " — يسمع من غير نت");
+                showToast("انتهى تحميل " + r.name + " — يُسمع دون إنترنت");
               } else {
                 state.textContent = "التحميل وقف عند " + arN(ev.downloaded || 0) +
-                  " من ١١٤ سورة — دوس التحميل يكمل من مكانه";
-                if(ev.error && !ev.cancelled) showToast("حصلت مشكلة في التحميل، جرّب تاني");
+                  " من ١١٤ سورة — اضغط التحميل ليكمل من مكانه";
+                if(ev.error && !ev.cancelled) showToast("حدثت مشكلة في التحميل، حاول مرة أخرى");
               }
             } else {
               state.textContent = "جارٍ التحميل… " + arN(Math.floor(pct)) +
@@ -4683,8 +4774,8 @@ if(surahBrowser){
             row.classList.remove("downloading");
             btn.innerHTML = DL_ICON;
             btn.setAttribute("aria-label", "تحميل صوت " + r.name);
-            state.textContent = "التحميل ما بدأش — دوس التحميل تاني";
-            showToast("التحميل ما بدأش، جرّب تاني");
+            state.textContent = "لم يبدأ التحميل — اضغط التحميل مرة أخرى";
+            showToast("لم يبدأ التحميل، حاول مرة أخرى");
           });
         });
       });
@@ -4721,9 +4812,9 @@ if(surahBrowser){
     var n = +card.getAttribute("data-surah");
     if(listenReciter && listenReciter.partial &&
        listenReciter.partial.indexOf(n) === -1){
-      showToast("السورة دي مش متاحة بصوت " + listenReciter.name +
-        " — دوس «المتاحة بس» عشان تشوف الـ" +
-        arN(listenReciter.partial.length) + " سورة المتاحين بصوته");
+      showToast("هذه السورة غير متاحة بصوت " + listenReciter.name +
+        " — اضغط «المتاحة فقط» لترى الـ" +
+        arN(listenReciter.partial.length) + " سورة المتاحة بصوته");
       return;
     }
     openListen(n);
